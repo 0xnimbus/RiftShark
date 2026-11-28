@@ -1797,9 +1797,12 @@ def kharox(defn):
     return _keep([Triggered("empowered_self", [
         O.ChoosePlayer(out="__opp", opponent=True),
         O.Burn(3, player=Ref("__opp")),
-        O.May([O.Choose(their_units, out="__kx", targeted=False),
-               O.PlayCard(Ref("__kx"), ignore="all")],
-              label="choose a unit in their trash and play it, ignoring its cost")],
+        # "Then you may do this:" is a reflexive trigger (CR 388-389): a new chain item, its "you may" decided as it is
+        # finalized (388.4); players can respond before the unit is chosen and played.
+        O.Reflexive([O.May([O.Choose(their_units, out="__kx", targeted=False),
+                            O.PlayCard(Ref("__kx"), ignore="all")],
+                           label="choose a unit in their trash and play it, ignoring its cost")],
+                    label="choose a unit in their trash and play it")],
         label=defn.name, source_text=defn.text)])
 
 

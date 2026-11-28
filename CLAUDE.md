@@ -494,6 +494,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   activated "conquer" triggers; [Hunt] ("When I conquer or hold", CR 823.1.c.1) and other score triggers are conquer
   effects too (383.4.c), so Hunt units there gained XP once instead of twice. `Game.activate_named_triggers` now also
   tries a score event (`how` = conquer/hold) and the fake event carries `bf`. Smoke unchanged.
+  15:20: Kharox (Kennen and Vex lists: "... They [Burn 3]. Then you may do this: Choose a unit in their trash and play
+  it") did the "do this" part inline; it is a reflexive trigger (CR 388-389): `O.Reflexive` puts a new chain item on
+  after the burn, its may decided as it is finalized (388.4), and players get priority before the unit is played. A
+  scan of every tournament card with "do this" found only Alpha Strike otherwise (a delayed trigger, already a chain
+  item). Smoke unchanged.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
