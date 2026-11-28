@@ -3544,3 +3544,28 @@ def test_reckoners_arena_activates_hunt_as_a_conquer_effect(db):
     settle(g)
     assert g.objects[u].zone == "board"
     assert g.players[0].xp == 6
+
+
+def test_kharox_then_you_may_do_this_is_a_reflexive_chain_item(db):
+    """Kharox (Kennen and Vex lists): "When I become [Empowered], choose an opponent. They [Burn 3]. Then you may do
+    this: Choose a unit in their trash and play it, ignoring its cost." "Do this:" is a reflexive trigger (CR 388-389):
+    after the burn a new item goes on the chain (its "you may" decided as it is finalized, 388.4), so players get
+    priority before the unit is played. It was done inline as the trigger resolved."""
+    g, _ = _spell_setup(db, "kennen_tempest", "Gust")
+    kx = put(g, db, 0, "Kharox", ("base", 0))
+    g.objects[kx].defn = _card(db, "Kharox")
+    victim = next(u for u in g.players[1].deck if g.objects[u].base_defn().is_unit)
+    g._to_zone(g.objects[victim], "trash")
+    g.restruct()
+    g.do_empower(kx)
+    seen = {}
+
+    def stop(d):
+        r = [it for it in g.chain if it.kind == "reflexive"]
+        if r and "item" not in seen:
+            seen["item"] = r[0]
+            seen["zone"] = g.objects[victim].zone
+        return d.kind == "action" and not g.chain
+    _drive(g, pick=lambda d: victim if victim in d.options else (True if d.kind == "yesno" else None), stop=stop)
+    assert "item" in seen and seen["zone"] == "trash"
+    assert g.objects[victim].zone == "board" and g.objects[victim].controller == 0
