@@ -3569,3 +3569,30 @@ def test_kharox_then_you_may_do_this_is_a_reflexive_chain_item(db):
     _drive(g, pick=lambda d: victim if victim in d.options else (True if d.kind == "yesno" else None), stop=stop)
     assert "item" in seen and seen["zone"] == "trash"
     assert g.objects[victim].zone == "board" and g.objects[victim].controller == 0
+
+
+def test_tideturner_play_trigger_does_not_move_a_replayed_tideturner(db):
+    """Tideturner (Irelia and Kennen lists): "When you play me, you may choose a unit you control at another location.
+    Move me to its location and it to my original location." Its play trigger is made while it is still on the chain,
+    so "me" had no entry stamp: returned to hand and played again (a new object, CR 124) with the trigger still on the
+    chain, the new Tideturner was moved and the chosen unit went to the new one's location. Now the trigger's "me" is
+    stamped as the card enters the board, and the swap does nothing once that object is gone."""
+    van = next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and c.might == 3
+               and not c.is_champion and not c.is_token)
+    g, tt = _spell_setup(db, "irelia_blade_dancer", "Tideturner")
+    f = put(g, db, 0, van, ("bf", 0))
+    g.objects[f].defn = _card(db, van)
+    g.set_bf_controller(0, 0)
+    g.restruct()
+    d = g.run()
+    g.choose(next(o for o in d.options if o[:2] == ("play", tt) and len(o) > 2 and o[2] == ("base", 0)))
+    _drive(g, pick=lambda d: True if d.kind == "yesno" else (f if f in d.options else None),
+           stop=lambda d: d.kind == "action" and any(it.label == "Tideturner" for it in g.chain))
+    assert g.objects[tt].location == ("base", 0)
+    o = g.objects[tt]
+    g._to_zone(o, "hand")
+    g._to_zone(o, "board", location=("bf", 1), controller=0)        # played again elsewhere: a new object
+    g.restruct()
+    _drive(g, stop=lambda d: d.kind == "action" and not g.chain)
+    assert g.objects[tt].location == ("bf", 1)
+    assert g.objects[f].location == ("bf", 0)

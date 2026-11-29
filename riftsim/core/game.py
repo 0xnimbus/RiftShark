@@ -762,6 +762,7 @@ class Game(flow.FlowMixin):
 
     def _to_zone(self, o, zone, location=None, top=False, controller=None):
         """Low level zone change. Tokens leaving the board cease to exist (CR 187)."""
+        prev_zone = o.zone
         if o.zone == "board" and zone != "board":
             o.temp["__lk_controller"] = o.controller     # last known controller ("Its controller draws 2")
         # who will know the card once it is in a hand: a face-up card moving there in public view (a unit returned
@@ -799,6 +800,14 @@ class Game(flow.FlowMixin):
                 o.location = ("runes", o.controller)
                 p.runes.append(o.uid)
             o.counters = {}
+            if prev_zone == "chain":
+                # "When you play me" triggers were made while I was still on the chain: the object they mean is the one
+                # entering the board now (CR 124), so give them its entry stamp (`_stamp_trigger_objects`).
+                for it in getattr(self, "chain", ()):
+                    pend = it.ctx.vars.get("__ev_pending") if it.ctx is not None else None
+                    if pend and o.uid in pend:
+                        pend.remove(o.uid)
+                        it.ctx.vars.setdefault("__ev_stamps", {})[o.uid] = o.entered_stamp
         self.restruct()
 
     def _public_viewers(self, o):
@@ -1077,6 +1086,8 @@ class Game(flow.FlowMixin):
             o = self.objects.get(u) if isinstance(u, int) else None
             if o is not None and o.zone == "board":
                 st[u] = o.entered_stamp
+            elif o is not None and o.zone == "chain" and u not in ctx.vars.get("__ev_pending", ()):
+                ctx.vars.setdefault("__ev_pending", []).append(u)      # stamped as it enters the board (_to_zone)
         if st:
             ctx.vars["__ev_stamps"] = st
 
