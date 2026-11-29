@@ -3630,3 +3630,18 @@ def test_cost_increases_apply_before_discounts_and_helm_of_suppression(db):
     g.restruct()
     e, pw = g.card_cost(0, sp, "hand")
     assert e == base.energy + 1 and len(pw) == (base.power or 0) + 1
+
+
+def test_hold_em_counts_a_token_unit_played_to_a_battlefield(db):
+    """Hold 'Em (Evelynn list: "This costs [2] less if you've played a unit or gear to a battlefield this turn"): tokens
+    are played too (CR 185.2.a), but only cards played from the chain set the memo, so a Recruit played to a
+    battlefield left it at full cost. A unit played from face down at a battlefield already counted."""
+    g, he = _spell_setup(db, "vex_gloomist", "Hold 'Em")
+    full = g.card_cost(0, he, "hand")[0]
+    g.set_bf_controller(0, 0)
+    g.play_token(0, "Recruit", ("base", 0), ctx=Context(0, None))
+    g.restruct()
+    assert g.card_cost(0, he, "hand")[0] == full                    # to base: no discount
+    g.play_token(0, "Recruit", ("bf", 0), ctx=Context(0, None))
+    g.restruct()
+    assert g.card_cost(0, he, "hand")[0] == full - 2
