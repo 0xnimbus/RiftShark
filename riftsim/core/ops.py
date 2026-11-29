@@ -1525,9 +1525,12 @@ class SwapLocations(Instr):
         self.a, self.b = a, b
 
     def run(self, game, ctx):
-        a, b = val(game, ctx, self.a), val(game, ctx, self.b)
-        if a is None or b is None:
+        # CR 124: "me"/"it" are the objects as they were when the ability triggered or chose them; one that left the
+        # board and came back is a new object (Tideturner returned and replayed with its play trigger on the chain).
+        ua, ub = _uids(game, ctx, self.a), _uids(game, ctx, self.b)
+        if not ua or not ub:
             return None
+        a, b = ua[0], ub[0]
         la, lb = game.objects[a].location, game.objects[b].location
         if la is None or lb is None or la == lb:
             return None

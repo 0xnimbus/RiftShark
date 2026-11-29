@@ -499,6 +499,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   after the burn, its may decided as it is finalized (388.4), and players get priority before the unit is played. A
   scan of every tournament card with "do this" found only Alpha Strike otherwise (a delayed trigger, already a chain
   item). Smoke unchanged.
+  2026-11-29 10:20: "When you play me" triggers are made while the unit is still on the chain, so their "me" had no entry
+  stamp (CR 124): Tideturner (Irelia, Kennen) returned and replayed with its trigger on the chain moved the new object
+  and sent the chosen unit to the new one's location. `_stamp_trigger_objects` now marks chain objects pending
+  (`__ev_pending`) and `_to_zone` stamps them as they enter the board; `ops.SwapLocations` reads both sides through
+  `_uids`. Smoke unchanged.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
