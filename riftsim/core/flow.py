@@ -1814,15 +1814,30 @@ class FlowMixin:
             tp = self._trash_play_perm(uid)
             if tp is not None and tp.alt_cost is not None and not fl:
                 energy, power = tp.alt_cost[0], list(tp.alt_cost[1])
-        for ab in self._abilities_of(uid, o):
-            if isinstance(ab, PlayPermission) and ab.cost_mod is not None and (ab.cond is None or ab.cond(self, uid)):
+        perms = [ab for ab in self._abilities_of(uid, o)
+                 if isinstance(ab, PlayPermission) and ab.cost_mod is not None and (ab.cond is None or ab.cond(self, uid))]
+        for ab in perms:                       # "play me for [X]" replaces the base cost (CR 356.1.a)
+            if ab.value == "base_cost":
+                energy, power = ab.cost_mod(self, uid, energy, power)
+        # CR 356.3-356.4: cost increases apply before discounts (a discount can't eat an increase applied later)
+        for src, v in self.rules("cost_increase_all"):       # Helm of Suppression, Vex, Cheerless (enemy spells)
+            energy, power = v(self, src, uid, energy, power, p)
+        for t in self.turn_effects:                          # Vaults of Helia: "cost [1] more to play this turn"
+            if t["kind"] == "cost_reduce" and t["player"] == p and t["data"].get("energy", 0) < 0:
+                f = t["data"].get("filter")
+                if f is None or f(self, uid):
+                    energy -= t["data"]["energy"]
+        for src, v in self.rules("cost_mod_all"):            # Vex, Cheerless: friendly spells, to a minimum of [1]
+            energy, power = v(self, src, uid, energy, power, p)
+        for ab in perms:
+            if ab.value != "base_cost":
                 energy, power = ab.cost_mod(self, uid, energy, power)
         for src, v in self.rules("cost_reduce", player=p):
             f = v if callable(v) else None
             if f is not None:
                 energy, power = f(self, src, uid, energy, power)
         for t in self.turn_effects:
-            if t["kind"] == "cost_reduce" and t["player"] == p:
+            if t["kind"] == "cost_reduce" and t["player"] == p and t["data"].get("energy", 0) >= 0:
                 f = t["data"].get("filter")
                 if f is None or f(self, uid):
                     energy = max(0, energy - t["data"].get("energy", 0))
@@ -1832,8 +1847,6 @@ class FlowMixin:
             if not self.turn_memo.get(("once_reduce", src)) and v(self, src, uid, p):
                 energy = max(0, energy - 1)
                 power = power[1:]
-        for src, v in self.rules("cost_mod_all"):            # Vex, Cheerless: affects every player's spells
-            energy, power = v(self, src, uid, energy, power, p)
         if loc is not None:
             for src, v in self.rules("cost_reduce_at"):      # location-dependent reductions (Hunters' Circle)
                 energy, power = v(self, src, uid, energy, power, p, loc)
