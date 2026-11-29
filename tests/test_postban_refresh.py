@@ -152,3 +152,56 @@ def test_active_tournament_decks_are_legal_scripted_and_ban_free(db):
         d = Deck.load(p, db)
         assert d.validate(db) == [], p
         assert d.banned_cards(db) == [], (p, d.banned_cards(db))
+
+
+def _deck_top(g, p, names):
+    """Make the top cards of p's Main Deck the given cards (deck[0] is the top)."""
+    out = []
+    for i, n in enumerate(names):
+        u = g.players[p].deck[i]
+        g.objects[u].defn = db_ref[0].card(n)
+        out.append(u)
+    g.restruct()
+    return out
+
+
+db_ref = []
+
+
+def test_rift_herald_move_reveals_a_unit_and_draws_it(db, decks):
+    db_ref[:] = [db]
+    g = main_phase(db, decks)
+    assert db.card("Rift Herald").script_status == "manual"
+    rh = put(g, db, 0, "Rift Herald", ("base", 0))
+    top = _deck_top(g, 0, ["Pit Rookie", "Salvage", "Kharox"])
+    hand0, deck0 = len(g.players[0].hand), len(g.players[0].deck)
+    g.do_move([rh], ("bf", 0))
+    seen = []
+
+    def pick(d):
+        if d.kind != "action" and (top[0],) in d.options:
+            seen.append(list(d.options))
+            return (top[0],)
+        return None
+    _settle(g, pick=pick)
+    assert seen and (top[1],) not in seen[0] and (top[2],) in seen[0]   # only units can be revealed
+    assert g.objects[top[0]].zone == "hand"
+    assert len(g.players[0].hand) == hand0 + 1
+    assert len(g.players[0].deck) == deck0 - 1           # the other two are recycled to the bottom
+    assert g.players[0].deck[-2:] and set(g.players[0].deck[-2:]) == {top[1], top[2]}
+
+
+def test_rift_herald_deathknell_plays_unit_from_hand_ignoring_energy(db, decks):
+    g = main_phase(db, decks)
+    rh = put(g, db, 0, "Rift Herald", ("base", 0))
+    big = next(u for u in g.players[0].deck if g.objects[u].zone == "deck")
+    g.objects[big].defn = db.card("Rift Herald")           # Energy 8, Power [A]
+    g._to_zone(g.objects[big], "hand")
+    g.restruct()
+    for r in g.players[0].runes:
+        g.objects[r].exhausted = False
+    g.bump()
+    g.do_kill([rh])
+    _settle(g, pick=lambda d: big if big in d.options else None)
+    o = g.objects[big]
+    assert o.zone == "board" and o.location == ("base", 0)

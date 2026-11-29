@@ -1,0 +1,314 @@
+{
+ "kennen_tempest": {
+  "player": "LRDSong",
+  "placement": 3,
+  "tournament": "Riftbound Showdown Manila 2026",
+  "players": 513,
+  "date": "2026-11-27",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-kennen-heart-of-the-tempest-366625",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Kennen, Heart of the Tempest"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Kennen, Storm of Shuriken"
+    ]
+   ],
+   "UNIT": [
+    [
+     2,
+     "Soaring Scout"
+    ],
+    [
+     3,
+     "Tideturner"
+    ],
+    [
+     3,
+     "Trifarian Captain"
+    ],
+    [
+     2,
+     "Fizz, Trickster"
+    ],
+    [
+     2,
+     "Vanguard Captain"
+    ],
+    [
+     3,
+     "Rift Herald"
+    ],
+    [
+     2,
+     "Mordekaiser, Dominating"
+    ],
+    [
+     2,
+     "Baron Nashor"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Pack of Wonders"
+    ],
+    [
+     3,
+     "Treasure Trove"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Gust"
+    ],
+    [
+     3,
+     "Lightning Rush"
+    ],
+    [
+     2,
+     "Sacrifice"
+    ],
+    [
+     2,
+     "Deathgrip"
+    ],
+    [
+     2,
+     "Ride the Wind"
+    ],
+    [
+     1,
+     "Switcheroo"
+    ],
+    [
+     1,
+     "Star-Crossed"
+    ],
+    [
+     1,
+     "The Harrowing"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Ruined Monastery"
+    ],
+    [
+     1,
+     "Sigil of the Storm"
+    ],
+    [
+     1,
+     "Zaun Warrens"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Chaos Rune"
+    ],
+    [
+     5,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Abandon"
+   ],
+   [
+    2,
+    "An Offer You Can't Refuse"
+   ],
+   [
+    1,
+    "Decree of Unity"
+   ],
+   [
+    1,
+    "Star-Crossed"
+   ],
+   [
+    2,
+    "Vex, Apathetic"
+   ],
+   [
+    1,
+    "Angler Beast"
+   ],
+   [
+    1,
+    "Soulgorger"
+   ],
+   [
+    1,
+    "The Ruination"
+   ]
+  ]
+ },
+ "evelynn_agony": {
+  "player": "See413See",
+  "placement": 1,
+  "tournament": "Riftbound Showdown Manila 2026",
+  "players": 513,
+  "date": "2026-11-27",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-evelynn-agony-s-embrace-366616",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Evelynn, Agony's Embrace"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Evelynn, Entrancing"
+    ]
+   ],
+   "UNIT": [
+    [
+     2,
+     "Bedeviling Stranger"
+    ],
+    [
+     1,
+     "Ezreal, Prodigy"
+    ],
+    [
+     3,
+     "Gutter Guardian"
+    ],
+    [
+     3,
+     "Pyke, Returned"
+    ],
+    [
+     2,
+     "Ember Monk"
+    ],
+    [
+     1,
+     "Momentary Companion"
+    ],
+    [
+     3,
+     "Vex, Apathetic"
+    ],
+    [
+     2,
+     "K'Sante, Courageous"
+    ],
+    [
+     3,
+     "Rengar, Trophy Hunter"
+    ]
+   ],
+   "GEAR": [
+    [
+     2,
+     "Boots of Swiftness"
+    ],
+    [
+     2,
+     "Edge of Night"
+    ],
+    [
+     2,
+     "The Good Stuff"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Gust"
+    ],
+    [
+     2,
+     "Punch First"
+    ],
+    [
+     2,
+     "Switcheroo"
+    ],
+    [
+     3,
+     "Hold 'Em"
+    ],
+    [
+     2,
+     "Rampage"
+    ],
+    [
+     2,
+     "Star-Crossed"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Bandle Scouts' Academy"
+    ],
+    [
+     1,
+     "Packed Amphitheater"
+    ],
+    [
+     1,
+     "Startipped Peak"
+    ]
+   ],
+   "RUNES": [
+    [
+     6,
+     "Body Rune"
+    ],
+    [
+     6,
+     "Chaos Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Strength"
+   ],
+   [
+    1,
+    "Unyielding Spirit"
+   ],
+   [
+    1,
+    "Abandon"
+   ],
+   [
+    1,
+    "An Offer You Can't Refuse"
+   ],
+   [
+    2,
+    "Stalwart Goatherd"
+   ],
+   [
+    2,
+    "Graves, Blasting Through"
+   ],
+   [
+    1,
+    "Ruin Runner"
+   ]
+  ]
+ }
+}

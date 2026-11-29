@@ -1857,3 +1857,50 @@ def arachnoid_horror(defn):
     return _keep([PlayPermission("lone_enemy_bf", label="play me where an enemy unit is alone", source_text=defn.text),
                   Static("self", "rule", ("play_lone_enemy_bf",), label="friendly units: play where an enemy unit is alone",
                          source_text=defn.text)])
+
+
+@script("Rift Herald")
+def rift_herald(defn):
+    # When I move to a battlefield, look at the top 3 cards of your Main Deck. You may reveal a unit from among them and
+    # draw it. Recycle the rest.
+    # [Deathknell][>] Play a unit from your hand to your base, ignoring its Energy cost. (You must still pay its Power
+    # cost.)
+    from .. import payment
+
+    def looked_units(g, c):
+        return [u for u in c.vars.get("__rh_look") or [] if g.objects[u].zone == "deck" and g.objects[u].base_defn().is_unit]
+
+    def take(g, c):
+        picks = c.vars.get("__rh_pick")
+        u = picks[0] if isinstance(picks, (tuple, list)) and picks else (picks if isinstance(picks, int) else None)
+        c.vars["__rh_drawn"] = u
+        if u is not None:
+            g.emit("reveal", player=c.controller, cards=[u], ctx=c)
+            g.draw_card(u, c)
+
+    def playable(g, c):
+        p, base = c.controller, ("base", c.controller)
+        out = []
+        for u in g.players[p].hand:
+            if u in g.objects and g.objects[u].base_defn().is_unit:
+                _, pw = g.card_cost(p, u, "hand", base)
+                if g.can_pay(p, 0, pw, purpose=payment.purpose_of_card(g, u)):
+                    out.append(u)
+        return out
+
+    pick = lambda g, c: (c.vars.get("__rh_play") or (None,))[0] if isinstance(c.vars.get("__rh_play"), (tuple, list)) \
+        else c.vars.get("__rh_play")
+    return [
+        Triggered("move_self_to_bf", [
+            O.Look(3, out="__rh_look"),
+            O.ChooseFromList(looked_units, out="__rh_pick", n=1, up_to=True, label="reveal a unit and draw it"),
+            O.Do(take, label="draw it"),
+            O.Recycle(lambda g, c: [u for u in c.vars.get("__rh_look") or [] if u != c.vars.get("__rh_drawn")
+                                    and g.objects[u].zone == "deck"]),
+        ], label=defn.name, source_text=defn.text),
+        Triggered("die_self", [
+            O.ChooseFromList(playable, out="__rh_play", n=1, label="play a unit from your hand to your base"),
+            O.If(lambda g, c: pick(g, c) is not None,
+                 [O.PlayCard(pick, ignore="energy", loc=lambda g, c: ("base", c.controller))]),
+        ], label="Deathknell", source_text=defn.text, keyword="deathknell"),
+    ]

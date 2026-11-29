@@ -1,22 +1,17 @@
 {
- "name": "Heart of the Tempest (LorenzTheDoc, 11th Demacia League Bologna - [Post-Ban Meta])",
+ "name": "Heart of the Tempest (LRDSong, 3rd Riftbound Showdown Manila 2026)",
  "legend": "VEN-197",
  "champion": "VEN-113",
  "main": [
   {
-   "id": "RAD-107",
-   "name": "Bedeviling Stranger",
+   "id": "OGN-216",
+   "name": "Soaring Scout",
    "count": 2
   },
   {
    "id": "OGN-199",
    "name": "Tideturner",
-   "count": 1
-  },
-  {
-   "id": "OGN-185",
-   "name": "Traveling Merchant",
-   "count": 2
+   "count": 3
   },
   {
    "id": "RAD-129",
@@ -29,39 +24,34 @@
    "count": 2
   },
   {
-   "id": "RAD-105",
-   "name": "Reckless Innovator",
+   "id": "OGN-218",
+   "name": "Vanguard Captain",
    "count": 2
   },
   {
-   "id": "VEN-099",
-   "name": "Tornado Warrior",
+   "id": "UNL-179",
+   "name": "Rift Herald",
    "count": 3
   },
   {
-   "id": "VEN-104",
-   "name": "Tail-Cloaked Matriarch",
-   "count": 3
-  },
-  {
-   "id": "VEN-114",
-   "name": "Kharox",
-   "count": 1
-  },
-  {
-   "id": "OGN-204",
-   "name": "Seal of Discord",
-   "count": 3
-  },
-  {
-   "id": "SFD-139",
-   "name": "Edge of Night",
+   "id": "RAD-137",
+   "name": "Mordekaiser, Dominating",
    "count": 2
   },
   {
-   "id": "SFD-150",
-   "name": "Last Rites",
+   "id": "UNL-147",
+   "name": "Baron Nashor",
    "count": 2
+  },
+  {
+   "id": "OGN-181",
+   "name": "Pack of Wonders",
+   "count": 3
+  },
+  {
+   "id": "OGN-186",
+   "name": "Treasure Trove",
+   "count": 3
   },
   {
    "id": "OGN-169",
@@ -74,14 +64,14 @@
    "count": 3
   },
   {
-   "id": "SFD-163",
-   "name": "Deathgrip",
-   "count": 1
+   "id": "UNL-173",
+   "name": "Sacrifice",
+   "count": 2
   },
   {
-   "id": "SFD-136",
-   "name": "Hard Bargain",
-   "count": 1
+   "id": "SFD-163",
+   "name": "Deathgrip",
+   "count": 2
   },
   {
    "id": "OGN-173",
@@ -91,66 +81,67 @@
   {
    "id": "SFD-145",
    "name": "Switcheroo",
-   "count": 2
+   "count": 1
   },
   {
    "id": "UNL-128",
    "name": "Star-Crossed",
-   "count": 2
+   "count": 1
+  },
+  {
+   "id": "OGN-198",
+   "name": "The Harrowing",
+   "count": 1
   }
  ],
  "runes": {
-  "chaos": 9,
-  "order": 3
+  "chaos": 7,
+  "order": 5
  },
  "battlefields": [
-  "SFD-212",
-  "SFD-221",
+  "RAD-166",
+  "OGN-287",
   "OGN-298"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-kennen-heart-of-the-tempest-361462",
-  "player": "LorenzTheDoc",
-  "placement": 11,
-  "tournament": "Demacia League Bologna - [Post-Ban Meta]",
-  "players": 406,
-  "date": "2026-11-22",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-kennen-heart-of-the-tempest-366625",
+  "player": "LRDSong",
+  "placement": 3,
+  "tournament": "Riftbound Showdown Manila 2026",
+  "players": 513,
+  "date": "2026-11-27",
   "set": "Radiance",
   "sideboard": [
-   [
-    "Existential Dread",
-    1
-   ],
    [
     "Abandon",
     1
    ],
    [
     "An Offer You Can't Refuse",
-    1
-   ],
-   [
-    "Decree of Unity",
     2
    ],
    [
-    "Lacerate",
+    "Decree of Unity",
     1
    ],
    [
-    "Rebuke",
+    "Star-Crossed",
     1
    ],
    [
-    "Salvage",
-    1
+    "Vex, Apathetic",
+    2
    ],
    [
     "Angler Beast",
     1
    ],
    [
-    "Kharox",
+    "Soulgorger",
+    1
+   ],
+   [
+    "The Ruination",
     1
    ]
   ]
