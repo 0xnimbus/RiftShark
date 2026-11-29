@@ -985,8 +985,30 @@ def vex_cheerless(defn):
             if total > 1 and p:
                 p = p[1:]
             return e, p
+        return e, p
+
+    def more(g, src, uid, e, p, player):     # the increase applies before every discount (CR 356.3-356.4)
+        if not _in_combat(g, src) or g.objects[uid].base_defn().type != "spell" \
+                or g.is_friendly(player, g.objects[src].controller):
+            return e, p
         return e + 1, list(p) + ["any"]
-    return {"abilities": [Static("self", "rule", ("cost_mod_all", mod), label=defn.name, source_text=defn.text)], "replace": True}
+    return {"abilities": [Static("self", "rule", ("cost_mod_all", mod), label=defn.name, source_text=defn.text),
+                          Static("self", "rule", ("cost_increase_all", more), label=defn.name, source_text=defn.text)],
+            "replace": True}
+
+
+@script("Helm of Suppression")
+def helm_of_suppression(defn):
+    # [Empower] [4][Calm]   (keyword ability, kept)
+    # Opponents' spells cost [1] more. If this is [Empowered], they cost [1][A] more instead.
+    def more(g, src, uid, e, p, player):
+        o = g.objects[src]
+        if g.objects[uid].base_defn().type != "spell" or o.controller is None or player == o.controller \
+                or g.is_friendly(player, o.controller):
+            return e, p
+        return (e + 1, list(p) + ["any"]) if o.empowered else (e + 1, p)
+    return {"abilities": [Static("self", "rule", ("cost_increase_all", more), label=defn.name, source_text=defn.text)],
+            "replace": False}
 
 
 @script("Jayce, Brilliant Inventor")
@@ -1223,7 +1245,9 @@ def jhin_meticulous(defn):
         if g.turn_memo.get(("spell_spent_4", q)):
             return 0, ["mind"]
         return e, p
-    return {"abilities": [PlayPermission("cost", cost_mod=mod, label="play me for [Mind]", zone="any")], "replace": True}
+    # value "base_cost": "play me for [X]" sets the base cost (CR 356.1.a), so cost increases still apply after it
+    return {"abilities": [PlayPermission("cost", cost_mod=mod, value="base_cost", label="play me for [Mind]", zone="any")],
+            "replace": True}
 
 
 @script("LeBlanc, Everywhere at Once")

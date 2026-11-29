@@ -504,6 +504,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   and sent the chosen unit to the new one's location. `_stamp_trigger_objects` now marks chain objects pending
   (`__ev_pending`) and `_to_zone` stamps them as they enter the board; `ops.SwapLocations` reads both sides through
   `_uids`. Smoke unchanged.
+  15:20: cost increases were applied in list order with the discounts (CR 356.3-356.4: increases first), so Vaults of
+  Helia's "[1] more" after a "[2] less" turn effect made a 1-cost unit cost [1] instead of 0. `card_cost` now applies
+  "play me for [X]" (PlayPermission value "base_cost", Jhin), then increases (rule `cost_increase_all`, Vaults' negative
+  turn effects), then discounts. Helm of Suppression's "Opponents' spells cost [1] more ([1][A] if Empowered)" was
+  never scripted (keywords only); now a rule, like Vex, Cheerless's enemy part. Not in any tournament list; checked OK:
+  Tornado Warrior empowering Kharox triggers its burn, Pyke, Returned dying with an enemy unit makes no Gold.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

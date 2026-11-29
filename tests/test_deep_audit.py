@@ -3596,3 +3596,37 @@ def test_tideturner_play_trigger_does_not_move_a_replayed_tideturner(db):
     _drive(g, stop=lambda d: d.kind == "action" and not g.chain)
     assert g.objects[tt].location == ("bf", 1)
     assert g.objects[f].location == ("bf", 0)
+
+
+def test_cost_increases_apply_before_discounts_and_helm_of_suppression(db):
+    """CR 356.3-356.4: cost increases are applied before discounts. Vaults of Helia's "your non-token units cost [1]
+    more to play this turn" was applied in list order with the discounts, so a [2]-less discount made earlier ate the
+    cost to 0 first and the increase then made a 1-cost unit cost [1] (right: 1 + 1 - 2 = 0). Helm of Suppression
+    ("Opponents' spells cost [1] more. If this is [Empowered], they cost [1][A] more instead.") had only its Empower
+    ability scripted; the increase is now a `cost_increase_all` rule, as is Vex, Cheerless's enemy part."""
+    g, unit = _spell_setup(db, "vex_gloomist", "Sneaky Deckhand")
+    one = next(c for c in db if c.is_unit and not c.is_token and c.energy == 1 and (c.power or 0) == 0)
+    g.objects[unit].defn = one
+    g.restruct()
+    assert g.card_cost(0, unit, "hand")[0] == 1
+    g.add_turn_effect(Context(0, None), "cost_reduce", {"energy": 2}, uses=1)        # "your next unit costs [2] less"
+    vaults = next(a for a in _card(db, "Vaults of Helia").abilities if type(a).__name__ == "Triggered")
+    g.add_turn_effect(Context(0, None), "cost_reduce", dict(vaults.code[0].data))    # Vaults: [1] more this turn
+    assert g.card_cost(0, unit, "hand")[0] == 0
+    g.turn_effects.clear()
+
+    helm_card = _card(db, "Helm of Suppression")
+    assert helm_card.script_status == "manual"
+    helm = put(g, db, 1, "Helm of Suppression", ("base", 1))
+    g.objects[helm].defn = helm_card
+    sp = give(g, 0, "Gust", db)
+    mine = give(g, 1, "Gust", db)
+    g.restruct()
+    base = _card(db, "Gust")
+    assert g.card_cost(0, sp, "hand") == (base.energy + 1, g.card_cost(1, mine, "hand")[1])
+    assert g.card_cost(1, mine, "hand")[0] == base.energy                              # its controller's own spells
+    assert g.card_cost(0, unit, "hand")[0] == 1                                        # spells only
+    g.objects[helm].empowered = 1
+    g.restruct()
+    e, pw = g.card_cost(0, sp, "hand")
+    assert e == base.energy + 1 and len(pw) == (base.power or 0) + 1
