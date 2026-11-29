@@ -513,6 +513,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   turn effects), then discounts. Helm of Suppression's "Opponents' spells cost [1] more ([1][A] if Empowered)" was
   never scripted (keywords only); now a rule, like Vex, Cheerless's enemy part. Not in any tournament list; checked OK:
   Tornado Warrior empowering Kharox triggers its burn, Pyke, Returned dying with an enemy unit makes no Gold.
+  20:20: Hold 'Em (Evelynn list: "costs [2] less if you've played a unit or gear to a battlefield this turn") ignored
+  tokens played to a battlefield (CR 185.2.a: tokens are played); `Game.play_token` now sets the `played_to_bf` memo.
+  One smoke game changes. Checked OK (Evelynn list): Agony's Embrace + Momentary Companion from face down on the
+  opponent's turn (draw, then discard; Companion gets [Temporary]), units from face down count for Hold 'Em.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
