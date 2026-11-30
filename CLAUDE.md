@@ -544,6 +544,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   Hunting Blind, Concert Poster, Portable Portal and the other 15 Deploy gear. The keyword now adds the trigger
   (`opponent_holds_here`). A scan of every uncounted plural after the Undertitan fix found no other misread. Three
   smoke games change; rules_audit (40 random + 2x20 greedy) clean.
+  20:20: the Bomb gear token (Ziggs, Explosive in the new Riven list; Hexplosive Minefield, cards_common's "three Bomb
+  gear tokens") had only [Deploy]: its "[Deathknell] Deal 2 to an enemy unit here and kill all other Bombs you control
+  here" was never scripted (status keywords). Hand-scripted in cards_common.py (enemy unit chosen as the trigger goes on
+  the chain, the other Bombs there die and chain their own Deathknells). Every card and token in the 16 active lists is
+  now auto/manual/vanilla. One smoke game changes; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

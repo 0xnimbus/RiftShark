@@ -3776,3 +3776,22 @@ def test_deploy_gear_dies_when_an_opponent_holds_its_battlefield(db):
         g._score(holder, 0, "hold")
         settle(g)
         assert g.objects[gs].zone == zone, holder
+
+
+def test_ziggs_bomb_token_deathknell_deals_2_and_kills_the_other_bombs_there(db):
+    """Ziggs, Explosive (Riven list) plays Bomb gear tokens: "[Deploy] [Deathknell] Deal 2 to an enemy unit here and kill
+    all other Bombs you control here." Only Deploy was scripted, so a dying Bomb did nothing. Now one Bomb dying deals 2
+    to an enemy unit there and kills your other Bombs there, whose own Deathknells deal 2 more; Bombs elsewhere stay."""
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    put(g, db, 0, "Legion Rearguard", ("bf", 0))
+    e = put(g, db, 1, "Undertitan", ("bf", 0))
+    g.objects[e].defn = _card(db, "Undertitan")
+    bombs = [g.play_token(0, "Bomb", ("bf", 0)) for _ in range(2)]
+    away = g.play_token(0, "Bomb", ("bf", 1))
+    g.restruct()
+    settle(g)
+    g.do_kill([bombs[0]])
+    settle(g)
+    assert all(b not in g.objects or g.objects[b].zone != "board" for b in bombs)
+    assert g.objects[away].zone == "board"
+    assert g.objects[e].zone == "board" and g.objects[e].damage == 4
