@@ -2911,3 +2911,17 @@ def noxian_emissary(defn):
     # (The [Empower] keyword ability comes from the keyword layer.)
     return [Triggered("die_self", [O.PlayToken("Recruit", loc="base", count=2)], filt=lambda g, s, ev: bool(ev.get("empowered")),
                       label="Deathknell (Empowered): two Recruits", source_text=defn.text, keyword="deathknell")]
+
+
+@script("Bomb")
+def bomb_token(defn):
+    # Token: [Deploy] [Deathknell][>] Deal 2 to an enemy unit here and kill all other Bombs you control here.
+    # (Ziggs, Explosive's reminder: "When it dies, deal 2 to an enemy there and kill your other Bombs there.")
+    # "here" is where it died (ctx.here for die events); the enemy unit is a target chosen as the trigger goes on the
+    # chain (CR 355.10); with none there the other Bombs are still killed.
+    def other_bombs(g, c):
+        return [u for u, o in g.objects.items() if u != c.source and o.zone == "board" and o.location == c.here
+                and o.controller == c.controller and o.base_defn().is_token and o.base_defn().name == "Bomb"]
+    return [Triggered("die_self", [O.Deal(2, Ref("t")), O.Kill(other_bombs)],
+                      targets=[O.Choose(Sel("unit", side="enemy", where="here"), out="t", targeted=True)],
+                      label="Deathknell", source_text=defn.text, keyword="deathknell")]
