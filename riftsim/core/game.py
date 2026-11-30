@@ -1222,7 +1222,8 @@ class Game(flow.FlowMixin):
             self._stamp_trigger_objects(ctx, ev)
             if ctx.vars.get("__dl_stamps"):
                 ctx.vars["__ev_stamps"] = {**ctx.vars.get("__ev_stamps", {}), **ctx.vars["__dl_stamps"]}
-            item = ChainItem(self.next_item_id, "trigger", ctx.controller, uid, None, ctx, label=ab.label or "delayed", code=ab.code)
+            item = ChainItem(self.next_item_id, "trigger", ctx.controller, uid, None, ctx, label=ab.label or "delayed", code=ab.code,
+                             target_code=ab.target_code)
             self.next_item_id += 1
             self.chain.append(item)
             item.stamp = self.tick()
@@ -1302,7 +1303,10 @@ class Game(flow.FlowMixin):
         self.dirty = True
 
     def add_delayed(self, ctx, event, effect, filt, expires, once, label):
-        d = DelayedAbility(self.next_item_id, event, compile_effect(effect), filt, expires, once, ctx.clone(), label, self.turn)
+        from .targeting import split_trigger
+        targets, eff = split_trigger(effect)        # a delayed trigger's own targets are chosen as it goes on the chain
+        d = DelayedAbility(self.next_item_id, event, compile_effect(eff), filt, expires, once, ctx.clone(), label, self.turn,
+                           target_code=compile_effect(targets) if targets else None)
         self.next_item_id += 1
         # CR 124: "it" in a delayed ability is the object chosen when it was created ("Kill it the next time it takes
         # damage", "When it dies this turn", "Disempower it at end of turn"); once that object leaves the board and
@@ -2857,7 +2861,8 @@ class Game(flow.FlowMixin):
         return nf
 
     def _clone_delayed(self, d):
-        return DelayedAbility(d.id, d.event, d.code, d.filt, d.expires, d.once, d.ctx.clone(), d.label, d.created_turn)
+        return DelayedAbility(d.id, d.event, d.code, d.filt, d.expires, d.once, d.ctx.clone(), d.label, d.created_turn,
+                              target_code=d.target_code)
 
     def _clone_decision(self, d):
         nd = Decision(d.player, d.kind, d.options, d.out, d.labels, dict(d.info))
