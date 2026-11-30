@@ -69,3 +69,6 @@ Written by tools/train_loop.py; the `learned` policy and the play page's Learned
 | 2026-11-12 07:11 UTC | learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d6 | learned:gen_014 | 51.5% | 99 | AI v2 two-turn search: policy-net-pruned learned opponent, common random numbers, 6 samples, blend 0.3; game limit 2400 s; mirror |
 | 2026-11-12 12:08 UTC | learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d10 | learned:gen_014 | 65.0% (55-74) | 100 | AI v2 two-turn search with 10 shared samples, blend 0.3; seed 91000; game limit 4000 s; mirror |
 | 2026-11-12 17:20 UTC | learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d10 | learned:gen_014 | 61.9% (52-71) | 97 | confirmation on fresh seeds 93000; promoted as search-v2 (benchmark); mirror |
+| 2026-11-30 13:20 UTC | learned:gen_014:p=policy_g14:ps6:crn:b=0.3:d10 | search-v2 | 48.4% (75-80) | 160 | stronger opponent model inside the search (ps6); Actions gate 46432066790, seed 910000; mirror |
+| 2026-11-30 06:05 UTC | learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6 | search-v2 | 54.0% (75-64) | 160 | 4x search compute (20 shared samples, 6 deep candidates); gate 46344029784, seed 900000; mirror |
+| 2026-11-30 20:50 UTC | learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6 | search-v2 | 58.9% (179-125) | 320 | confirmation, seed 920000 (gate 46460605357); total 254-189 = 57.3%; promoted as search-v3; mirror |
