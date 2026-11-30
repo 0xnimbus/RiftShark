@@ -3645,3 +3645,42 @@ def test_hold_em_counts_a_token_unit_played_to_a_battlefield(db):
     g.play_token(0, "Recruit", ("bf", 0), ctx=Context(0, None))
     g.restruct()
     assert g.card_cost(0, he, "hand")[0] == full - 2
+
+
+def test_board_choices_in_five_hand_scripts_are_targets(db):
+    """CR 355.10: an object in a public zone named in an ability's text is a target unless it is part of a cost, chosen
+    by other players, "must", or "your legend". Five hand scripts chose them as the ability resolved instead:
+    Forge of the Fluft (Azir: "[T]: Attach an Equipment you control to a unit you control"), Edge of Night (Irelia,
+    Evelynn: "attach it to a unit you control here"), Star Spring ("they may move another unit they control here to its
+    base"), Jayce, Man of Progress ("you may kill a friendly gear") and Royal Entourage ("ready or exhaust a legend",
+    the 355.10.a example). Now they are chosen as the ability goes on the chain."""
+    def targeted(ab):
+        return [i for i in (ab.target_code or []) if type(i).__name__ == "Choose" and i.targeted]
+    forge = next(a for a in _card(db, "Forge of the Fluft").abilities if type(a).__name__ == "Static").value
+    assert len(targeted(forge)) == 2
+    edge = next(a for a in _card(db, "Edge of Night").abilities if type(a).__name__ == "Triggered")
+    for ab in (edge, _card(db, "Star Spring").abilities[-1], _card(db, "Jayce, Man of Progress").abilities[-1],
+               _card(db, "Royal Entourage").abilities[-1]):
+        assert targeted(ab), ab.label
+
+    # Edge of Night from face down: the unit is chosen while the trigger is on the chain, before it resolves
+    van = next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and not c.is_champion and not c.is_token)
+    g, eon = _spell_setup(db, "irelia_blade_dancer", "Edge of Night")
+    f = put(g, db, 0, van, ("bf", 0))
+    g.objects[f].defn = _card(db, van)
+    g.set_bf_controller(0, 0)
+    assert g.do_hide(0, eon, ("bf", 0))
+    g.objects[eon].facedown_turn = g.turn - 1
+    g.restruct()
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == eon))
+    seen = {}
+
+    def stop(d):
+        it = next((it for it in g.chain if it.label == "Edge of Night" and it.kind != "gear"), None)
+        if it is not None and d.kind == "action":
+            seen["t"] = it.ctx.vars.get("t")
+        return d.kind == "action" and not g.chain
+    _drive(g, stop=stop)
+    assert seen.get("t") == f
+    assert g.objects[eon].attached_to == f

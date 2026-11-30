@@ -383,7 +383,7 @@ def hand_hammer(defn):
 def edge_of_night(defn):
     # [Hidden]  When you play this from face down, attach it to a unit you control here.  [Equip] [Chaos]
     return _keep(defn, [Triggered("play_self", [
-        O.Choose(Sel("unit", side="friendly", pred=lambda g, c, u: g.objects[u].location == _ev(c).get("loc")), out="t", targeted=False),
+        O.Choose(Sel("unit", side="friendly", pred=lambda g, c, u: g.objects[u].location == _ev(c).get("loc")), out="t"),
         O.Attach(Ref("self"), Ref("t"))],
         filt=lambda g, s, ev: ev.get("from_zone") == "facedown", label=defn.name, source_text=defn.text)])
 

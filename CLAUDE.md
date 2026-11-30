@@ -517,6 +517,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   tokens played to a battlefield (CR 185.2.a: tokens are played); `Game.play_token` now sets the `played_to_bf` memo.
   One smoke game changes. Checked OK (Evelynn list): Agony's Embrace + Momentary Companion from face down on the
   opponent's turn (draw, then discard; Companion gets [Temporary]), units from face down count for Hold 'Em.
+  2026-11-30 05:20: a scan of hand scripts' `targeted=False` choices found five that pick public objects named in the
+  text, which CR 355.10 makes targets: Forge of the Fluft (Azir: "[T]: Attach an Equipment you control to a unit you
+  control"), Edge of Night (Irelia, Evelynn: "attach it to a unit you control here"), Star Spring ("may move another
+  unit they control here"), Jayce, Man of Progress ("you may kill a friendly gear") and Royal Entourage ("ready or
+  exhaust a legend", the 355.10.a example). They now choose as the ability goes on the chain (Deflect, "when you
+  choose" triggers, hidden restrictions). The other `targeted=False` uses are costs, "must", other players' picks or
+  hidden zones. RIFTSHARK_CACHE_CHECK smoke run after the engine speed PRs (#159-#161) clean. Smoke unchanged.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
