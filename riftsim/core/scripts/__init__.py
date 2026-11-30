@@ -112,6 +112,9 @@ def keyword_abilities(defn):
         defn.effect_abilities.append(Static("attached", "might", defn.might, label=f"+{defn.might} [M]"))
     if kws.get("deploy") and defn.is_gear:
         out.append(PlayPermission("deploy", label="Deploy"))
+        # CR 830.1.b: "When an opponent holds here, kill this."
+        out.append(Triggered("opponent_holds_here", [O.Kill(Ref("self"))], label="Deploy: an opponent holds here",
+                             keyword="deploy"))
     if kws.get("ambush"):
         out.append(PlayPermission("ambush", label="Ambush"))
     if kws.get("flow") is not None and defn.type == "spell":
