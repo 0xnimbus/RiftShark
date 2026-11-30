@@ -87,30 +87,31 @@ def _gear_may_grant(defn):
     return any(isinstance(ab, Static) and _may_grant_ability(ab) for ab in defn.effect_abilities)
 
 
-def _gear_may_grant_trigger(defn):
-    """Could this gear's equipment effect add a triggered ability to the unit it is attached to?"""
-    return any(isinstance(ab, Static) and _may_grant_trigger(ab) for ab in defn.effect_abilities)
+def _grants_cls(v, cls):
+    """Could a granted ability value be (or produce) an ability of class `cls`? Anything that isn't a fixed Ability of
+    another class (a callable, say) counts."""
+    return isinstance(v, cls) or not isinstance(v, (Static, Triggered, Activated, Replacement, PlayPermission))
 
 
-def _grants_trigger(v):
-    """Could a granted ability value be (or produce) a Triggered ability? Anything that isn't a fixed non-triggered
-    Ability (a callable, a Triggered) counts."""
-    return isinstance(v, Triggered) or not isinstance(v, (Static, Activated, Replacement, PlayPermission))
-
-
-def _may_grant_trigger(st):
-    """Could this Static add a triggered ability to an object's characteristics (a Triggered, or a trigger keyword)?
-    Statics granting only activated/static abilities (Forge of the Fluft, Gardens of Becoming) can't change which
-    triggers an object has."""
+def _may_grant_cls(st, cls):
+    """Could this Static add an ability of class `cls` (Triggered, Static, Replacement) to an object's characteristics?
+    Statics granting other kinds (Forge of the Fluft and Gardens of Becoming grant activated abilities, Azir's Sand
+    Soldiers get a triggered one) can't change which abilities of that class an object has. Granted trigger keywords
+    ([Vision], [Hunt], [Disarm], [Temporary]) add triggered abilities only."""
     k = st.mod_kind
     if k == "ability":
-        return _grants_trigger(st.value)
+        return _grants_cls(st.value, cls)
     if k == "abilities":
         v = st.value
         if isinstance(v, (list, tuple)):
-            return any(_grants_trigger(a) for a in v)
+            return any(_grants_cls(a, cls) for a in v)
         return True
-    return _may_grant_ability(st)
+    return cls is Triggered and _may_grant_ability(st)
+
+
+def _gear_may_grant_cls(defn, cls):
+    """Could this gear's equipment effect add an ability of class `cls` to the unit it is attached to?"""
+    return any(isinstance(ab, Static) and _may_grant_cls(ab, cls) for ab in defn.effect_abilities)
 
 
 def _may_grant_ability(st):
@@ -198,6 +199,9 @@ class Game(flow.FlowMixin):
         self._board_cache = None
         self._pao_cache = None
         self._tpo_cache = None
+        self._tgs_cache = None
+        self._trig_cache = None
+        self._trig_skel = None
         self._canpay_memo = None
         self._setup(decks)
 
@@ -593,17 +597,16 @@ class Game(flow.FlowMixin):
         if cache is None or cache[0] != self.struct:
             st = self._board_statics()
             cache = self._grant_cache = (self.struct, (any(_may_grant_ability(ab) for _, _, ab in st),
-                                                        any(ab.mod_kind == "type" for _, _, ab in st),
-                                                        any(_may_grant_trigger(ab) for _, _, ab in st)))
+                                                        any(ab.mod_kind == "type" for _, _, ab in st)))
         return cache[1]
 
     def _build_rules_index(self):
         idx = {}
         layered = False
         for src, so in self.board_items():
-            if not self._printed_abilities_only(so):
-                layered = True
-            for ab in self.abilities(src):
+            if self._layer_reason(so, Static):
+                layered = True          # the answer depends on the state version
+            for ab in self._class_abilities(src, so, Static):
                 if isinstance(ab, Static) and ab.mod_kind == "rule":
                     idx.setdefault(ab.value[0], []).append((src, so, ab))
         return idx, layered
@@ -651,33 +654,64 @@ class Game(flow.FlowMixin):
                 return False
         return True
 
-    def _trigger_printed_only(self, o):
-        """Like _printed_abilities_only, for triggered abilities only: True when layers can't add a Triggered to this
-        board object, so its triggers are exactly the printed (or copied) ones. Cached per structure."""
+    def _layer_reason(self, o, cls):
+        """Why layers may add an ability of class `cls` (Triggered, Static, Replacement) to this board object:
+        0 = they can't (those abilities are exactly the printed or copied ones), 1 = only because some board static
+        may grant one (whether it applies depends on the state: see _granted_applies), 2 = its own mods,
+        attachments or [Temporary]. Like _printed_abilities_only, for one class of ability. Cached per structure."""
         cache = self._tpo_cache
         if cache is None or cache[0] != self.struct:
             cache = self._tpo_cache = (self.struct, {})
-        r = cache[1].get(o.uid)
+        key = (o.uid, cls)
+        r = cache[1].get(key)
         if r is None:
-            r = cache[1][o.uid] = self._trigger_printed_only_raw(o)
+            r = cache[1][key] = self._layer_reason_raw(o, cls)
         return r
 
-    def _trigger_printed_only_raw(self, o):
-        if self._board_flags()[2] or o.attached_to is not None:
-            return False
-        bd = o.copy_of or o.defn
-        if bd.keywords.get("temporary") and not _prints_temporary(bd):
-            return False
+    def _layer_reason_raw(self, o, cls):
+        if o.attached_to is not None:
+            return 2                                           # printed text inactive (CR 135.4): use the chars
+        trig = cls is Triggered
+        if trig:
+            bd = o.copy_of or o.defn
+            if bd.keywords.get("temporary") and not _prints_temporary(bd):
+                return 2
         for m in o.mods:
             k = m.kind
-            if (k == "ability" and _grants_trigger(m.value)) or \
-                    (k == "keyword" and (m.value[0] if isinstance(m.value, tuple) else m.value) in _TRIGGER_KEYWORDS):
-                return False
+            if (k == "ability" and _grants_cls(m.value, cls)) or (trig and k == "keyword" and (
+                    m.value[0] if isinstance(m.value, tuple) else m.value) in _TRIGGER_KEYWORDS):
+                return 2
         for a in o.attachments:
             ao = self.objects.get(a)
-            if ao is not None and ao.zone == "board" and _gear_may_grant_trigger(ao.defn):
-                return False
-        return True
+            if ao is not None and ao.zone == "board" and _gear_may_grant_cls(ao.defn, cls):
+                return 2
+        return 1 if self._granting_statics(cls) else 0
+
+    def _granting_statics(self, cls):
+        """[(src, Static)] board statics that may grant an ability of class `cls` (per structure)."""
+        cache = self._tgs_cache
+        if cache is None or cache[0] != self.struct:
+            cache = self._tgs_cache = (self.struct, {})
+        r = cache[1].get(cls)
+        if r is None:
+            r = cache[1][cls] = [(src, ab) for src, _, ab in self._board_statics() if _may_grant_cls(ab, cls)]
+        return r
+
+    def _granted_applies(self, uid, cls):
+        """Does a board static that may grant an ability of class `cls` apply to this object now? (the same active /
+        applies_to test _compute_chars makes; when none does, the object's `cls` abilities are its printed ones)"""
+        for src, ab in self._granting_statics(cls):
+            if ab.active(self, src) and ab.applies_to(self, src, uid):
+                return True
+        return False
+
+    def _class_abilities(self, uid, o, cls):
+        """A board object's abilities, for a caller that only uses those of class `cls`: the printed (or copied) list
+        when layers add none of that class, else the computed characteristics' (as abilities())."""
+        why = self._layer_reason(o, cls)
+        if why == 2 or (why == 1 and self._granted_applies(uid, cls)):
+            return self.abilities(uid)
+        return o.base_defn().abilities
 
     def has_keyword(self, uid, kw):
         return bool(self.chars(uid).keywords.get(kw))
@@ -912,16 +946,93 @@ class Game(flow.FlowMixin):
 
     def _trigger_index(self):
         """Per state version: every triggered ability an object has, in board order, as
-        (uid, obj, ability, event kinds or None, is_equipment_effect), grouped by event kind."""
-        cache = getattr(self, "_trig_cache", None)
+        (uid, obj, ability, event kinds or None, is_equipment_effect), grouped by event kind.
+        Built from a per-structure skeleton: only board objects that layers may give triggered abilities (see
+        _layer_reason) are looked at again per version, and the index is reused while their triggers are unchanged.
+        The result is the same as _build_trigger_index (RIFTSHARK_CACHE_CHECK=1 compares)."""
+        cache = self._trig_cache
         if cache is not None and (cache[0] == self.version or (cache[1] is not None and cache[1] == self.struct)):
             if CACHE_CHECK and cache[0] != self.version:
                 self._check_cache("triggers", cache[2], self._build_trigger_index()[0])
             return cache[2]
-        index, layered = self._build_trigger_index()
+        sk = self._trig_skel
+        if sk is None or sk[0] != self.struct:
+            sk = self._trig_skel = [self.struct, self._trigger_skeleton(), None, None]
+        segs, dyn = sk[1]
+        if dyn:
+            sig = []
+            for uid, o, why in dyn:
+                if why == 2 or self._granted_applies(uid, Triggered):
+                    sig.append(tuple(ab for ab in self.chars(uid).abilities if isinstance(ab, Triggered)))
+                else:
+                    sig.append(None)
+            sig = tuple(sig)
+        else:
+            sig = ()
+        if sk[3] is not None and sk[2] == sig:
+            index = sk[3]
+        else:
+            entries = []
+            k = 0
+            for fixed, d in segs:
+                if d is not None:
+                    uid, o, printed, equip = d
+                    got = sig[k]
+                    k += 1
+                    if got is None:
+                        entries.extend(printed)
+                    else:
+                        entries.extend((uid, o, ab, _kinds_of(ab), False) for ab in got)
+                    entries.extend(equip)
+                else:
+                    entries.extend(fixed)
+            by_kind = {}
+            for i, e in enumerate(entries):
+                for kind in (e[3] if e[3] is not None else ("*",)):
+                    by_kind.setdefault(kind, []).append(i)
+            index = (entries, by_kind)
+            sk[2], sk[3] = sig, index
+        if CACHE_CHECK:
+            self._check_cache("triggers", index, self._build_trigger_index()[0])
         # without layered objects the index only depends on structure; otherwise on the full state version
-        self._trig_cache = (self.version, None if layered else self.struct, index)
+        self._trig_cache = (self.version, None if dyn else self.struct, index)
         return index
+
+    def _trigger_skeleton(self):
+        """Per structure: [(fixed entries, None) | (None, (uid, obj, printed entries, equipment entries))] in object
+        order, and [(uid, obj, layer reason)] for the board objects whose triggers depend on the state version."""
+        segs, dyn = [], []
+        dtr = _DEFN_TRIGGERS
+        for uid, o in list(self.objects.items()):
+            z = o.zone
+            if z == "board":
+                bd = o.copy_of or o.defn
+                r = dtr.get((id(bd), z))
+                printed = [(uid, o, ab, kinds, False)
+                           for ab, kinds in (r[1] if r is not None and r[0] is bd else _defn_triggers(bd, z))]
+                equip = []
+                if o.attached_to is not None:
+                    equip = [(uid, o, ab, None, True) for ab in o.defn.effect_abilities if isinstance(ab, Triggered)]
+                why = self._layer_reason(o, Triggered)
+                if why:
+                    segs.append((None, (uid, o, printed, equip)))
+                    dyn.append((uid, o, why))
+                else:
+                    segs.append((printed + equip, None))
+                continue
+            if z is None or z == "gone":
+                continue
+            bd = o.copy_of or o.defn
+            r = dtr.get((id(bd), z))
+            fixed = [(uid, o, ab, kinds, False)
+                     for ab, kinds in (r[1] if r is not None and r[0] is bd else _defn_triggers(bd, z))]
+            if o.mods:
+                for m in o.mods:
+                    if m.kind == "ability" and isinstance(m.value, Triggered):
+                        fixed.append((uid, o, m.value, _kinds_of(m.value), False))
+            if fixed:
+                segs.append((fixed, None))
+        return segs, dyn
 
     def _build_trigger_index(self):
         layered = False
@@ -932,9 +1043,11 @@ class Game(flow.FlowMixin):
             z = o.zone
             if z == "board":
                 bd = o.copy_of or o.defn
-                if not self._trigger_printed_only(o):
-                    # layers may add abilities (see _printed_abilities_only): use the computed characteristics
-                    layered = True
+                why = self._layer_reason(o, Triggered)
+                if why:
+                    layered = True          # the answer depends on the state version
+                if why == 2 or (why == 1 and self._granted_applies(uid, Triggered)):
+                    # layers may add triggered abilities (see _layer_reason): use the computed characteristics
                     for ab in self.chars(uid).abilities:
                         if isinstance(ab, Triggered):
                             add((uid, o, ab, _kinds_of(ab), False))
@@ -1226,7 +1339,7 @@ class Game(flow.FlowMixin):
             for uid, o in order:
                 if o.zone in (None, "gone"):
                     continue
-                abl = self.abilities(uid) if o.zone == "board" else self._abilities_of(uid, o)
+                abl = self._class_abilities(uid, o, Replacement) if o.zone == "board" else self._abilities_of(uid, o)
                 if first is not None and uid == first[0]:
                     abl = sorted(abl, key=lambda a: id(a) != first[1])
                 for ab in abl:
@@ -2548,7 +2661,7 @@ class Game(flow.FlowMixin):
             g.__dict__ = self.__dict__.copy()          # copy.copy and __dict__.update are ~40x slower in PyPy
         else:
             g = copy.copy(self)
-        g._statics_cache = g._trig_cache = g._rules_cache = g._grant_cache = g._board_cache = g._pao_cache = g._tpo_cache = None
+        g._statics_cache = g._trig_cache = g._trig_skel = g._rules_cache = g._grant_cache = g._board_cache = g._pao_cache = g._tpo_cache = g._tgs_cache = None
         g._addsrc_cache = None                         # caches hold this game's objects
         self._ctx_map = {}           # keep contexts shared between a chain item and its frames shared in the clone
         g.objects = {u: self._clone_obj(o) for u, o in self.objects.items()}

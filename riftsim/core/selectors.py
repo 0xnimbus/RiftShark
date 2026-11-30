@@ -44,9 +44,8 @@ class Sel:
         """Does matching read the object's characteristics beyond its kind? (memoized; selectors are never changed)"""
         r = self.__dict__.get("_cf")
         if r is None:
-            r = self._cf = bool(self.types or self.supertype or self.tags or self.not_tags or self.keyword
-                                or self.min_might is not None or self.max_might is not None or self.mighty is not None
-                                or self.name)
+            r = self._cf = bool(self.types or self.tags or self.not_tags or self.keyword
+                                or self.min_might is not None or self.max_might is not None or self.mighty is not None)
         return r
 
     def matches(self, g, ctx, uid):
@@ -88,6 +87,11 @@ class Sel:
         if self.token is not None and o.defn.is_token != self.token: return False
         if self.attached is not None and bool(o.attached_to) != self.attached: return False
         if self.not_self and ctx.source is not None and uid == ctx.source: return False
+        if self.name or self.supertype:
+            # no layer changes a name or supertype: they are the printed (or copied) ones (Chars(o.base_defn()))
+            bd = o.base_defn()
+            if self.supertype and bd.supertype != self.supertype: return False
+            if self.name and bd.name != self.name: return False
         if self._chars_fields():
             ch = g.chars(uid)
             if k in self._CHARS_KINDS:
@@ -100,14 +104,12 @@ class Sel:
                 if k == "spell" and "spell" not in ch.types: return False
                 if k == "equipment" and "Equipment" not in ch.tags: return False
             if self.types and not any(t in ch.types for t in self.types): return False
-            if self.supertype and ch.supertype != self.supertype: return False
             if self.tags and not any(t in ch.tags for t in self.tags): return False
             if self.not_tags and any(t in ch.tags for t in self.not_tags): return False
             if self.keyword and not ch.keywords.get(self.keyword): return False
             if self.min_might is not None and (ch.might is None or ch.might < val(g, ctx, self.min_might)): return False
             if self.max_might is not None and (ch.might is None or ch.might > val(g, ctx, self.max_might)): return False
             if self.mighty is not None and (ch.might is not None and ch.might >= 5) != self.mighty: return False
-            if self.name and ch.name != self.name: return False
         elif k in self._CHARS_KINDS:
             if k == "unit":
                 if not g.is_unit(uid): return False
