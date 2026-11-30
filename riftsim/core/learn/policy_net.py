@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import math
+from operator import mul as _mul
 import zlib
 
 from .features import encode
@@ -138,21 +139,23 @@ class PolicyNet:
             return cls(json.load(f))
 
     def scores(self, x, phis):
-        z = [(v - m) / s for v, m, s in zip(x[:self.ws], self.mean, self.std)]
-        # the position part of the hidden layer is shared by every option of the decision
-        hs = []
         n = self.ws
-        for row, b in zip(self.w1, self.b1):
-            hs.append(b + sum(a * c for a, c in zip(row[:n], z)))
+        heads = self.__dict__.get("_heads")
+        if heads is None:      # the position and option parts of each hidden row, split once
+            heads = self._heads = [(row[:n], row[n:]) for row in self.w1]
+        z = [(v - m) / s for v, m, s in zip(x[:n], self.mean, self.std)]
+        # the position part of the hidden layer is shared by every option of the decision (same sums, same order)
+        hs = [b + sum(map(_mul, head, z)) for (head, _), b in zip(heads, self.b1)]
         out = []
+        tanh = math.tanh
         for phi in phis:
+            nz = [(j, c) for j, c in enumerate(phi[:len(heads[0][1])] if heads else ()) if c]
             s = self.b2
-            for row, h0, w in zip(self.w1, hs, self.w2):
+            for (_, tail), h0, w in zip(heads, hs, self.w2):
                 h = h0
-                for a, c in zip(row[n:], phi):
-                    if c:
-                        h += a * c
-                s += w * math.tanh(h)
+                for j, c in nz:
+                    h += tail[j] * c
+                s += w * tanh(h)
             out.append(s)
         return out
 

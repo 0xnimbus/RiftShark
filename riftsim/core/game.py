@@ -127,6 +127,21 @@ def _may_grant_ability(st):
     return False
 
 
+_DEFN_FLAGS = {}
+
+
+def _defn_flags(defn):
+    """(has a Triggered, has a Triggered that can work off the board, has a Replacement) among a card definition's
+    printed abilities (memoized per definition, like _defn_triggers)."""
+    r = _DEFN_FLAGS.get(id(defn))
+    if r is None or r[0] is not defn:
+        abl = defn.abilities
+        r = _DEFN_FLAGS[id(defn)] = (defn, any(isinstance(ab, Triggered) for ab in abl),
+                                     any(isinstance(ab, Triggered) and ab.zone != "board" for ab in abl),
+                                     any(isinstance(ab, Replacement) for ab in abl))
+    return r
+
+
 def _defn_triggers(defn, zone):
     """[(Triggered, event kinds)] among a card definition's printed abilities that can work while the card is in `zone`,
     in order (memoized per definition and zone). On the chain, board abilities are kept for "When you play me"."""
@@ -202,6 +217,8 @@ class Game(flow.FlowMixin):
         self._tgs_cache = None
         self._trig_cache = None
         self._trig_skel = None
+        self._repl_cache = None
+        self._bm_version = None
         self._canpay_memo = None
         self._setup(decks)
 
@@ -665,7 +682,11 @@ class Game(flow.FlowMixin):
         key = (o.uid, cls)
         r = cache[1].get(key)
         if r is None:
-            r = cache[1][key] = self._layer_reason_raw(o, cls)
+            if o.attached_to is None and not o.mods and not o.attachments and cls is not Triggered:
+                r = 1 if self._granting_statics(cls) else 0      # _layer_reason_raw's answer for a plain object
+            else:
+                r = self._layer_reason_raw(o, cls)
+            cache[1][key] = r
         return r
 
     def _layer_reason_raw(self, o, cls):
@@ -765,6 +786,9 @@ class Game(flow.FlowMixin):
         _, by_kind = self._trigger_index()
         if not by_kind.get("becomes_mighty") and not by_kind.get("*"):
             return
+        v0 = self.version
+        if self._bm_version == v0:
+            return              # nothing changed since a check that changed nothing: every unit's flag is up to date
         for uid, o in self.board_items():
             if o.zone != "board" or not self.is_unit(uid):
                 continue
@@ -774,6 +798,8 @@ class Game(flow.FlowMixin):
             o.temp["__mighty"] = now
             if prev is False and now:
                 self.emit("becomes_mighty", uid=uid, player=o.controller, loc=o.location)
+        if self.version == v0:
+            self._bm_version = v0
 
     def expire_mods(self, duration):
         changed = False
@@ -1005,6 +1031,8 @@ class Game(flow.FlowMixin):
         dtr = _DEFN_TRIGGERS
         for uid, o in list(self.objects.items()):
             z = o.zone
+            if z != "board" and o.copy_of is None and not o.mods and not _defn_flags(o.defn)[1 if z == "chain" else 2]:
+                continue          # no triggered ability that works in its zone (_defn_triggers would be empty)
             if z == "board":
                 bd = o.copy_of or o.defn
                 r = dtr.get((id(bd), z))
@@ -1316,6 +1344,34 @@ class Game(flow.FlowMixin):
                     self.turn_effects.remove(t)
         return out
 
+    def _replacement_segments(self, kind):
+        """Per structure and event kind: [(uid, obj, replacement abilities for `kind` | None)] in object order, for the
+        objects that may have one. None: a board object whose Replacement abilities layers may change (_layer_reason),
+        to be read from its current abilities. Objects with none are left out (they never apply)."""
+        cache = self._repl_cache
+        if cache is None or cache[0] != self.struct:
+            cache = self._repl_cache = (self.struct, {})
+        r = cache[1].get(kind)
+        if r is None:
+            r = []
+            for uid, o in self.objects.items():
+                z = o.zone
+                if z in (None, "gone") or (z != "board" and o.copy_of is None and not o.mods
+                                           and not _defn_flags(o.defn)[3]):
+                    continue
+                if z == "board":
+                    if self._layer_reason(o, Replacement):
+                        r.append((uid, o, None))
+                        continue
+                    abl = o.base_defn().abilities
+                else:
+                    abl = self._abilities_of(uid, o)
+                abl = [ab for ab in abl if isinstance(ab, Replacement) and ab.event == kind]
+                if abl:
+                    r.append((uid, o, abl))
+            cache[1][kind] = r
+        return r
+
     def replace_event(self, ev, dry=False, skip=(), first=None):
         """Apply replacement effects to an event (CR 367-375). Returns the (possibly modified) event or
         None if it was prevented entirely. An optional replacement that applies stops the pass and returns the event
@@ -1333,13 +1389,15 @@ class Game(flow.FlowMixin):
             changed = False
             guard += 1
             te_first = first is not None and first[0] == "te" and first not in applied
-            order = [] if te_first else list(self.objects.items())
+            # objects in board order, only those that may have a replacement for this event (see _replacement_segments)
+            order = [] if te_first else self._replacement_segments(ev["kind"])
             if first is not None and first[0] in self.objects and first not in applied:
-                order.insert(0, (first[0], self.objects[first[0]]))      # the replacement chosen for this event
-            for uid, o in order:
+                order = [(first[0], self.objects[first[0]], None)] + order      # the replacement chosen for this event
+            for uid, o, abl in order:
                 if o.zone in (None, "gone"):
                     continue
-                abl = self._class_abilities(uid, o, Replacement) if o.zone == "board" else self._abilities_of(uid, o)
+                if abl is None:
+                    abl = self._class_abilities(uid, o, Replacement) if o.zone == "board" else self._abilities_of(uid, o)
                 if first is not None and uid == first[0]:
                     abl = sorted(abl, key=lambda a: id(a) != first[1])
                 for ab in abl:
@@ -1405,10 +1463,9 @@ class Game(flow.FlowMixin):
         (uid, id(ability)), turn effects as ("te", index in turn_effects). Used to let the dying object's controller
         pick which one applies first (CR 372)."""
         out = []
-        for uid, o in list(self.objects.items()):
-            if o.zone in (None, "gone"):
-                continue
-            abl = self.abilities(uid) if o.zone == "board" else self._abilities_of(uid, o)
+        for uid, o, abl in self._replacement_segments("die"):
+            if abl is None:
+                abl = self._class_abilities(uid, o, Replacement) if o.zone == "board" else self._abilities_of(uid, o)
             for ab in abl:
                 if not isinstance(ab, Replacement) or ab.event != "die" or not ab.active(self, uid):
                     continue
@@ -2661,7 +2718,7 @@ class Game(flow.FlowMixin):
             g.__dict__ = self.__dict__.copy()          # copy.copy and __dict__.update are ~40x slower in PyPy
         else:
             g = copy.copy(self)
-        g._statics_cache = g._trig_cache = g._trig_skel = g._rules_cache = g._grant_cache = g._board_cache = g._pao_cache = g._tpo_cache = g._tgs_cache = None
+        g._statics_cache = g._trig_cache = g._trig_skel = g._rules_cache = g._grant_cache = g._board_cache = g._pao_cache = g._tpo_cache = g._tgs_cache = g._repl_cache = None
         g._addsrc_cache = None                         # caches hold this game's objects
         self._ctx_map = {}           # keep contexts shared between a chain item and its frames shared in the clone
         g.objects = {u: self._clone_obj(o) for u, o in self.objects.items()}
@@ -2698,7 +2755,54 @@ class Game(flow.FlowMixin):
         g.combat_result_memo = {}
         self.__dict__.pop("_ctx_map", None)
         g.__dict__.pop("_ctx_map", None)
+        self._carry_caches(g)
         return g
+
+    def _carry_caches(self, g):
+        """Give a fresh clone this game's structure/version-keyed caches, with the clone's own objects in place of
+        ours (the clone has the same struct and version, so they are exactly as valid). Caches that hold no objects
+        (uid- or ability-keyed answers) are shared: entries are only ever added, and each game makes a new one when
+        its structure changes. Lookahead copies (search, the greedy helper) then don't rebuild every index."""
+        m = g.objects
+        st, ver = self.struct, self.version
+        c = getattr(self, "_board_cache", None)
+        if c is not None and c[0] == st:
+            g._board_cache = (st, [(u, m[u]) for u, _ in c[1]])
+        c = getattr(self, "_statics_cache", None)
+        if c is not None and c[0] == st:
+            g._statics_cache = (st, [(u, m[u], ab) for u, _, ab in c[1]])
+        for name in ("_grant_cache", "_pao_cache", "_tpo_cache", "_tgs_cache"):
+            c = getattr(self, name, None)
+            if c is not None and c[0] == st:
+                setattr(g, name, c)
+        c = getattr(self, "_rules_cache", None)
+        if c is not None and (c[0] == ver or (c[1] is not None and c[1] == st)):
+            g._rules_cache = (c[0], c[1], {k: [(u, m[u], ab) for u, _, ab in v] for k, v in c[2].items()})
+        c = getattr(self, "_repl_cache", None)
+        if c is not None and c[0] == st:
+            g._repl_cache = (st, {k: [(u, m[u], abl) for u, _, abl in v] for k, v in c[1].items()})
+        c = getattr(self, "_addsrc_cache", None)
+        if c is not None and (c[0] == ver or (c[1] is not None and c[1] == st)):
+            g._addsrc_cache = (c[0], c[1], [(u, m[u], i, ab, ins) for u, _, i, ab, ins in c[2]])
+        done = {}
+
+        def index(ix):
+            r = done.get(id(ix))
+            if r is None:
+                r = done[id(ix)] = ([(u, m[u], ab, k, e) for u, _, ab, k, e in ix[0]], ix[1])
+            return r
+        sk = getattr(self, "_trig_skel", None)
+        if sk is not None and sk[0] == st:
+            segs, dyn = sk[1]
+            nsegs = [([(u, m[u], ab, k, e) for u, _, ab, k, e in fixed], None) if d is None else
+                     (None, (d[0], m[d[0]], [(u, m[u], ab, k, e) for u, _, ab, k, e in d[2]],
+                             [(u, m[u], ab, k, e) for u, _, ab, k, e in d[3]]))
+                     for fixed, d in segs]
+            g._trig_skel = [st, (nsegs, [(u, m[u], why) for u, _, why in dyn]), sk[2],
+                            index(sk[3]) if sk[3] is not None else None]
+        c = getattr(self, "_trig_cache", None)
+        if c is not None and (c[0] == ver or (c[1] is not None and c[1] == st)):
+            g._trig_cache = (c[0], c[1], index(c[2]))
 
     def _clone_obj(self, o):
         c = _copy_obj_fields(o)
