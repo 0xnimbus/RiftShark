@@ -115,6 +115,7 @@ TRIGGERS = {
     "you_score": lambda g, s, ev: _ev_is(ev, "score") and _mine(g, s, ev),
     "you_conquer_here": lambda g, s, ev: _ev_is(ev, "conquer") and _mine(g, s, ev) and _at_source(g, s, ev),
     "you_hold_here": lambda g, s, ev: _ev_is(ev, "hold") and _mine(g, s, ev) and _at_source(g, s, ev),
+    "opponent_holds_here": lambda g, s, ev: _ev_is(ev, "hold") and not _mine(g, s, ev) and _at_source(g, s, ev),
     "you_score_here": lambda g, s, ev: _ev_is(ev, "score") and _mine(g, s, ev) and _at_source(g, s, ev),
     "you_draw": lambda g, s, ev: _ev_is(ev, "draw") and _mine(g, s, ev),
     # "one or more": once per group of events that happened together (same batch id)

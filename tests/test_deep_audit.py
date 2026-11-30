@@ -3759,3 +3759,20 @@ def test_undertitan_buffs_all_other_units_even_if_star_crossed_in_response(db):
     for name in ("Megatusk", "Lord Broadmane", "Chakram Dancer"):
         assert not any(type(i).__name__ == "Choose" for ab in _card(db, name).abilities
                        for i in (getattr(ab, "target_code", None) or [])), name
+
+
+def test_deploy_gear_dies_when_an_opponent_holds_its_battlefield(db):
+    """[Deploy] (CR 830.1.b) includes "When an opponent holds here, kill this." Only the play permission and the
+    no-recall rule were scripted, so The Good Stuff (Evelynn list) stayed on a battlefield the opponent held. Its own
+    "When you hold here, return this to its owner's hand" still works for its controller."""
+    for holder, zone in ((0, "hand"), (1, "trash")):
+        g, _ = _spell_setup(db, "kaisa_void", "Gust")
+        gs = put(g, db, 0, "The Good Stuff", ("bf", 0))
+        g.objects[gs].defn = _card(db, "The Good Stuff")
+        put(g, db, holder, "Legion Rearguard", ("bf", 0))
+        g.set_bf_controller(0, holder)
+        g.restruct()
+        g.scored.discard((holder, 0))
+        g._score(holder, 0, "hold")
+        settle(g)
+        assert g.objects[gs].zone == zone, holder

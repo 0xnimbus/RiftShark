@@ -535,6 +535,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   Broadmane and Chakram Dancer gave their keyword to one unit. `parse_sel` now makes an uncounted "units" mean all of
   them (no target). Undertitan's trigger still resolves if he is returned in response (CR 383): every other unit you
   control gets +2. Only these four cards changed; smoke unchanged.
+  15:20: [Deploy]'s "When an opponent holds here, kill this" (CR 830.1.b) was never scripted (only the play permission
+  and the no-recall rule), so Deploy gear stayed on a battlefield the opponent held: The Good Stuff (Evelynn list),
+  Hunting Blind, Concert Poster, Portable Portal and the other 15 Deploy gear. The keyword now adds the trigger
+  (`opponent_holds_here`). A scan of every uncounted plural after the Undertitan fix found no other misread. Three
+  smoke games change; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
