@@ -158,6 +158,9 @@ class _FinalizeCosts(Instr):
         if ctx.vars.get("__ignore_cost"):          # "If you do, ignore this spell's cost" (Call to Glory, Wallop)
             it.cost = {"energy": 0, "power": []}
         ctx.vars.setdefault("__costs", {})
+        if it.cost.get("target_energy_reduction") and not ctx.vars.get("__target_reduce_done"):
+            ctx.vars["__target_reduce_done"] = True
+            ctx.vars["__cost_reduce"] = ctx.vars.get("__cost_reduce", 0) + it.cost["target_energy_reduction"](game, ctx)
         if it.kind == "spell" and not ctx.vars.get("__chosen_reduce_done"):
             ctx.vars["__chosen_reduce_done"] = True
             chosen = set(u for u in game._target_uids(ctx) if u is not None)
@@ -1620,6 +1623,7 @@ class FlowMixin:
             return
         self.chain.remove(it)
         it.removed = True
+        self.last_resolved = it.id
         if it.kind == "spell":
             o = self.objects[it.uid]
             if o.zone == "chain":
@@ -1810,15 +1814,30 @@ class FlowMixin:
             tp = self._trash_play_perm(uid)
             if tp is not None and tp.alt_cost is not None and not fl:
                 energy, power = tp.alt_cost[0], list(tp.alt_cost[1])
-        for ab in self._abilities_of(uid, o):
-            if isinstance(ab, PlayPermission) and ab.cost_mod is not None and (ab.cond is None or ab.cond(self, uid)):
+        perms = [ab for ab in self._abilities_of(uid, o)
+                 if isinstance(ab, PlayPermission) and ab.cost_mod is not None and (ab.cond is None or ab.cond(self, uid))]
+        for ab in perms:                       # "play me for [X]" replaces the base cost (CR 356.1.a)
+            if ab.value == "base_cost":
+                energy, power = ab.cost_mod(self, uid, energy, power)
+        # CR 356.3-356.4: cost increases apply before discounts (a discount can't eat an increase applied later)
+        for src, v in self.rules("cost_increase_all"):       # Helm of Suppression, Vex, Cheerless (enemy spells)
+            energy, power = v(self, src, uid, energy, power, p)
+        for t in self.turn_effects:                          # Vaults of Helia: "cost [1] more to play this turn"
+            if t["kind"] == "cost_reduce" and t["player"] == p and t["data"].get("energy", 0) < 0:
+                f = t["data"].get("filter")
+                if f is None or f(self, uid):
+                    energy -= t["data"]["energy"]
+        for src, v in self.rules("cost_mod_all"):            # Vex, Cheerless: friendly spells, to a minimum of [1]
+            energy, power = v(self, src, uid, energy, power, p)
+        for ab in perms:
+            if ab.value != "base_cost":
                 energy, power = ab.cost_mod(self, uid, energy, power)
         for src, v in self.rules("cost_reduce", player=p):
             f = v if callable(v) else None
             if f is not None:
                 energy, power = f(self, src, uid, energy, power)
         for t in self.turn_effects:
-            if t["kind"] == "cost_reduce" and t["player"] == p:
+            if t["kind"] == "cost_reduce" and t["player"] == p and t["data"].get("energy", 0) >= 0:
                 f = t["data"].get("filter")
                 if f is None or f(self, uid):
                     energy = max(0, energy - t["data"].get("energy", 0))
@@ -1828,8 +1847,6 @@ class FlowMixin:
             if not self.turn_memo.get(("once_reduce", src)) and v(self, src, uid, p):
                 energy = max(0, energy - 1)
                 power = power[1:]
-        for src, v in self.rules("cost_mod_all"):            # Vex, Cheerless: affects every player's spells
-            energy, power = v(self, src, uid, energy, power, p)
         if loc is not None:
             for src, v in self.rules("cost_reduce_at"):      # location-dependent reductions (Hunters' Circle)
                 energy, power = v(self, src, uid, energy, power, p, loc)
@@ -1927,6 +1944,13 @@ class FlowMixin:
             for bf in self.battlefields:          # "Friendly units may be played to open battlefields"
                 loc = ("bf", bf.idx)
                 if bf.controller is None and not self.units_at(loc) and loc not in locs:
+                    locs.append(loc)
+        if "unit" in d.types and (self.rules("play_lone_enemy_bf", player=p) or any(
+                isinstance(ab, PlayPermission) and ab.perm == "lone_enemy_bf" for ab in self._abilities_of(uid, o))):
+            for bf in self.battlefields:          # Arachnoid Horror: "... to an occupied battlefield if an enemy unit is alone there"
+                loc = ("bf", bf.idx)
+                units = self.units_at(loc)
+                if len(units) == 1 and not self.is_friendly(self.objects[units[0]].controller, p) and loc not in locs:
                     locs.append(loc)
         if "unit" in d.types and self._opp_warden(p):
             locs = [l for l in locs if l[0] == "base"]       # Mageseeker Warden
@@ -2126,6 +2150,8 @@ class FlowMixin:
                            for _, body in ins.modes):
                     return False
             elif isinstance(ins, Choose) and not ins.up_to and not ins.allow_none and not _depends_on_choice(ins):
+                if callable(ins.n) and ins.n(self, ctx) == 0:
+                    continue        # an instruction that doesn't apply (Skyward Strike's [Level 6] Stun below level 6)
                 if not self.choice_candidates(ctx, ins.sel, targeted=ins.targeted):
                     return False
         return True
@@ -2176,7 +2202,7 @@ class FlowMixin:
                 return False
         if cost.get("kill_self") and o.zone != "board":
             return False
-        e = self.ability_energy(ab, uid)
+        e = self.ability_energy(ab, uid, best=True)
         pw = list(cost.get("power", ()))
         pw = [payment.own_power(o.base_defn().domains) if d == "C" else d for d in pw]
         if not self.can_pay(p, e, pw, purpose={"kind": "ability", "types": set(self.chars(uid).types), "uid": uid}):
@@ -2407,6 +2433,8 @@ class FlowMixin:
             c["spend_buff"] = uid
         if cost.get("xp"):
             c["xp"] = cost["xp"]
+        if cost.get("target_energy_reduction"):    # "reduced by the Might of the unit you choose": known once chosen
+            c["target_energy_reduction"] = cost["target_energy_reduction"]
         if ab.once_per_turn:
             o.temp[("act", idx)] = self.turn
         kind = "add" if ab.is_add else "ability"
@@ -2425,12 +2453,17 @@ class FlowMixin:
         self.priority = p
         self.dirty = True
 
-    def ability_energy(self, ab, uid):
-        """Energy cost of an activated ability, after the ability's own reduction ("costs [1] less for each ...")."""
+    def ability_energy(self, ab, uid, best=False):
+        """Energy cost of an activated ability, after the ability's own reduction ("costs [1] less for each ...").
+        best: also the largest reduction a choice could give ("reduced by the Might of the unit you choose", Hextech
+        Gauntlets), for deciding whether the ability can be activated at all; the item pays its real cost."""
         e = ab.cost.get("energy", 0)
         f = ab.cost.get("energy_reduction")
         if f is not None:
             e = max(0, e - f(self, uid))
+        fb = ab.cost.get("energy_reduction_max")
+        if best and fb is not None:
+            e = max(0, e - fb(self, uid))
         return e
 
     def _cost_choices(self, ab, uid):

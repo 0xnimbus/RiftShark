@@ -51,7 +51,15 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   RAD gallery data had wrong types/domains/tags on 84 cards: checked against the card images, fixed in data/cards/overrides.json.
   Common cards are hand-scripted in `riftsim/core/scripts/cards_common.py` (tests: tests/test_common_cards.py).
   Hand scripts for staples/legends/champions live in `riftsim/core/scripts/cards_staples.py` (tests: tests/test_legends.py, tests/test_champions.py).
-- `data/decks/tournament/`: 12 decks (Rek'Sai added 2026-11-06 13:15; Sett added 2026-11-11 from Nation Clash Saturday, which now has individual ranks; specs in tools/deckspecs/radiance_2026-11.json). Top Radiance lists (Riven 1st CoolStuffCon Orlando $25k; Kai'Sa 3rd Convergence IV) from
+- 2026-11-27 (Derrick chose "switch to post-ban lists"): Standard ban list effective 2026-11-23 in data/cards/banlist.json
+  (`Deck.banned_cards`). data/decks/tournament/ now holds post-ban lists only: Azir, Vex, Kai'Sa, Kennen, Irelia, Master Yi from
+  Demacia League Bologna (406, spec tools/deckspecs/radiance_2026-11-27_postban.json) + unchanged Rek'Sai, Sett, Nasus, Viktor.
+  Riven and Akali have no post-ban list yet. data/decks/preban/ is the pre-ban snapshot; older tests load decks from there.
+  Daily check: only events on/after 2026-11-23 (or labelled post-ban) count; decks must pass tests/test_postban_refresh.py.
+  2026-11-29: Kennen is now LRDSong's 3rd place at Riftbound Showdown Manila (513 players, 2026-11-27), Evelynn added
+  (evelynn_agony, See413See 1st Manila); spec tools/deckspecs/radiance_2026-11-29_manila.json. Rift Herald hand-scripted
+  (cards_staples.py). Budapest Showdown (545) had no final standings yet: check it next time.
+- `data/decks/tournament/`: (pre-ban history) 12 decks (Rek'Sai added 2026-11-06 13:15; Sett added 2026-11-11 from Nation Clash Saturday, which now has individual ranks; specs in tools/deckspecs/radiance_2026-11.json). Top Radiance lists (Riven 1st CoolStuffCon Orlando $25k; Kai'Sa 3rd Convergence IV) from
   riftdecks.com qualifying events (3 relevance stars, 256+ players). Derrick wants these refreshed daily and every
   relevant legend covered eventually; Kai'Sa vs Riven is the matchup he cares about now.
 - First Kai'Sa vs Riven batch (200 greedy games): Kai'Sa 52.5%, Riven 47.5%; first player ~58%. Exported to web/data.
@@ -440,6 +448,75 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   you score 1 point") summed the excess of every combat that turn (auto condition read a whole-turn memo), so 3 excess
   in one combat and 2 in a later one scored; it now reads that combat's excess like Sivir, Ambitious (`combat_excess`).
   Checked OK: Ahri, Confident's -[M] watch, Solari Shrine needs your kill, Storm Raptor, Blast Cone's move trigger.
+  10:20: kill attribution (CR 429.5) was missing: a death to lethal damage in a cleanup had no killer and no die event
+  was ever a spell kill, so Immortal Phoenix ("When you kill a unit with a spell, you may pay [1][Fury] to play me from
+  your trash") and Solari Shrine never fired on damage kills. Die events now carry `killer` + `kill_kind`
+  (spell/ability/combat/unit/cost): a Kill instruction is its item's; lethal damage goes to the item that resolved just
+  before the cleanup if it dealt that damage (`Game.last_resolved`, temp `dmg_resp`), or to combat damage (429.5.c.2);
+  fight damage (units as the source, 418.6.b.3) is "unit", not a spell kill. Auto triggers now work from the trash for
+  "When you discard me" (Mask Mother never triggered) and "... me from your trash" (Phoenix), a card dying now sees its
+  own death from the trash (383.2.c.1 example), and "pay [X] to play me" pays only X.
+  15:20: a scan of hand scripts' `ChooseFromList` (untargeted, picked on resolution) found seven that pick units on the
+  board as targets (CR 355.10): Armored Tusker, Durand Memorial, Fae Porter, Pack of Wonders, Corrupted Dragon, Zenith
+  Blade, Leona and Elder Dragon now use targeted `Choose`, picked as the item goes on the chain (Deflect, "when you
+  choose" triggers and hidden restrictions apply). Strike Down's damage is dealt by the equipped unit (418.6.b.3).
+  None is in a tournament list. Left on resolution on purpose: Call to Battle's opponent move, Angler Wyrm ("must"),
+  King's Edict/Whirlwind (each player), trash/hand/deck picks, Strike Down's detach.
+  20:20: "When this leaves the board" (Treasure Trove: draw 1 and channel 1 rune exhausted) never triggered: the "leave"
+  event is announced after the move, when the board ability no longer works. CR 383.2.c.3 processes it just before the
+  zone change, so `_collect_triggers` now looks back at the object's board abilities for its own "leave" (last known
+  controller, "here" = where it was); also when the death is replaced by a banish (383.2.c.3.a) or it goes to hand.
+  Runeblade Anvil (the only other such card) is still partial. Smoke games unchanged.
+  2026-11-27 00:20: Runeblade Anvil had only its "Kill this" line scripted (partial): "When you play this or when this
+  leaves the board, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card" now
+  works (cards_staples.py, shared `_banish_top_may_play` with Akali, Brash). Not in any tournament list; smoke games with
+  it in a random deck change. rules_audit (40 random + 2x20 greedy) clean.
+  05:20: Clocktower Guardian's "[Deathknell][>] Banish the top card of your Main Deck. You may play it, ignoring its
+  Energy cost" was missing (partial): now hand-scripted in cards_staples.py, asked after the card is banished (yes/no;
+  a no leaves it banished). Note `ops.PlayCard(may=True)` does not ask: a "you may play" needs an O.May or an up_to
+  choice around it (every other "you may play" script has one). Not in any tournament list; smoke games unchanged.
+  10:20: Hextech Gauntlets ("[Equip] [3][A]. This ability's Energy cost is reduced by the Might of the unit you choose")
+  always cost [3][A] (partial). Activated costs can now carry `energy_reduction_max` (legality: the best choice) and
+  `target_energy_reduction(g, ctx)` (applied as the cost is paid, after the targets; flow `_FinalizeCost`); only a unit
+  that makes it payable can be chosen; under Weaponmaster (`ops.PayEquip`) the unit is the Weaponmaster unit
+  (`energy_reduction_by_unit`). Not in any tournament list; smoke games with it in a random deck change.
+  15:20: Heartening Soul's 'Friendly legends have "[T]: Give a unit +3 [M] this turn."' was never granted (partial);
+  now a Static "ability" grant in cards_staples.py (like Gardens of Becoming). Not in any tournament list; smoke unchanged.
+  20:20: after the post-ban deck switch the only partial card left in any active list (sideboards in `source`) was Vilemaw
+  (Master Yi, Vex): "Enemy units here with less Might than me don't deal combat damage" is now rule
+  `weaker_enemies_here_no_combat_damage`, read by `Game.no_combat_damage` when combat damage is totalled. Smoke unchanged.
+  2026-11-28 00:20: auto "move any number of X to Y" capped the choice at 6 units, and Emperor's Divide (Master Yi list:
+  "... friendly units at a battlefield to their base") could mix units from two battlefields. No cap now (also Bard,
+  Mercurial, Azir, Sovereign), and "at a battlefield" makes it a same-location group; `ops.Choose(same_loc=True)` now
+  builds combinations per location instead of filtering every combination. Smoke unchanged.
+  05:20: Skyward Strike (Master Yi list: "Move an enemy unit. [Level 6][>] [Stun] an enemy unit.") always needed a
+  Stun target restricted to level 6+, so below level 6 it was never playable; the Stun line now has no target below
+  level 6 (Choose `n` callable with `at_finalize`; `flow._targets_possible` skips a Choose whose n is 0). Smoke games
+  with it in a random deck change.
+  10:20: Reckoner's Arena (Master Yi list: "When you hold here, activate the conquer effects of units here") only
+  activated "conquer" triggers; [Hunt] ("When I conquer or hold", CR 823.1.c.1) and other score triggers are conquer
+  effects too (383.4.c), so Hunt units there gained XP once instead of twice. `Game.activate_named_triggers` now also
+  tries a score event (`how` = conquer/hold) and the fake event carries `bf`. Smoke unchanged.
+  15:20: Kharox (Kennen and Vex lists: "... They [Burn 3]. Then you may do this: Choose a unit in their trash and play
+  it") did the "do this" part inline; it is a reflexive trigger (CR 388-389): `O.Reflexive` puts a new chain item on
+  after the burn, its may decided as it is finalized (388.4), and players get priority before the unit is played. A
+  scan of every tournament card with "do this" found only Alpha Strike otherwise (a delayed trigger, already a chain
+  item). Smoke unchanged.
+  2026-11-29 10:20: "When you play me" triggers are made while the unit is still on the chain, so their "me" had no entry
+  stamp (CR 124): Tideturner (Irelia, Kennen) returned and replayed with its trigger on the chain moved the new object
+  and sent the chosen unit to the new one's location. `_stamp_trigger_objects` now marks chain objects pending
+  (`__ev_pending`) and `_to_zone` stamps them as they enter the board; `ops.SwapLocations` reads both sides through
+  `_uids`. Smoke unchanged.
+  15:20: cost increases were applied in list order with the discounts (CR 356.3-356.4: increases first), so Vaults of
+  Helia's "[1] more" after a "[2] less" turn effect made a 1-cost unit cost [1] instead of 0. `card_cost` now applies
+  "play me for [X]" (PlayPermission value "base_cost", Jhin), then increases (rule `cost_increase_all`, Vaults' negative
+  turn effects), then discounts. Helm of Suppression's "Opponents' spells cost [1] more ([1][A] if Empowered)" was
+  never scripted (keywords only); now a rule, like Vex, Cheerless's enemy part. Not in any tournament list; checked OK:
+  Tornado Warrior empowering Kharox triggers its burn, Pyke, Returned dying with an enemy unit makes no Gold.
+  20:20: Hold 'Em (Evelynn list: "costs [2] less if you've played a unit or gear to a battlefield this turn") ignored
+  tokens played to a battlefield (CR 185.2.a: tokens are played); `Game.play_token` now sets the `played_to_bf` memo.
+  One smoke game changes. Checked OK (Evelynn list): Agony's Embrace + Momentary Companion from face down on the
+  opponent's turn (draw, then discard; Companion gets [Temporary]), units from face down count for Hold 'Em.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

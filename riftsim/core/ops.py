@@ -249,9 +249,21 @@ class Choose(Instr):
         maxn = min(n, len(cands))
         opts = []
         lo = 0 if self.up_to else maxn
-        for k in range(lo, maxn + 1):
-            opts += [tuple(c) for c in itertools.combinations(cands, k)
-                     if not self.same_loc or len({game.objects[u].location for u in c}) <= 1]
+        if self.same_loc:
+            # combinations within each location only (a group sharing one location), each listed once
+            groups = {}
+            for u in cands:
+                groups.setdefault(game.objects[u].location, []).append(u)
+            seen = set()
+            for k in range(lo, maxn + 1):
+                for v in groups.values():
+                    for c in itertools.combinations(v, k):
+                        if c not in seen:
+                            seen.add(c)
+                            opts.append(c)
+        else:
+            for k in range(lo, maxn + 1):
+                opts += [tuple(c) for c in itertools.combinations(cands, k)]
         if not opts and self.same_loc:
             groups = {}
             for u in cands:
@@ -1176,7 +1188,11 @@ class PayEquip(Instr):
                 pw = [own_power(d.domains) if x == "C" else x for x in ab.cost.get("power", ())]
                 if pw:
                     pw = pw[1:]      # "reduced by [A]": one Power symbol of any domain is waived (CR 821.1.c.3)
-                return ab.cost.get("energy", 0), pw
+                e = ab.cost.get("energy", 0)
+                f = ab.cost.get("energy_reduction_by_unit")     # Hextech Gauntlets: the unit it attaches to
+                if f is not None and ctx.source in game.objects:
+                    e = max(0, e - f(game, ctx.source))
+                return e, pw
         return None
 
     def run(self, game, ctx):
@@ -1509,9 +1525,12 @@ class SwapLocations(Instr):
         self.a, self.b = a, b
 
     def run(self, game, ctx):
-        a, b = val(game, ctx, self.a), val(game, ctx, self.b)
-        if a is None or b is None:
+        # CR 124: "me"/"it" are the objects as they were when the ability triggered or chose them; one that left the
+        # board and came back is a new object (Tideturner returned and replayed with its play trigger on the chain).
+        ua, ub = _uids(game, ctx, self.a), _uids(game, ctx, self.b)
+        if not ua or not ub:
             return None
+        a, b = ua[0], ub[0]
         la, lb = game.objects[a].location, game.objects[b].location
         if la is None or lb is None or la == lb:
             return None

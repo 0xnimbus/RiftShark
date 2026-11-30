@@ -21,7 +21,7 @@ def db():
 
 
 def _deck(db, name):
-    return Deck.load(str(ROOT / f"data/decks/tournament/{name}.json"), db)
+    return Deck.load(str(ROOT / f"data/decks/preban/{name}.json"), db)
 
 
 def _ready_runes(g, p):
@@ -3200,3 +3200,448 @@ def test_tryndamere_counts_the_excess_of_the_conquering_combat_only(db):
     g.combat = None
     settle(g)
     assert gained == 0 and g.players[0].points - pts == 1
+
+
+def _ready_runes_left(g, p):
+    return sum(1 for u in g.players[p].runes if not g.objects[u].exhausted)
+
+
+def test_immortal_phoenix_plays_from_the_trash_when_your_spell_kills_a_unit(db):
+    """Immortal Phoenix: "When you kill a unit with a spell, you may pay [1][Fury] to play me from your trash." The
+    trigger works from the trash (CR 383.2.c.1), and a unit dying to a spell's lethal damage in the cleanup is killed
+    by that spell (429.5.c). It was a board trigger and no die event was ever marked as a spell kill, so it never
+    fired. Paying [1][Fury] is all it costs (like Flame Chompers' "pay [Fury] to play me")."""
+    spent = {}
+    for yes in (False, True):
+        g, ray = _spell_setup(db, "kaisa_void", "Hextech Ray")
+        ph = give(g, 0, "Immortal Phoenix", db)
+        g._to_zone(g.objects[ph], "trash")
+        foe = put(g, db, 1, "Legion Rearguard", ("bf", 0))
+        g.objects[foe].defn = _card(db, "Legion Rearguard")
+        g.restruct()
+        before = (len(g.players[0].runes), _ready_runes_left(g, 0))
+        d = g.run()
+        g.choose(next(o for o in d.options if o[0] == "play" and o[1] == ray))
+        asked = []
+
+        def pick(d):
+            if d.kind == "choose" and foe in d.options:
+                return foe
+            if d.kind == "yesno" and any("play me from your trash" in str(x) for x in (d.labels or ())):
+                asked.append(1)
+                return yes
+            return None
+        _drive(g, pick=pick)
+        assert g.objects[foe].zone == "trash" and asked
+        assert g.objects[ph].zone == ("board" if yes else "trash")
+        spent[yes] = (before[0] - len(g.players[0].runes), before[1] - _ready_runes_left(g, 0))
+    # the trigger's [1][Fury] is at most two rune actions (exhaust one, recycle one); the Phoenix's [3][Fury] isn't
+    # paid on top of it (that made it 6)
+    assert sum(spent[True]) - sum(spent[False]) <= 2
+
+
+def test_immortal_phoenix_triggers_when_your_spell_kills_the_phoenix_itself(db):
+    """CR 383.2.c.1 example: Immortal Phoenix triggers from the trash even if the unit you killed with a spell was
+    that Immortal Phoenix. A unit killed by an ability, or by damage from an earlier spell, isn't killed with a spell."""
+    g, ray = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    ph = put(g, db, 0, "Immortal Phoenix", ("bf", 0))
+    g.objects[ph].defn = _card(db, "Immortal Phoenix")
+    g.restruct()
+    dies = []
+    emit = g.emit
+    g.emit = lambda kind, ctx=None, **kw: (dies.append(kw) if kind == "die" else None, emit(kind, ctx=ctx, **kw))[1]
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == ray))
+    asked = []
+
+    def pick(d):
+        if d.kind == "choose" and ph in d.options:
+            return ph
+        if d.kind == "yesno" and any("play me from your trash" in str(x) for x in (d.labels or ())):
+            asked.append(1)
+            return False
+        return None
+    _drive(g, pick=pick)
+    assert g.objects[ph].zone == "trash" and asked
+    ev = next(e for e in dies if e["uid"] == ph)
+    assert ev["killer"] == 0 and ev["kill_kind"] == "spell"
+
+
+def test_mask_mother_triggers_when_discarded(db):
+    """Mask Mother: "When you discard me, you may pay [1] to give a friendly unit +2 [M] this turn." The trigger fires
+    as she goes to the trash; the auto-script had it on the board, where a discarded card never is."""
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    mm = give(g, 0, "Mask Mother", db)
+    ally = put(g, db, 0, "Legion Rearguard", ("bf", 0))
+    g.objects[ally].defn = _card(db, "Legion Rearguard")
+    g.restruct()
+    m0 = g.chars(ally).might
+    g.do_discard(0, [mm], Context(0, None))
+    _drive(g, pick=lambda d: True if d.kind == "yesno" else (ally if d.kind == "choose" and ally in d.options else None))
+    assert g.objects[mm].zone == "trash" and g.chars(ally).might == m0 + 2
+
+
+def test_hand_scripted_unit_choices_are_targets_chosen_when_played(db):
+    """Armored Tusker ("deal damage equal to my [Shield] to a unit at a battlefield"), Durand Memorial ("choose a unit
+    you control here"), Fae Porter ("pay [Chaos] to move a unit you control"), Pack of Wonders ("[T]: Return another
+    friendly gear, unit, or [Hidden] card"), Corrupted Dragon ("move any number of enemy units here"), Zenith Blade
+    ("You may move a friendly unit") and Elder Dragon ("choose up to one enemy unit at each location") picked their
+    units with an untargeted list on resolution: no Deflect, no "when you choose" triggers, no hidden-card
+    restriction, and picked after responses. They are targets chosen as the item goes on the chain (CR 355.10)."""
+    from riftsim.core import ops as O
+    for name in ("Armored Tusker", "Durand Memorial", "Fae Porter", "Pack of Wonders", "Corrupted Dragon",
+                 "Zenith Blade, Leona", "Elder Dragon"):
+        ab = next(a for a in _card(db, name).abilities if hasattr(a, "code") and a.code)
+        assert not any(isinstance(i, O.ChooseFromList) for i in ab.code), name
+        assert any(isinstance(i, O.Choose) and i.targeted for i in (ab.target_code or [])), name
+
+
+def test_armored_tusker_chooses_its_target_as_the_trigger_is_finalized(db):
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    tu = put(g, db, 0, "Armored Tusker", ("base", 0))
+    g.objects[tu].defn = _card(db, "Armored Tusker")
+    foe = put(g, db, 1, "Legion Rearguard", ("bf", 1))
+    g.objects[foe].defn = _card(db, "Legion Rearguard")
+    g.objects[tu].exhausted = False
+    g.restruct()
+    d = g.run()
+    mv = next(o for o in d.options if o[0] == "move" and tu in (o[1] if isinstance(o[1], tuple) else (o[1],)) and o[-1] == ("bf", 0))
+    g.choose(mv)
+    seen = []
+
+    def pick(d):
+        if d.kind == "yesno":
+            return True
+        if d.kind == "choose" and foe in d.options:
+            seen.append([it.finalized for it in g.chain if it.kind == "trigger"])
+            return foe
+        return None
+    _drive(g, pick=pick)
+    assert seen == [[False]]                           # chosen before the trigger was finalized
+    assert g.objects[foe].zone == "trash"              # 3 damage (Shield 3) kills the 2 [M] Rearguard
+
+
+def test_treasure_trove_triggers_when_it_leaves_the_board(db):
+    """Treasure Trove: "When this leaves the board, draw 1 and channel 1 rune exhausted." CR 383.2.c.3 processes a
+    leaves-the-board trigger just before the object changes zones, but the "leave" event was only announced after the
+    move, when its board ability no longer worked: it never drew. Also when its death is replaced by a banish
+    (383.2.c.3.a example) and when it is returned to hand."""
+    for how in ("kill", "banish", "hand"):
+        g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+        tt = put(g, db, 0, "Treasure Trove", ("base", 0))
+        g.objects[tt].defn = _card(db, "Treasure Trove")
+        r = g.players[0].runes.pop()                   # one rune left in the rune deck to channel
+        g.players[0].rune_deck.append(r)
+        g.objects[r].zone = "rune_deck"
+        g.restruct()
+        h, runes = len(g.players[0].hand), len(g.players[0].runes)
+        if how == "kill":
+            g.do_kill([tt], Context(0, tt))
+        elif how == "banish":
+            g.do_banish([tt], Context(1, None))
+        else:
+            g.put_in_hand(tt, Context(1, None))
+        _drive(g)
+        in_hand = 1 if how == "hand" else 0
+        assert len(g.players[0].hand) - h == 1 + in_hand, how
+        assert len(g.players[0].runes) - runes == 1, how
+
+
+def test_runeblade_anvil_banishes_the_top_card_when_played_and_when_it_leaves(db):
+    """Runeblade Anvil: "When you play this or when this leaves the board, banish the top card of your Main Deck.
+    Until your next Ending Phase, you may play that card." Only its "[2][Chaos], [T]: Kill this." line was scripted,
+    so neither trigger did anything (script status partial)."""
+    g, anvil = _spell_setup(db, "kaisa_void", "Runeblade Anvil")
+    g.objects[anvil].defn = _card(db, "Runeblade Anvil")
+    g.restruct()
+    deck = g.players[0].deck
+    top = next(u for u in deck if g.objects[u].base_defn().type == "unit" and (g.objects[u].base_defn().energy or 0) <= 3)
+    deck.remove(top)
+    deck.insert(0, top)
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == anvil))
+    _drive(g, stop=lambda d: d.kind == "action" and not g.chain and d.player == 0)
+    assert g.objects[anvil].zone == "board"
+    assert g.objects[top].zone == "banish"
+    assert any(o[0] == "play" and o[1] == top for o in g.legal_actions(0))
+    top2 = g.players[0].deck[0]
+    g.do_kill([anvil], Context(0, anvil))
+    _drive(g, stop=lambda d: d.kind == "action" and not g.chain and d.player == 0)
+    assert g.objects[top2].zone == "banish"
+    assert any(t["kind"] == "may_play" and t["data"]["uid"] == top2 for t in g.turn_effects)
+
+
+def test_clocktower_guardian_deathknell_banishes_and_plays_the_top_card(db):
+    """Clocktower Guardian: "[Deathknell][>] Banish the top card of your Main Deck. You may play it, ignoring its Energy
+    cost." Only its Predict line was scripted (partial), so dying did nothing."""
+    for accept in (True, False):
+        g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+        cg = put(g, db, 0, "Clocktower Guardian", ("base", 0))
+        g.objects[cg].defn = _card(db, "Clocktower Guardian")
+        g.restruct()
+        deck = g.players[0].deck
+        top = max((u for u in deck if g.objects[u].base_defn().type == "unit"),
+                  key=lambda u: g.objects[u].base_defn().energy or 0)
+        deck.remove(top)
+        deck.insert(0, top)
+        seen = []
+
+        def pick(d):
+            if d.kind == "yesno" and g.chain and g.chain[-1].uid == cg:
+                seen.append(d.kind)
+                return accept
+            return None
+        g.do_kill([cg], Context(1, None))
+        _drive(g, pick=pick, stop=lambda d: d.kind == "action" and not g.chain and d.player == 0)
+        assert seen, "no may-play decision"
+        assert g.objects[top].zone == ("board" if accept else "banish"), (accept, g.objects[top].zone)
+
+
+def test_hextech_gauntlets_equip_cost_is_reduced_by_the_chosen_units_might(db):
+    """Hextech Gauntlets: "[Equip] [3][A]. This ability's Energy cost is reduced by the Might of the unit you choose."
+    The keyword Equip always cost [3][A] (card partial). With one rune left, only a 3+ Might unit can be chosen, and
+    attaching to it costs just the [A]."""
+    vanilla = lambda m: next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and c.might == m
+                             and not c.is_champion)
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    gl = put(g, db, 0, "Hextech Gauntlets", ("base", 0))
+    g.objects[gl].defn = _card(db, "Hextech Gauntlets")
+    big = put(g, db, 0, vanilla(3), ("base", 0), exclude=(gl,))
+    small = put(g, db, 0, vanilla(1), ("base", 0), exclude=(gl, big))
+    for u, n in ((big, vanilla(3)), (small, vanilla(1))):
+        g.objects[u].defn = _card(db, n)
+    for r in g.players[0].runes[1:]:
+        g.objects[r].exhausted = True
+    g.restruct()
+    d = g.run()
+    act = [o for o in d.options if o[0] == "activate" and o[1] == gl]
+    assert act, "Equip should be offered: the 3-Might unit makes it cost only [A]"
+    g.choose(act[0])
+    seen = {}
+
+    def pick(d):
+        if d.kind in ("choose", "choose_many", "target") and big in d.options:
+            seen["opts"] = list(d.options)
+            return big
+        return None
+    _drive(g, pick=pick, stop=lambda d: d.kind == "action" and not g.chain and d.player == 0)
+    assert small not in seen.get("opts", ())          # (a single legal target is chosen without asking)
+    assert g.objects[gl].attached_to == big
+    pays = [e for e in g.events if e.get("kind") == "event:pay" and e.get("player") == 0]
+    assert pays and pays[-1]["energy"] == 0 and len(pays[-1]["power"]) == 1
+
+
+def test_heartening_soul_gives_friendly_legends_a_might_ability(db):
+    """Heartening Soul: 'Friendly legends have "[T]: Give a unit +3 [M] this turn."' The grant was never scripted
+    (card partial): the legend had no such ability."""
+    vanilla = next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and (c.might or 0) >= 1
+                   and not c.is_champion)
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    hs = put(g, db, 0, "Heartening Soul", ("base", 0))
+    g.objects[hs].defn = _card(db, "Heartening Soul")
+    u = put(g, db, 0, vanilla, ("base", 0), exclude=(hs,))
+    g.objects[u].defn = _card(db, vanilla)
+    lg = g.players[0].legend
+    g.objects[lg].exhausted = False
+    g.restruct()
+    m0 = g.chars(u).might
+    d = g.run()
+    acts = [o for o in d.options if o[0] == "activate" and o[1] == lg
+            and "+3" in (g.abilities(lg)[o[2]].label or "")]
+    assert acts, "the legend should have the granted [T] ability"
+    g.choose(acts[0])
+    _drive(g, pick=lambda d: u if u in (d.options or ()) and d.kind != "action" else None,
+           stop=lambda d: d.kind == "action" and not g.chain and d.player == 0)
+    assert g.objects[lg].exhausted
+    assert g.chars(u).might == m0 + 3
+
+
+def test_vilemaw_stops_weaker_enemy_units_here_from_dealing_combat_damage(db):
+    """Vilemaw (Master Yi and Vex sideboards): "Enemy units here with less Might than me don't deal combat damage." The
+    line was never scripted (card partial)."""
+    vanilla = lambda m: next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and c.might == m
+                             and not c.is_champion)
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    bf = ("bf", 0)
+    vm = put(g, db, 1, "Vilemaw", bf)
+    g.objects[vm].defn = _card(db, "Vilemaw")
+    foe = put(g, db, 0, vanilla(3), bf, exclude=(vm,))
+    g.objects[foe].defn = _card(db, vanilla(3))
+    mine = put(g, db, 1, vanilla(1), bf, exclude=(vm, foe))
+    g.objects[mine].defn = _card(db, vanilla(1))
+    g.restruct()
+    assert g.no_combat_damage(foe)                  # enemy, here, 3 < 8
+    assert not g.no_combat_damage(mine)             # Vilemaw's own side
+    assert not g.no_combat_damage(vm)
+    g.objects[foe].location = ("base", 0)
+    g.restruct()
+    assert not g.no_combat_damage(foe)              # not here any more
+
+
+def test_emperors_divide_moves_any_number_of_units_from_one_battlefield(db):
+    """Emperor's Divide (Master Yi list): "Move any number of friendly units at a battlefield to their base." The
+    auto-script capped the choice at 6 units and let the units come from different battlefields."""
+    vanilla = next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and not c.is_champion)
+    g, ed = _spell_setup(db, "kaisa_void", "Emperor's Divide")
+    g.objects[ed].defn = _card(db, "Emperor's Divide")
+    at0, at1 = [], []
+    used = [ed]
+    for i in range(8):
+        loc = ("bf", 0) if i < 7 else ("bf", 1)
+        u = put(g, db, 0, vanilla, loc, exclude=tuple(used))
+        g.objects[u].defn = _card(db, vanilla)
+        used.append(u)
+        (at0 if i < 7 else at1).append(u)
+    g.restruct()
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == ed))
+    d = _drive(g, stop=lambda d: d.kind == "choose_many")
+    assert d is not None
+    opts = [set(o) for o in d.options]
+    assert set(at0) in opts                                   # all seven from one battlefield
+    assert not any(o & set(at0) and o & set(at1) for o in opts)
+    g.choose(next(o for o in d.options if set(o) == set(at0)))
+    _drive(g, stop=lambda d: d.kind == "action" and not g.chain and d.player == 0)
+    assert all(g.objects[u].location == ("base", 0) for u in at0)
+    assert g.objects[at1[0]].location == ("bf", 1)
+
+
+def test_skyward_strike_is_playable_below_level_6_and_stuns_from_level_6(db):
+    """Skyward Strike (Master Yi list): "Move an enemy unit. [Level 6][>] [Stun] an enemy unit." Below level 6 the
+    Stun line doesn't apply, so it is played just to move (it needed a second target and was never playable); from
+    level 6 the Stun target is required and chosen as the spell is played."""
+    van = next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and c.might == 3 and not c.is_champion)
+    for xp in (0, 6):
+        g, s = _spell_setup(db, "kaisa_void", "Skyward Strike")
+        g.players[0].xp = xp
+        e = put(g, db, 1, van, ("bf", 0))
+        g.objects[e].defn = _card(db, van)
+        g.restruct()
+        d = g.run()
+        acts = [o for o in d.options if o[0] == "play" and o[1] == s]
+        assert acts, xp
+        g.choose(acts[0])
+        _drive(g, pick=lambda d: ("base", 1) if ("base", 1) in d.options else None,
+               stop=lambda d: g.objects[s].zone == "trash")
+        assert g.objects[s].zone == "trash", xp
+        assert g.objects[e].location == ("base", 1), xp
+        assert g.objects[e].stunned == (xp >= 6), xp
+
+
+def test_reckoners_arena_activates_hunt_as_a_conquer_effect(db):
+    """Reckoner's Arena (Master Yi list): "When you hold here, activate the conquer effects of units here." [Hunt N] is
+    "When I conquer or hold, gain N XP" (CR 823.1.c.1), a conquer effect too (383.4.c), so holding there with a Hunt 3
+    unit gains 3 XP for the hold and 3 more when the Arena activates it (383.4.g). The activation only looked for
+    "conquer" triggers, so Hunt (a score trigger) gained once."""
+    g, _ = _spell_setup(db, "master_yi_wuju", "Discipline")
+    g.objects[g.battlefields[0].uid].defn = _card(db, "Reckoner's Arena")
+    u = put(g, db, 0, "Voracious Gromp", ("bf", 0))
+    g.set_bf_controller(0, 0)
+    g.restruct()
+    g.players[0].xp = 0
+    g.scored.discard((0, 0))
+    g._score(0, 0, "hold")
+    settle(g)
+    assert g.objects[u].zone == "board"
+    assert g.players[0].xp == 6
+
+
+def test_kharox_then_you_may_do_this_is_a_reflexive_chain_item(db):
+    """Kharox (Kennen and Vex lists): "When I become [Empowered], choose an opponent. They [Burn 3]. Then you may do
+    this: Choose a unit in their trash and play it, ignoring its cost." "Do this:" is a reflexive trigger (CR 388-389):
+    after the burn a new item goes on the chain (its "you may" decided as it is finalized, 388.4), so players get
+    priority before the unit is played. It was done inline as the trigger resolved."""
+    g, _ = _spell_setup(db, "kennen_tempest", "Gust")
+    kx = put(g, db, 0, "Kharox", ("base", 0))
+    g.objects[kx].defn = _card(db, "Kharox")
+    victim = next(u for u in g.players[1].deck if g.objects[u].base_defn().is_unit)
+    g._to_zone(g.objects[victim], "trash")
+    g.restruct()
+    g.do_empower(kx)
+    seen = {}
+
+    def stop(d):
+        r = [it for it in g.chain if it.kind == "reflexive"]
+        if r and "item" not in seen:
+            seen["item"] = r[0]
+            seen["zone"] = g.objects[victim].zone
+        return d.kind == "action" and not g.chain
+    _drive(g, pick=lambda d: victim if victim in d.options else (True if d.kind == "yesno" else None), stop=stop)
+    assert "item" in seen and seen["zone"] == "trash"
+    assert g.objects[victim].zone == "board" and g.objects[victim].controller == 0
+
+
+def test_tideturner_play_trigger_does_not_move_a_replayed_tideturner(db):
+    """Tideturner (Irelia and Kennen lists): "When you play me, you may choose a unit you control at another location.
+    Move me to its location and it to my original location." Its play trigger is made while it is still on the chain,
+    so "me" had no entry stamp: returned to hand and played again (a new object, CR 124) with the trigger still on the
+    chain, the new Tideturner was moved and the chosen unit went to the new one's location. Now the trigger's "me" is
+    stamped as the card enters the board, and the swap does nothing once that object is gone."""
+    van = next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and c.might == 3
+               and not c.is_champion and not c.is_token)
+    g, tt = _spell_setup(db, "irelia_blade_dancer", "Tideturner")
+    f = put(g, db, 0, van, ("bf", 0))
+    g.objects[f].defn = _card(db, van)
+    g.set_bf_controller(0, 0)
+    g.restruct()
+    d = g.run()
+    g.choose(next(o for o in d.options if o[:2] == ("play", tt) and len(o) > 2 and o[2] == ("base", 0)))
+    _drive(g, pick=lambda d: True if d.kind == "yesno" else (f if f in d.options else None),
+           stop=lambda d: d.kind == "action" and any(it.label == "Tideturner" for it in g.chain))
+    assert g.objects[tt].location == ("base", 0)
+    o = g.objects[tt]
+    g._to_zone(o, "hand")
+    g._to_zone(o, "board", location=("bf", 1), controller=0)        # played again elsewhere: a new object
+    g.restruct()
+    _drive(g, stop=lambda d: d.kind == "action" and not g.chain)
+    assert g.objects[tt].location == ("bf", 1)
+    assert g.objects[f].location == ("bf", 0)
+
+
+def test_cost_increases_apply_before_discounts_and_helm_of_suppression(db):
+    """CR 356.3-356.4: cost increases are applied before discounts. Vaults of Helia's "your non-token units cost [1]
+    more to play this turn" was applied in list order with the discounts, so a [2]-less discount made earlier ate the
+    cost to 0 first and the increase then made a 1-cost unit cost [1] (right: 1 + 1 - 2 = 0). Helm of Suppression
+    ("Opponents' spells cost [1] more. If this is [Empowered], they cost [1][A] more instead.") had only its Empower
+    ability scripted; the increase is now a `cost_increase_all` rule, as is Vex, Cheerless's enemy part."""
+    g, unit = _spell_setup(db, "vex_gloomist", "Sneaky Deckhand")
+    one = next(c for c in db if c.is_unit and not c.is_token and c.energy == 1 and (c.power or 0) == 0)
+    g.objects[unit].defn = one
+    g.restruct()
+    assert g.card_cost(0, unit, "hand")[0] == 1
+    g.add_turn_effect(Context(0, None), "cost_reduce", {"energy": 2}, uses=1)        # "your next unit costs [2] less"
+    vaults = next(a for a in _card(db, "Vaults of Helia").abilities if type(a).__name__ == "Triggered")
+    g.add_turn_effect(Context(0, None), "cost_reduce", dict(vaults.code[0].data))    # Vaults: [1] more this turn
+    assert g.card_cost(0, unit, "hand")[0] == 0
+    g.turn_effects.clear()
+
+    helm_card = _card(db, "Helm of Suppression")
+    assert helm_card.script_status == "manual"
+    helm = put(g, db, 1, "Helm of Suppression", ("base", 1))
+    g.objects[helm].defn = helm_card
+    sp = give(g, 0, "Gust", db)
+    mine = give(g, 1, "Gust", db)
+    g.restruct()
+    base = _card(db, "Gust")
+    assert g.card_cost(0, sp, "hand") == (base.energy + 1, g.card_cost(1, mine, "hand")[1])
+    assert g.card_cost(1, mine, "hand")[0] == base.energy                              # its controller's own spells
+    assert g.card_cost(0, unit, "hand")[0] == 1                                        # spells only
+    g.objects[helm].empowered = 1
+    g.restruct()
+    e, pw = g.card_cost(0, sp, "hand")
+    assert e == base.energy + 1 and len(pw) == (base.power or 0) + 1
+
+
+def test_hold_em_counts_a_token_unit_played_to_a_battlefield(db):
+    """Hold 'Em (Evelynn list: "This costs [2] less if you've played a unit or gear to a battlefield this turn"): tokens
+    are played too (CR 185.2.a), but only cards played from the chain set the memo, so a Recruit played to a
+    battlefield left it at full cost. A unit played from face down at a battlefield already counted."""
+    g, he = _spell_setup(db, "vex_gloomist", "Hold 'Em")
+    full = g.card_cost(0, he, "hand")[0]
+    g.set_bf_controller(0, 0)
+    g.play_token(0, "Recruit", ("base", 0), ctx=Context(0, None))
+    g.restruct()
+    assert g.card_cost(0, he, "hand")[0] == full                    # to base: no discount
+    g.play_token(0, "Recruit", ("bf", 0), ctx=Context(0, None))
+    g.restruct()
+    assert g.card_cost(0, he, "hand")[0] == full - 2

@@ -985,8 +985,30 @@ def vex_cheerless(defn):
             if total > 1 and p:
                 p = p[1:]
             return e, p
+        return e, p
+
+    def more(g, src, uid, e, p, player):     # the increase applies before every discount (CR 356.3-356.4)
+        if not _in_combat(g, src) or g.objects[uid].base_defn().type != "spell" \
+                or g.is_friendly(player, g.objects[src].controller):
+            return e, p
         return e + 1, list(p) + ["any"]
-    return {"abilities": [Static("self", "rule", ("cost_mod_all", mod), label=defn.name, source_text=defn.text)], "replace": True}
+    return {"abilities": [Static("self", "rule", ("cost_mod_all", mod), label=defn.name, source_text=defn.text),
+                          Static("self", "rule", ("cost_increase_all", more), label=defn.name, source_text=defn.text)],
+            "replace": True}
+
+
+@script("Helm of Suppression")
+def helm_of_suppression(defn):
+    # [Empower] [4][Calm]   (keyword ability, kept)
+    # Opponents' spells cost [1] more. If this is [Empowered], they cost [1][A] more instead.
+    def more(g, src, uid, e, p, player):
+        o = g.objects[src]
+        if g.objects[uid].base_defn().type != "spell" or o.controller is None or player == o.controller \
+                or g.is_friendly(player, o.controller):
+            return e, p
+        return (e + 1, list(p) + ["any"]) if o.empowered else (e + 1, p)
+    return {"abilities": [Static("self", "rule", ("cost_increase_all", more), label=defn.name, source_text=defn.text)],
+            "replace": False}
 
 
 @script("Jayce, Brilliant Inventor")
@@ -1138,22 +1160,69 @@ def _grant_may_play(g, c, uid, zone, until_your_next_ending=False):
     g.add_turn_effect(c, "may_play", {"uid": uid, "zone": zone, "until_turn": until}, expires=None)
 
 
+def _banish_top_may_play(g, c):
+    """Banish the top card of your Main Deck. Until your next Ending Phase, you may play that card."""
+    deck = g.players[c.controller].deck
+    if not deck:
+        return
+    u = deck[0]
+    g.do_banish([u], c)
+    _grant_may_play(g, c, u, "banish", until_your_next_ending=True)
+
+
 @script("Akali, Brash")
 def akali_brash(defn):
     # The first time I move each turn, [Add] [1][A].
     # The second time I move each turn, banish the top card of your Main Deck. Until your next Ending Phase, you may
     # play that card. (You still pay its costs.)
-    def banish_top(g, c):
-        deck = g.players[c.controller].deck
-        if not deck:
-            return
-        u = deck[0]
-        g.do_banish([u], c)
-        _grant_may_play(g, c, u, "banish", until_your_next_ending=True)
     return {"abilities": [Triggered("move_self", [O.Add(1, ["any"])], filt=lambda g, s, ev: _moves_this_turn(g, s) == 1,
                                     label=defn.name, source_text=defn.text),
-                          Triggered("move_self", [O.Do(banish_top)], filt=lambda g, s, ev: _moves_this_turn(g, s) == 2,
+                          Triggered("move_self", [O.Do(_banish_top_may_play)], filt=lambda g, s, ev: _moves_this_turn(g, s) == 2,
                                     label=defn.name, source_text=defn.text)], "replace": True}
+
+
+@script("Runeblade Anvil")
+def runeblade_anvil(defn):
+    # When you play this or when this leaves the board, banish the top card of your Main Deck. Until your next
+    # Ending Phase, you may play that card. (You still pay its costs.)
+    # [2][Chaos], [T]: Kill this.  (activated line auto-scripted)
+    return {"abilities": [Triggered("play_self", [O.Do(_banish_top_may_play)], label=defn.name, source_text=defn.text),
+                          Triggered("leave_self", [O.Do(_banish_top_may_play)], label=defn.name,
+                                    source_text=defn.text)], "replace": False}
+
+
+@script("Clocktower Guardian")
+def clocktower_guardian(defn):
+    # (line 1 auto-scripted) When you play me or when I hold, [Predict 3].
+    # [Deathknell][>] Banish the top card of your Main Deck. You may play it, ignoring its Energy cost.
+    def banish_top(g, c):
+        deck = g.players[c.controller].deck
+        c.vars["__ctg"] = deck[0] if deck else None
+        if deck:
+            g.do_banish([deck[0]], c)
+    return {"abilities": [Triggered("die_self", [O.Do(banish_top), O.If(O.has_var("__ctg"), [O.May([O.PlayCard(Ref("__ctg"), ignore="energy")],
+                                                                                    label="play the banished card")])], zone="any",
+                                    label="Deathknell: banish the top card, you may play it", source_text=defn.text,
+                                    keyword="deathknell")], "replace": False}
+
+
+@script("Heartening Soul")
+def heartening_soul(defn):
+    # (line 1 auto-scripted) When you play me, ready a friendly legend.
+    # Friendly legends have "[T]: Give a unit +3 [M] this turn."
+    pump = Activated({"energy": 0, "power": [], "exhaust": True}, [O.GiveMight(Ref("t"), 3)],
+                     targets=[O.Choose(Sel("unit"), out="t", targeted=True)],
+                     label="[T]: Give a unit +3 [M] this turn.", source_text="[T]: Give a unit +3 [M] this turn.")
+    return {"abilities": [Static(Sel("legend", side="friendly"), "ability", pump, label=defn.name, source_text=defn.text)],
+            "replace": False}
+
+
+@script("Vilemaw")
+def vilemaw(defn):
+    # [Ambush] / When I hold, draw 1.  (keyword + auto-scripted)
+    # Enemy units here with less Might than me don't deal combat damage. (checked when damage is dealt, game.no_combat_damage)
+    return {"abilities": [Static("self", "rule", ("weaker_enemies_here_no_combat_damage",), label=defn.name,
+                                 source_text=defn.text)], "replace": False}
 
 
 @script("Kennen, Storm of Shuriken")
@@ -1176,7 +1245,9 @@ def jhin_meticulous(defn):
         if g.turn_memo.get(("spell_spent_4", q)):
             return 0, ["mind"]
         return e, p
-    return {"abilities": [PlayPermission("cost", cost_mod=mod, label="play me for [Mind]", zone="any")], "replace": True}
+    # value "base_cost": "play me for [X]" sets the base cost (CR 356.1.a), so cost increases still apply after it
+    return {"abilities": [PlayPermission("cost", cost_mod=mod, value="base_cost", label="play me for [Mind]", zone="any")],
+            "replace": True}
 
 
 @script("LeBlanc, Everywhere at Once")
@@ -1719,3 +1790,117 @@ def the_boss(defn):
                     source_text=defn.text),
         Triggered(conquer, [O.Do(lambda g, c: g.do_ready(c.source, c))],
                   label="Sett: when you conquer, ready me", source_text=defn.text)], "replace": True}
+
+
+# ----------------------------------------------------------------------------- post-ban deck refresh (2026-11-27)
+@script("Forge of the Fluft")
+def forge_of_the_fluft(defn):
+    # While you control this battlefield, friendly legends have "[T]: Attach an Equipment you control to a unit you
+    # control." (A battlefield's controller is its card's controller, CR 190.6.d: with no controller no legend has it.)
+    equipment = Sel("gear", side="friendly", pred=lambda g, c, u: "Equipment" in g.chars(u).tags)
+    attach = Activated({"energy": 0, "power": [], "exhaust": True},
+                       [O.Choose(equipment, out="__eq", targeted=False),
+                        O.Choose(Sel("unit", side="friendly"), out="__eu", targeted=False),
+                        O.Attach(Ref("__eq"), Ref("__eu"))],
+                       label="[T]: Attach an Equipment you control to a unit you control.",
+                       source_text="[T]: Attach an Equipment you control to a unit you control.")
+    return {"abilities": [Static(Sel("legend", side="friendly"), "ability", attach, label=defn.name, source_text=defn.text)],
+            "replace": False}
+
+
+@script("Kharox")
+def kharox(defn):
+    # [Empower] [6][Chaos][Chaos]  (keyword, kept)
+    # When I become [Empowered], choose an opponent. They [Burn 3]. Then you may do this: Choose a unit in their trash
+    # and play it, ignoring its cost.
+    def their_units(g, c):
+        p = c.vars.get("__opp")
+        if p is None:
+            return []
+        return [u for u in g.players[p].trash if g.objects[u].base_defn().is_unit]
+    return _keep([Triggered("empowered_self", [
+        O.ChoosePlayer(out="__opp", opponent=True),
+        O.Burn(3, player=Ref("__opp")),
+        # "Then you may do this:" is a reflexive trigger (CR 388-389): a new chain item, its "you may" decided as it is
+        # finalized (388.4); players can respond before the unit is chosen and played.
+        O.Reflexive([O.May([O.Choose(their_units, out="__kx", targeted=False),
+                            O.PlayCard(Ref("__kx"), ignore="all")],
+                           label="choose a unit in their trash and play it, ignoring its cost")],
+                    label="choose a unit in their trash and play it")],
+        label=defn.name, source_text=defn.text)])
+
+
+@script("Tail-Cloaked Matriarch")
+def tail_cloaked_matriarch(defn):
+    # [Empower] [2][Chaos]  (keyword, kept)
+    # When I become [Empowered], you may choose a unit in your trash with Energy cost no more than [3] and Power cost
+    # no more than [A]. Play it to your base, ignoring its cost.
+    def small_units(g, c):
+        out = []
+        for u in g.players[c.controller].trash:
+            d = g.objects[u].base_defn()
+            if d.is_unit and (d.energy or 0) <= 3 and (d.power or 0) <= 1:
+                out.append(u)
+        return out
+    return _keep([Triggered("empowered_self", [
+        O.May([O.Choose(small_units, out="__tm", targeted=False),
+               O.PlayCard(Ref("__tm"), ignore="all", loc=lambda g, c: ("base", c.controller))],
+              label="choose a unit in your trash and play it to your base, ignoring its cost")],
+        label=defn.name, source_text=defn.text)])
+
+
+@script("Arachnoid Horror")
+def arachnoid_horror(defn):
+    # [Hunt 2]  (keyword, kept)
+    # I can be played to an occupied battlefield if an enemy unit is alone there.
+    # Friendly units can be played to an occupied battlefield if an enemy unit is alone there.
+    return _keep([PlayPermission("lone_enemy_bf", label="play me where an enemy unit is alone", source_text=defn.text),
+                  Static("self", "rule", ("play_lone_enemy_bf",), label="friendly units: play where an enemy unit is alone",
+                         source_text=defn.text)])
+
+
+@script("Rift Herald")
+def rift_herald(defn):
+    # When I move to a battlefield, look at the top 3 cards of your Main Deck. You may reveal a unit from among them and
+    # draw it. Recycle the rest.
+    # [Deathknell][>] Play a unit from your hand to your base, ignoring its Energy cost. (You must still pay its Power
+    # cost.)
+    from .. import payment
+
+    def looked_units(g, c):
+        return [u for u in c.vars.get("__rh_look") or [] if g.objects[u].zone == "deck" and g.objects[u].base_defn().is_unit]
+
+    def take(g, c):
+        picks = c.vars.get("__rh_pick")
+        u = picks[0] if isinstance(picks, (tuple, list)) and picks else (picks if isinstance(picks, int) else None)
+        c.vars["__rh_drawn"] = u
+        if u is not None:
+            g.emit("reveal", player=c.controller, cards=[u], ctx=c)
+            g.draw_card(u, c)
+
+    def playable(g, c):
+        p, base = c.controller, ("base", c.controller)
+        out = []
+        for u in g.players[p].hand:
+            if u in g.objects and g.objects[u].base_defn().is_unit:
+                _, pw = g.card_cost(p, u, "hand", base)
+                if g.can_pay(p, 0, pw, purpose=payment.purpose_of_card(g, u)):
+                    out.append(u)
+        return out
+
+    pick = lambda g, c: (c.vars.get("__rh_play") or (None,))[0] if isinstance(c.vars.get("__rh_play"), (tuple, list)) \
+        else c.vars.get("__rh_play")
+    return [
+        Triggered("move_self_to_bf", [
+            O.Look(3, out="__rh_look"),
+            O.ChooseFromList(looked_units, out="__rh_pick", n=1, up_to=True, label="reveal a unit and draw it"),
+            O.Do(take, label="draw it"),
+            O.Recycle(lambda g, c: [u for u in c.vars.get("__rh_look") or [] if u != c.vars.get("__rh_drawn")
+                                    and g.objects[u].zone == "deck"]),
+        ], label=defn.name, source_text=defn.text),
+        Triggered("die_self", [
+            O.ChooseFromList(playable, out="__rh_play", n=1, label="play a unit from your hand to your base"),
+            O.If(lambda g, c: pick(g, c) is not None,
+                 [O.PlayCard(pick, ignore="energy", loc=lambda g, c: ("base", c.controller))]),
+        ], label="Deathknell", source_text=defn.text, keyword="deathknell"),
+    ]

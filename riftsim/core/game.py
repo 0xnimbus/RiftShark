@@ -146,6 +146,7 @@ class Game(flow.FlowMixin):
         self.scored = set()            # (player, bf idx) scored this turn
         self.conquered_from = None     # previous controller of the battlefield last conquered
         self.turn_memo = {}            # per-turn memory (cleared at end of turn)
+        self.last_resolved = None      # id of the chain item that resolved last (kill attribution, CR 429.5.c)
         self.turns_taken = {}          # player -> number of turns they have started (Forgotten Monument)
         self.known = {}                # viewer -> {uid: entered_stamp} of hidden cards revealed to them (hand reveals)
         self.peek_facedown = {}        # viewer -> turn in which they can look at opponents' facedown cards (Scuttle Crab)
@@ -281,7 +282,16 @@ class Game(flow.FlowMixin):
 
     def no_combat_damage(self, uid):
         """'I don't deal combat damage' (possibly conditional, e.g. Orianna, Exquisite)."""
-        return self.has_keyword(uid, "no_combat_damage") or any(src == uid for src, _ in self.rules("no_combat_damage"))
+        if self.has_keyword(uid, "no_combat_damage") or any(src == uid for src, _ in self.rules("no_combat_damage")):
+            return True
+        # Vilemaw: "Enemy units here with less Might than me don't deal combat damage."
+        o = self.objects.get(uid)
+        for src, _ in self.rules("weaker_enemies_here_no_combat_damage"):
+            so = self.objects[src]
+            if src != uid and o is not None and so.controller != o.controller and so.location is not None \
+                    and o.location == so.location and (self.chars(uid).might or 0) < (self.chars(src).might or 0):
+                return True
+        return False
 
     def board_items(self):
         """[(uid, obj)] of the objects on the board, in board (creation) order. Zones only change with restruct, so
@@ -752,6 +762,7 @@ class Game(flow.FlowMixin):
 
     def _to_zone(self, o, zone, location=None, top=False, controller=None):
         """Low level zone change. Tokens leaving the board cease to exist (CR 187)."""
+        prev_zone = o.zone
         if o.zone == "board" and zone != "board":
             o.temp["__lk_controller"] = o.controller     # last known controller ("Its controller draws 2")
         # who will know the card once it is in a hand: a face-up card moving there in public view (a unit returned
@@ -789,6 +800,14 @@ class Game(flow.FlowMixin):
                 o.location = ("runes", o.controller)
                 p.runes.append(o.uid)
             o.counters = {}
+            if prev_zone == "chain":
+                # "When you play me" triggers were made while I was still on the chain: the object they mean is the one
+                # entering the board now (CR 124), so give them its entry stamp (`_stamp_trigger_objects`).
+                for it in getattr(self, "chain", ()):
+                    pend = it.ctx.vars.get("__ev_pending") if it.ctx is not None else None
+                    if pend and o.uid in pend:
+                        pend.remove(o.uid)
+                        it.ctx.vars.setdefault("__ev_stamps", {})[o.uid] = o.entered_stamp
         self.restruct()
 
     def _public_viewers(self, o):
@@ -897,6 +916,7 @@ class Game(flow.FlowMixin):
         kind = ev.get("kind")
         picks = sorted(by_kind.get(kind, []) + by_kind.get("*", []))
         leaving = getattr(self, "_leaving", None)
+        entering_trash = getattr(self, "_entering_trash", None)
         for k in picks:
             uid, o, ab, _, equip = entries[k]
             if leaving and (uid in leaving or (equip and o.attached_to in leaving)) \
@@ -930,6 +950,36 @@ class Game(flow.FlowMixin):
                 if getattr(ab, "keyword", None) == "deathknell":
                     who = o.controller if o.controller is not None else o.owner
                     for _ in self.rules("deathknell_twice", player=who):      # Karthus, Eternal
+                        pend.append((uid, ab, None))
+        if kind == "leave" and ev.get("uid") in self.objects and self.objects[ev["uid"]].zone != "board":
+            # CR 383.2.c.3: "When this leaves the board" is processed just before the object changes zones (it is
+            # emitted after the move): look back at its board abilities (Treasure Trove, Runeblade Anvil never fired)
+            uid = ev["uid"]
+            o = self.objects[uid]
+            for ab, _k in _defn_triggers(o.base_defn(), "board"):
+                if ab.zone != "board" or (ab.once_per_turn and o.temp.get(("opt", id(ab))) == self.turn):
+                    continue
+                try:
+                    ok = ab.matches(self, uid, ev)
+                except (KeyError, AttributeError, TypeError):
+                    ok = False
+                if ok:
+                    pend.append((uid, ab, None))
+        if entering_trash and kind == "die":
+            # CR 383.2.c.1: a card dying now enters the trash as this death happens, so its trash abilities see it
+            # (Immortal Phoenix killed by your spell, or killed with the unit your spell killed, triggers itself)
+            for uid in sorted(entering_trash):
+                o = self.objects.get(uid)
+                if o is None or o.zone != "board":
+                    continue                                # already in the trash: the index has it
+                for ab, _k in _defn_triggers(o.base_defn(), "trash"):
+                    if ab.zone != "trash" or (ab.once_per_turn and o.temp.get(("opt", id(ab))) == self.turn):
+                        continue
+                    try:
+                        ok = ab.matches(self, uid, ev)
+                    except (KeyError, AttributeError, TypeError):
+                        ok = False
+                    if ok:
                         pend.append((uid, ab, None))
         for d in list(self.delayed):
             if d.fired and d.once:
@@ -982,7 +1032,10 @@ class Game(flow.FlowMixin):
             self.log("trigger", item=item.id, source=uid, label=item.label)
             self.dirty = True
             return item
-        if ab.controller == "self":
+        left = ev.get("kind") == "leave" and ev.get("uid") == uid and o.zone != "board"
+        if ab.controller == "self" and left:
+            ctrl = o.temp.get("__lk_controller", o.owner)      # its last known controller (CR 383.2.c.3.b)
+        elif ab.controller == "self":
             ctrl = o.controller
             if ctrl is None:
                 ctrl = self.turn_player      # CR 190.6.b: an uncontrolled battlefield's ability is the turn player's
@@ -992,7 +1045,7 @@ class Game(flow.FlowMixin):
             ctrl = ev["player"]          # "they": the player the event is about (battlefield abilities)
         else:
             ctrl = self.turn_player
-        ctx = Context(ctrl, uid, here=o.place)
+        ctx = Context(ctrl, uid, here=ev.get("loc") if left else o.place)
         ctx.event = ev
         ctx.vars["ev"] = ev
         ctx.vars["self"] = uid
@@ -1033,6 +1086,8 @@ class Game(flow.FlowMixin):
             o = self.objects.get(u) if isinstance(u, int) else None
             if o is not None and o.zone == "board":
                 st[u] = o.entered_stamp
+            elif o is not None and o.zone == "chain" and u not in ctx.vars.get("__ev_pending", ()):
+                ctx.vars.setdefault("__ev_pending", []).append(u)      # stamped as it enters the board (_to_zone)
         if st:
             ctx.vars["__ev_stamps"] = st
 
@@ -1215,23 +1270,36 @@ class Game(flow.FlowMixin):
         if o is None:
             return
         fake = {"kind": event, "units": (uid,), "player": o.controller, "loc": o.location, "uid": uid}
-        for ab in self.abilities(uid):
-            if isinstance(ab, Triggered) and ab.active(self, uid):
+        if o.location is not None and o.location[0] == "bf":
+            fake["bf"] = o.location[1]
+        fakes = [fake]
+        if event in ("conquer", "hold"):
+            # "When I conquer or hold" ([Hunt], CR 823.1.c.1) / "When I score" trigger on the score event: they are
+            # conquer (hold) effects too (CR 383.4.c-d), so they are activated as if that unit's controller scored
+            # by conquering (holding) there. No actual event occurs (383.4.g.2).
+            fakes.append(dict(fake, kind="score", how=event))
+
+        def first_match(ab, src):
+            for ev in fakes:
                 try:
-                    if ab.matches(self, uid, fake):
-                        self._add_trigger(uid, ab, fake)
+                    if ab.matches(self, src, ev):
+                        return ev
                 except (KeyError, AttributeError, TypeError):
                     pass
+            return None
+        for ab in self.abilities(uid):
+            if isinstance(ab, Triggered) and ab.active(self, uid):
+                ev = first_match(ab, uid)
+                if ev is not None:
+                    self._add_trigger(uid, ab, ev)
         for gu, go in list(self.objects.items()):        # its Equipment's effects are its abilities too
             if go.attached_to != uid or go.zone != "board":
                 continue
             for ab in go.defn.effect_abilities:
                 if isinstance(ab, Triggered):
-                    try:
-                        if ab.matches(self, uid, fake):
-                            self._add_trigger(gu, ab, fake, me=uid)
-                    except (KeyError, AttributeError, TypeError):
-                        pass
+                    ev = first_match(ab, uid)
+                    if ev is not None:
+                        self._add_trigger(gu, ab, ev, me=uid)
 
     # ------------------------------------------------------------------ game actions
     def do_draw(self, p, n, ctx=None):
@@ -1547,6 +1615,9 @@ class Game(flow.FlowMixin):
                 continue
             o.damage += amt
             o.temp["dmg_item"] = ctx.item if ctx is not None else None
+            # who would be responsible for killing it with this damage, and with what (CR 429.5.c): "combat" damage,
+            # damage a unit deals (fights, CR 418.6.b.3), else the spell or ability dealing it
+            o.temp["dmg_resp"] = (by, "combat" if combat else "unit" if unit_source else self._item_kind(ctx))
             o.temp[("dealt_damage", self.turn)] = True          # "if I haven't been dealt damage this turn"
             if by is not None:
                 o.temp[("damaged_by", by)] = True                # Elder Dragon: "any amount of your damage"
@@ -1608,6 +1679,13 @@ class Game(flow.FlowMixin):
         return any(o.temp.get(("damaged_by", self.objects[src].controller)) and not self.is_friendly(self.objects[src].controller, o.controller)
                    for src, _ in self.rules("any_damage_kills_enemies"))
 
+    def _item_kind(self, ctx):
+        """"spell" when ctx is a spell's (or an ability a spell made: "do this", CR 429.5.d), else "ability"."""
+        if ctx is None:
+            return None
+        so = self.objects.get(ctx.source)
+        return "spell" if so is not None and so.base_defn().type == "spell" else "ability"
+
     def do_kill(self, uids, ctx=None, by=None, in_combat=False, _first=None):
         """Kill permanents (CR 429): they are sent to their owner's trash; deathknell triggers first.
         `_first`: {uid: replacement key} picked by _ReplacementOrderStep (those deaths are replaced first, by that key)."""
@@ -1619,10 +1697,25 @@ class Game(flow.FlowMixin):
             if o is not None and o.zone == "board" and o.location is not None:
                 alone[u] = len([x for x in self.units_at(o.location, o.controller)]) == 1
         killer = ctx.controller if ctx is not None else None
+        kill_kind = "cost" if by == "cost" else self._item_kind(ctx) if ctx is not None else None
+
+        def attribution(u):
+            """(player, kind) the kill is attributed to (CR 429.5). A death to lethal damage in a cleanup goes to the
+            spell or ability that resolved just before it and dealt that damage, or to the combat damage (429.5.c)."""
+            if by != "damage":
+                return killer, kill_kind
+            o = self.objects[u]
+            resp = o.temp.get("dmg_resp")
+            if resp is None:
+                return None, None
+            if resp[1] == "combat" or (o.temp.get("dmg_item") is not None and o.temp.get("dmg_item") == getattr(self, "last_resolved", None)):
+                return resp
+            return None, None
 
         def base_ev(u):
             o = self.objects[u]
-            return {"kind": "die", "uid": u, "player": o.controller, "loc": o.location, "killer": killer,
+            who, what = attribution(u)
+            return {"kind": "die", "uid": u, "player": o.controller, "loc": o.location, "killer": who, "kill_kind": what,
                     "in_combat": in_combat or self.combat is not None and o.location == ("bf", self.combat["bf"]),
                     "card_type": "unit" if "unit" in self.chars(u).types else "gear", "by": by,
                     "token": o.defn.is_token, "might": self.chars(u).might, "stunned": o.stunned, "buffed": o.buffs > 0, "empowered": bool(o.empowered),
@@ -1667,6 +1760,11 @@ class Game(flow.FlowMixin):
         prev = getattr(self, "_leaving", frozenset())
         self._leaving = prev | {u for u, ev in events
                                 if not ev.get("deferred") and ev.get("replaced_with") != "recall"}
+        # CR 383.2.c.1: a trash ability of a card dying now sees this death (and the batch's) as it enters the trash
+        # (Immortal Phoenix killed by your spell triggers itself)
+        prev_tr = getattr(self, "_entering_trash", frozenset())
+        self._entering_trash = prev_tr | {u for u, ev in events if not ev.get("deferred") and ev.get("replaced_with") is None
+                                          and not self.objects[u].defn.is_token}
         try:
             for u, ev in events:
                 if ev.get("deferred"):                      # "you may ... instead": its controller decides first
@@ -1675,6 +1773,7 @@ class Game(flow.FlowMixin):
                 self._finish_death(u, ev, ctx)
         finally:
             self._leaving = prev
+            self._entering_trash = prev_tr
 
     def _contested_single_use(self, dying, base_ev, first):
         """A single-use 'die' replacement (not yet assigned in `first`) that applies to 2+ of `dying`, as
@@ -2016,6 +2115,8 @@ class Game(flow.FlowMixin):
         self.log("token", uid=o.uid, name=name, loc=o.location, player=p)
         ctype = "unit" if defn.is_unit else "gear"
         self.turn_memo.setdefault("played_at", []).append((p, o.location))   # a token is played too (Hunters' Circle)
+        if o.location[0] == "bf":
+            self.turn_memo[("played_to_bf", p)] = True      # Hold 'Em: tokens are played (CR 185.2.a)
         self.emit("play", uid=o.uid, player=p, card_type=ctype, loc=o.location, from_zone=None, token=True, ctx=ctx)
         self.emit("enter", uid=o.uid, player=p, loc=o.location, card_type=ctype, token=True, ctx=ctx)
         if defn.is_unit:

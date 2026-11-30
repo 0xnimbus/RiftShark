@@ -1,21 +1,16 @@
 {
- "name": "Heart of the Tempest (Tilted2211, 1st Radiance Standard Challenge Friday - Riftbound Regional Championship: Europe)",
+ "name": "Heart of the Tempest (LRDSong, 3rd Riftbound Showdown Manila 2026)",
  "legend": "VEN-197",
  "champion": "VEN-113",
  "main": [
   {
-   "id": "RAD-107",
-   "name": "Bedeviling Stranger",
-   "count": 1
+   "id": "OGN-216",
+   "name": "Soaring Scout",
+   "count": 2
   },
   {
    "id": "OGN-199",
    "name": "Tideturner",
-   "count": 1
-  },
-  {
-   "id": "OGN-185",
-   "name": "Traveling Merchant",
    "count": 3
   },
   {
@@ -24,44 +19,39 @@
    "count": 3
   },
   {
-   "id": "SFD-149",
-   "name": "Ezreal, Prodigy",
-   "count": 2
-  },
-  {
    "id": "SFD-140",
    "name": "Fizz, Trickster",
-   "count": 1
-  },
-  {
-   "id": "OGN-194",
-   "name": "Nocturne, Horrifying",
-   "count": 3
-  },
-  {
-   "id": "UNL-150",
-   "name": "Vex, Apathetic",
-   "count": 1
-  },
-  {
-   "id": "OGN-195",
-   "name": "Rhasa the Sunderer",
-   "count": 3
-  },
-  {
-   "id": "OGN-204",
-   "name": "Seal of Discord",
-   "count": 3
-  },
-  {
-   "id": "SFD-139",
-   "name": "Edge of Night",
-   "count": 1
-  },
-  {
-   "id": "SFD-150",
-   "name": "Last Rites",
    "count": 2
+  },
+  {
+   "id": "OGN-218",
+   "name": "Vanguard Captain",
+   "count": 2
+  },
+  {
+   "id": "UNL-179",
+   "name": "Rift Herald",
+   "count": 3
+  },
+  {
+   "id": "RAD-137",
+   "name": "Mordekaiser, Dominating",
+   "count": 2
+  },
+  {
+   "id": "UNL-147",
+   "name": "Baron Nashor",
+   "count": 2
+  },
+  {
+   "id": "OGN-181",
+   "name": "Pack of Wonders",
+   "count": 3
+  },
+  {
+   "id": "OGN-186",
+   "name": "Treasure Trove",
+   "count": 3
   },
   {
    "id": "OGN-169",
@@ -74,58 +64,86 @@
    "count": 3
   },
   {
-   "id": "RAD-101",
-   "name": "An Offer You Can't Refuse",
-   "count": 1
+   "id": "UNL-173",
+   "name": "Sacrifice",
+   "count": 2
   },
   {
-   "id": "OGS-011",
-   "name": "Flash",
-   "count": 1
-  },
-  {
-   "id": "SFD-136",
-   "name": "Hard Bargain",
-   "count": 1
-  },
-  {
-   "id": "OGN-172",
-   "name": "Rebuke",
-   "count": 1
+   "id": "SFD-163",
+   "name": "Deathgrip",
+   "count": 2
   },
   {
    "id": "OGN-173",
    "name": "Ride the Wind",
-   "count": 3
+   "count": 2
   },
   {
    "id": "SFD-145",
    "name": "Switcheroo",
-   "count": 2
+   "count": 1
   },
   {
    "id": "UNL-128",
    "name": "Star-Crossed",
    "count": 1
+  },
+  {
+   "id": "OGN-198",
+   "name": "The Harrowing",
+   "count": 1
   }
  ],
  "runes": {
-  "chaos": 9,
-  "order": 3
+  "chaos": 7,
+  "order": 5
  },
  "battlefields": [
-  "SFD-212",
   "RAD-166",
+  "OGN-287",
   "OGN-298"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-kennen-heart-of-the-tempest-343353",
-  "player": "Tilted2211",
-  "placement": 1,
-  "tournament": "Radiance Standard Challenge Friday - Riftbound Regional Championship: Europe",
-  "players": 1792,
-  "date": "2026-11-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-kennen-heart-of-the-tempest-366625",
+  "player": "LRDSong",
+  "placement": 3,
+  "tournament": "Riftbound Showdown Manila 2026",
+  "players": 513,
+  "date": "2026-11-27",
   "set": "Radiance",
-  "sideboard": []
+  "sideboard": [
+   [
+    "Abandon",
+    1
+   ],
+   [
+    "An Offer You Can't Refuse",
+    2
+   ],
+   [
+    "Decree of Unity",
+    1
+   ],
+   [
+    "Star-Crossed",
+    1
+   ],
+   [
+    "Vex, Apathetic",
+    2
+   ],
+   [
+    "Angler Beast",
+    1
+   ],
+   [
+    "Soulgorger",
+    1
+   ],
+   [
+    "The Ruination",
+    1
+   ]
+  ]
  }
 }

@@ -1,0 +1,145 @@
+{
+ "name": "Agony's Embrace (See413See, 1st Riftbound Showdown Manila 2026)",
+ "legend": "RAD-153",
+ "champion": "UNL-141",
+ "main": [
+  {
+   "id": "RAD-107",
+   "name": "Bedeviling Stranger",
+   "count": 2
+  },
+  {
+   "id": "SFD-149",
+   "name": "Ezreal, Prodigy",
+   "count": 1
+  },
+  {
+   "id": "RAD-103",
+   "name": "Gutter Guardian",
+   "count": 3
+  },
+  {
+   "id": "UNL-145",
+   "name": "Pyke, Returned",
+   "count": 3
+  },
+  {
+   "id": "OGN-167",
+   "name": "Ember Monk",
+   "count": 2
+  },
+  {
+   "id": "RAD-095",
+   "name": "Momentary Companion",
+   "count": 1
+  },
+  {
+   "id": "UNL-150",
+   "name": "Vex, Apathetic",
+   "count": 3
+  },
+  {
+   "id": "RAD-086A",
+   "name": "K'Sante, Courageous",
+   "count": 2
+  },
+  {
+   "id": "UNL-120A",
+   "name": "Rengar, Trophy Hunter",
+   "count": 3
+  },
+  {
+   "id": "SFD-133",
+   "name": "Boots of Swiftness",
+   "count": 2
+  },
+  {
+   "id": "SFD-139",
+   "name": "Edge of Night",
+   "count": 2
+  },
+  {
+   "id": "RAD-106",
+   "name": "The Good Stuff",
+   "count": 2
+  },
+  {
+   "id": "OGN-169",
+   "name": "Gust",
+   "count": 2
+  },
+  {
+   "id": "SFD-097",
+   "name": "Punch First",
+   "count": 2
+  },
+  {
+   "id": "SFD-145",
+   "name": "Switcheroo",
+   "count": 2
+  },
+  {
+   "id": "RAD-070",
+   "name": "Hold 'Em",
+   "count": 3
+  },
+  {
+   "id": "VEN-083",
+   "name": "Rampage",
+   "count": 2
+  },
+  {
+   "id": "UNL-128",
+   "name": "Star-Crossed",
+   "count": 2
+  }
+ ],
+ "runes": {
+  "body": 6,
+  "chaos": 6
+ },
+ "battlefields": [
+  "RAD-157",
+  "RAD-164",
+  "OGN-288"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-evelynn-agony-s-embrace-366616",
+  "player": "See413See",
+  "placement": 1,
+  "tournament": "Riftbound Showdown Manila 2026",
+  "players": 513,
+  "date": "2026-11-27",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Decree of Strength",
+    2
+   ],
+   [
+    "Unyielding Spirit",
+    1
+   ],
+   [
+    "Abandon",
+    1
+   ],
+   [
+    "An Offer You Can't Refuse",
+    1
+   ],
+   [
+    "Stalwart Goatherd",
+    2
+   ],
+   [
+    "Graves, Blasting Through",
+    2
+   ],
+   [
+    "Ruin Runner",
+    1
+   ]
+  ]
+ }
+}
