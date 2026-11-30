@@ -1,0 +1,1208 @@
+{
+ "ornn_forge": {
+  "player": "PoW Kapi",
+  "placement": 1,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-ornn-fire-below-the-mountain-369328",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Ornn, Fire Below the Mountain"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Ornn, Blacksmith"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Clockwork Keeper"
+    ],
+    [
+     3,
+     "Patched Porobot"
+    ],
+    [
+     3,
+     "Scuttle Crab"
+    ],
+    [
+     2,
+     "Aspiring Engineer"
+    ],
+    [
+     3,
+     "Pit Crew"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Seal of Focus"
+    ],
+    [
+     1,
+     "Cloth Armor"
+    ],
+    [
+     3,
+     "Poro Snax"
+    ],
+    [
+     3,
+     "Brutalizer"
+    ],
+    [
+     2,
+     "Guardian Angel"
+    ],
+    [
+     1,
+     "Mask of Foresight"
+    ],
+    [
+     3,
+     "Sprite Fountain"
+    ],
+    [
+     3,
+     "Sterak's Gage"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Charm"
+    ],
+    [
+     3,
+     "Defy"
+    ],
+    [
+     1,
+     "Twilight Shroud"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Ornn's Forge"
+    ],
+    [
+     1,
+     "Seat of Power"
+    ],
+    [
+     1,
+     "Veiled Temple"
+    ]
+   ],
+   "RUNES": [
+    [
+     9,
+     "Calm Rune"
+    ],
+    [
+     3,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Charm"
+   ],
+   [
+    3,
+    "Decree of Focus"
+   ],
+   [
+    2,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    3,
+    "Disarming Rake"
+   ]
+  ]
+ },
+ "irelia_blade_dancer": {
+  "player": "HXN Tats",
+  "placement": 2,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-irelia-blade-dancer-367118",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Irelia, Blade Dancer"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Irelia, Fervent"
+    ]
+   ],
+   "UNIT": [
+    [
+     1,
+     "Evelynn, Entrancing"
+    ],
+    [
+     3,
+     "Scuttle Crab"
+    ],
+    [
+     2,
+     "Tideturner"
+    ],
+    [
+     1,
+     "Orianna, Exquisite"
+    ],
+    [
+     2,
+     "Vex, Apathetic"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Guardian Angel"
+    ],
+    [
+     3,
+     "Boots of Swiftness"
+    ],
+    [
+     2,
+     "Edge of Night"
+    ],
+    [
+     2,
+     "The Good Stuff"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Charm"
+    ],
+    [
+     3,
+     "Defiant Dance"
+    ],
+    [
+     3,
+     "Defy"
+    ],
+    [
+     2,
+     "Hunker Down"
+    ],
+    [
+     1,
+     "Twilight Shroud"
+    ],
+    [
+     1,
+     "Battle Preparations"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     1,
+     "Flash"
+    ],
+    [
+     1,
+     "Ride the Wind"
+    ],
+    [
+     3,
+     "Find Your Center"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Abandoned Hall"
+    ],
+    [
+     1,
+     "Sunken Temple"
+    ],
+    [
+     1,
+     "Targon's Peak"
+    ]
+   ],
+   "RUNES": [
+    [
+     6,
+     "Calm Rune"
+    ],
+    [
+     6,
+     "Chaos Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    1,
+    "Abandon"
+   ],
+   [
+    1,
+    "Not So Fast"
+   ],
+   [
+    1,
+    "Orianna, Exquisite"
+   ],
+   [
+    2,
+    "Star-Crossed"
+   ],
+   [
+    1,
+    "The Good Stuff"
+   ],
+   [
+    3,
+    "Adaptatron"
+   ]
+  ]
+ },
+ "master_yi_wuju": {
+  "player": "Viktor",
+  "placement": 3,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-master-yi-wuju-bladesman-367133",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Master Yi, Wuju Bladesman"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Master Yi, Tempered"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Lonely Poro"
+    ],
+    [
+     3,
+     "Pit Rookie"
+    ],
+    [
+     3,
+     "Scuttle Crab"
+    ],
+    [
+     3,
+     "First Mate"
+    ],
+    [
+     3,
+     "Rengar, Trophy Hunter"
+    ],
+    [
+     3,
+     "Elnuk Herd"
+    ],
+    [
+     2,
+     "Ruin Runner"
+    ]
+   ],
+   "GEAR": [
+    [
+     1,
+     "Sterak's Gage"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Charm"
+    ],
+    [
+     3,
+     "Defy"
+    ],
+    [
+     2,
+     "En Garde"
+    ],
+    [
+     3,
+     "Punch First"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     1,
+     "Not So Fast"
+    ],
+    [
+     1,
+     "Alpha Strike"
+    ],
+    [
+     1,
+     "Rampage"
+    ],
+    [
+     1,
+     "Onslaught"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Grove of the God-Willow"
+    ],
+    [
+     1,
+     "Power Nexus"
+    ],
+    [
+     1,
+     "Seat of Power"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Body Rune"
+    ],
+    [
+     5,
+     "Calm Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Decree of Focus"
+   ],
+   [
+    1,
+    "Hush"
+   ],
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    1,
+    "Not So Fast"
+   ],
+   [
+    2,
+    "Alpha Strike"
+   ],
+   [
+    3,
+    "Nami, Headstrong"
+   ],
+   [
+    1,
+    "Ruin Runner"
+   ]
+  ]
+ },
+ "lillia_bloom": {
+  "player": "Redik",
+  "placement": 5,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-lillia-bashful-bloom-369329",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Lillia, Bashful Bloom"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Lillia, Fae Fawn"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Ravenbloom Student"
+    ],
+    [
+     2,
+     "Scuttle Crab"
+    ],
+    [
+     3,
+     "Irelia, Fervent"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Frigid Jewel"
+    ],
+    [
+     2,
+     "Sprite Fountain"
+    ],
+    [
+     1,
+     "Invigorating Bloom"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Charm"
+    ],
+    [
+     3,
+     "Defy"
+    ],
+    [
+     3,
+     "Hunker Down"
+    ],
+    [
+     3,
+     "Life from Stone"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     1,
+     "Twilight Shroud"
+    ],
+    [
+     2,
+     "Battle Preparations"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     3,
+     "Smoke and Mirrors"
+    ],
+    [
+     2,
+     "Consult the Past"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Abandoned Hall"
+    ],
+    [
+     1,
+     "Dusk Rose Lab"
+    ],
+    [
+     1,
+     "Seat of Power"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Calm Rune"
+    ],
+    [
+     5,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Focus"
+   ],
+   [
+    1,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    1,
+    "Lilting Lullaby"
+   ],
+   [
+    1,
+    "Not So Fast"
+   ],
+   [
+    1,
+    "Janna, Savior"
+   ],
+   [
+    2,
+    "Tomb-Raider Barbara"
+   ],
+   [
+    1,
+    "Unchecked Power"
+   ]
+  ]
+ },
+ "nasus_curator": {
+  "player": "Wojtek",
+  "placement": 6,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-369330",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Nasus, Curator of the Sands"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Nasus, Ascended"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Steel Paws"
+    ],
+    [
+     3,
+     "Lonely Poro"
+    ],
+    [
+     3,
+     "Scuttle Crab"
+    ],
+    [
+     3,
+     "Thousand-Tailed Watcher"
+    ],
+    [
+     3,
+     "The Empyrean"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Bellows Breath"
+    ],
+    [
+     1,
+     "Charm"
+    ],
+    [
+     3,
+     "Defy"
+    ],
+    [
+     3,
+     "Life from Stone"
+    ],
+    [
+     3,
+     "Retreat"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     3,
+     "Temporal Breach"
+    ],
+    [
+     1,
+     "Back Off"
+    ],
+    [
+     3,
+     "Find Your Center"
+    ],
+    [
+     1,
+     "Time Warp"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Forgotten Monument"
+    ],
+    [
+     1,
+     "Rockfall Path"
+    ],
+    [
+     1,
+     "Sigil of the Storm"
+    ]
+   ],
+   "RUNES": [
+    [
+     4,
+     "Calm Rune"
+    ],
+    [
+     8,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Hush"
+   ],
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    2,
+    "Not So Fast"
+   ],
+   [
+    2,
+    "Tomb-Raider Barbara"
+   ],
+   [
+    1,
+    "Unchecked Power"
+   ],
+   [
+    1,
+    "Vilemaw"
+   ]
+  ]
+ },
+ "akali_rogue": {
+  "player": "Adam Bazika",
+  "placement": 9,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-akali-rogue-assassin-367119",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Akali, Rogue Assassin"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Akali, Deadly Weapon"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Lonely Poro"
+    ],
+    [
+     3,
+     "Scuttle Crab"
+    ],
+    [
+     3,
+     "Kai'Sa, Survivor"
+    ],
+    [
+     2,
+     "Blitzcrank, Impassive"
+    ],
+    [
+     1,
+     "Darius, Trifarian"
+    ],
+    [
+     3,
+     "Irelia, Fervent"
+    ],
+    [
+     1,
+     "Ferrous Forerunner"
+    ]
+   ],
+   "GEAR": [
+    [
+     2,
+     "Guardian Angel"
+    ],
+    [
+     3,
+     "Long Sword"
+    ]
+   ],
+   "SPELL": [
+    [
+     1,
+     "Blood Rush"
+    ],
+    [
+     2,
+     "Charm"
+    ],
+    [
+     3,
+     "Defy"
+    ],
+    [
+     1,
+     "En Garde"
+    ],
+    [
+     1,
+     "Hunker Down"
+    ],
+    [
+     3,
+     "Shuriken Flip"
+    ],
+    [
+     1,
+     "Twilight Shroud"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     2,
+     "Falling Star"
+    ],
+    [
+     1,
+     "Back Off"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Abandoned Hall"
+    ],
+    [
+     1,
+     "Packed Amphitheater"
+    ],
+    [
+     1,
+     "Void Gate"
+    ]
+   ],
+   "RUNES": [
+    [
+     5,
+     "Calm Rune"
+    ],
+    [
+     7,
+     "Fury Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Focus"
+   ],
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    1,
+    "Against the Odds"
+   ],
+   [
+    1,
+    "Not So Fast"
+   ],
+   [
+    1,
+    "Back Off"
+   ],
+   [
+    1,
+    "Akali, Silent"
+   ],
+   [
+    2,
+    "Tomb-Raider Barbara"
+   ],
+   [
+    1,
+    "Ferrous Forerunner"
+   ]
+  ]
+ },
+ "riven_exile": {
+  "player": "Kristijan Masic",
+  "placement": 13,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-367140",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Riven, The Exile"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Riven, Deserter"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Bedeviling Stranger"
+    ],
+    [
+     3,
+     "Tideturner"
+    ],
+    [
+     3,
+     "Traveling Merchant"
+    ],
+    [
+     3,
+     "Reckless Innovator"
+    ],
+    [
+     3,
+     "Vex, Apathetic"
+    ],
+    [
+     3,
+     "Ziggs, Explosive"
+    ],
+    [
+     3,
+     "Astral Heron"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Blade of the Exile"
+    ],
+    [
+     3,
+     "The Good Stuff"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Defy"
+    ],
+    [
+     2,
+     "Battle Preparations"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     2,
+     "Rebuke"
+    ],
+    [
+     1,
+     "Switcheroo"
+    ],
+    [
+     2,
+     "Back Off"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Bandle Scouts' Academy"
+    ],
+    [
+     1,
+     "Hunters' Circle"
+    ],
+    [
+     1,
+     "Rakelstake"
+    ]
+   ],
+   "RUNES": [
+    [
+     6,
+     "Calm Rune"
+    ],
+    [
+     6,
+     "Chaos Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Defy"
+   ],
+   [
+    2,
+    "Gust"
+   ],
+   [
+    2,
+    "Hush"
+   ],
+   [
+    1,
+    "Not So Fast"
+   ],
+   [
+    1,
+    "Switcheroo"
+   ],
+   [
+    2,
+    "Disarming Rake"
+   ],
+   [
+    1,
+    "Blitzcrank, Impassive"
+   ]
+  ]
+ },
+ "diana_scorn": {
+  "player": "Matteo Scian",
+  "placement": 16,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-diana-scorn-of-the-moon-367146",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Diana, Scorn of the Moon"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Diana, Lunari"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Ravenbloom Student"
+    ],
+    [
+     3,
+     "Tideturner"
+    ],
+    [
+     2,
+     "Traveling Merchant"
+    ],
+    [
+     1,
+     "Fizz, Trickster"
+    ],
+    [
+     3,
+     "Vex, Apathetic"
+    ],
+    [
+     3,
+     "Hwei, Brooding Painter"
+    ],
+    [
+     2,
+     "The Empyrean"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Sprite Fountain"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Gust"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     1,
+     "Abandon"
+    ],
+    [
+     1,
+     "An Offer You Can't Refuse"
+    ],
+    [
+     1,
+     "Flash"
+    ],
+    [
+     1,
+     "Hard Bargain"
+    ],
+    [
+     3,
+     "Ride the Wind"
+    ],
+    [
+     1,
+     "Smoke Screen"
+    ],
+    [
+     2,
+     "Eclipse"
+    ],
+    [
+     3,
+     "Moonfall"
+    ],
+    [
+     1,
+     "Star-Crossed"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Abandoned Hall"
+    ],
+    [
+     1,
+     "Seat of Power"
+    ],
+    [
+     1,
+     "Targon's Peak"
+    ]
+   ],
+   "RUNES": [
+    [
+     6,
+     "Chaos Rune"
+    ],
+    [
+     6,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Gust"
+   ],
+   [
+    1,
+    "Retreat"
+   ],
+   [
+    1,
+    "Abandon"
+   ],
+   [
+    2,
+    "An Offer You Can't Refuse"
+   ],
+   [
+    1,
+    "Rebuke"
+   ],
+   [
+    1,
+    "Fizz, Trickster"
+   ],
+   [
+    1,
+    "Star-Crossed"
+   ],
+   [
+    1,
+    "The Empyrean"
+   ],
+   [
+    1,
+    "Baron Nashor"
+   ]
+  ]
+ }
+}

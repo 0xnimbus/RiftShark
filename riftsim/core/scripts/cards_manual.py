@@ -410,3 +410,30 @@ def crumbling_sands(defn):
     return [SpellEffect([O.Choose(sel, out="__sp"),
                          O.If(opp_played_other, [O.CounterItem(lambda g, c: next((it.id for it in g.chain if it.uid == c.vars.get("__sp")), None))])],
                         label=defn.name, source_text=defn.text)]
+
+
+@script("Smoke and Mirrors")
+def smoke_and_mirrors(defn):
+    # [Hidden] [Action] (keywords, kept)
+    # Choose a unit you control and another unit you control at a different location. If at least one of them has
+    # [Temporary], move each to the other's location. Draw 1.
+    # Both are targets chosen as it is played (CR 355.10). From facedown the first must be at its battlefield; the
+    # second's "at a different location" makes that impossible, so it is chosen freely (CR 811.1.d.3 example).
+    def apart(g, c, u, v):
+        return v != u and v in g.objects and g.objects[v].zone == "board" \
+            and g.objects[v].controller == c.controller and g.objects[v].location != g.objects[u].location
+
+    def other_ok(g, c, u):
+        a = c.vars.get("__sm1")
+        if a is None:            # legality check before the first is chosen: some pair must exist
+            return any(apart(g, c, u, v) and "unit" in g.chars(v).types for v in g.board_uids())
+        return apart(g, c, a, u)
+    first = Sel("unit", side="friendly")
+    second = Sel("unit", side="friendly", elsewhere=True, pred=other_ok)
+
+    def temp(g, c):
+        return any(u in g.objects and g.objects[u].zone == "board" and g.has_keyword(u, "temporary")
+                   for u in (c.vars.get("__sm1"), c.vars.get("__sm2")))
+    return [SpellEffect([O.Choose(first, out="__sm1"), O.Choose(second, out="__sm2"),
+                         O.If(temp, [O.SwapLocations(Ref("__sm1"), Ref("__sm2"))]),
+                         O.Draw(1)], label=defn.name, source_text=defn.text)]

@@ -205,3 +205,50 @@ def test_rift_herald_deathknell_plays_unit_from_hand_ignoring_energy(db, decks):
     _settle(g, pick=lambda d: big if big in d.options else None)
     o = g.objects[big]
     assert o.zone == "board" and o.location == ("base", 0)
+
+
+def _smoke_setup(db, decks, temporary=True):
+    g = main_phase(db, decks)
+    loc = ("bf", 0)
+    for u in list(g.units_at(loc)):
+        g._to_zone(g.objects[u], "trash")
+    g.set_bf_controller(0, 0)
+    if temporary:
+        a = g.play_token(0, "Sprite", loc, ready=True)
+        a = a[0] if isinstance(a, (list, tuple)) else a
+    else:
+        a = put(g, db, 0, "Pit Rookie", loc)
+    b = put(g, db, 0, "Pit Rookie", ("base", 0), exclude=(a,))
+    sm = next(u for u in g.players[0].deck if g.objects[u].zone == "deck" and u not in (a, b))
+    g.objects[sm].defn = db.card("Smoke and Mirrors")
+    g._to_zone(g.objects[sm], "hand")
+    for r in g.players[0].runes:
+        g.objects[r].exhausted = False
+    g.restruct()
+    g.bump()
+    return g, a, b, sm
+
+
+def _play_smoke(g, a, b, sm):
+    d = g.run()
+    act = next(o for o in d.options if o[0] == "play" and o[1] == sm)
+    g.choose(act)
+    _settle(g, pick=lambda d: a if a in d.options else (b if b in d.options else
+                                                       (d.options[0] if d.kind == "pay" else None)))
+
+
+def test_smoke_and_mirrors_swaps_when_one_is_temporary_and_draws(db, decks):
+    assert db.card("Smoke and Mirrors").script_status == "manual"
+    g, a, b, sm = _smoke_setup(db, decks)
+    hand = len(g.players[0].hand)
+    _play_smoke(g, a, b, sm)
+    assert g.objects[a].location == ("base", 0) and g.objects[b].location == ("bf", 0)
+    assert len(g.players[0].hand) == hand - 1 + 1
+
+
+def test_smoke_and_mirrors_without_temporary_only_draws(db, decks):
+    g, a, b, sm = _smoke_setup(db, decks, temporary=False)
+    hand = len(g.players[0].hand)
+    _play_smoke(g, a, b, sm)
+    assert g.objects[a].location == ("bf", 0) and g.objects[b].location == ("base", 0)
+    assert len(g.players[0].hand) == hand

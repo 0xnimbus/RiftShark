@@ -1,0 +1,158 @@
+{
+ "name": "Scorn of the Moon (Matteo Scian, 16th Budapest Showdown - Main event)",
+ "legend": "UNL-197",
+ "champion": "UNL-079",
+ "main": [
+  {
+   "id": "OGN-103",
+   "name": "Ravenbloom Student",
+   "count": 3
+  },
+  {
+   "id": "OGN-199",
+   "name": "Tideturner",
+   "count": 3
+  },
+  {
+   "id": "OGN-185",
+   "name": "Traveling Merchant",
+   "count": 2
+  },
+  {
+   "id": "SFD-140",
+   "name": "Fizz, Trickster",
+   "count": 1
+  },
+  {
+   "id": "UNL-150",
+   "name": "Vex, Apathetic",
+   "count": 3
+  },
+  {
+   "id": "UNL-080",
+   "name": "Hwei, Brooding Painter",
+   "count": 3
+  },
+  {
+   "id": "RAD-060",
+   "name": "The Empyrean",
+   "count": 2
+  },
+  {
+   "id": "UNL-078",
+   "name": "Sprite Fountain",
+   "count": 3
+  },
+  {
+   "id": "OGN-169",
+   "name": "Gust",
+   "count": 2
+  },
+  {
+   "id": "OGN-095",
+   "name": "Stupefy",
+   "count": 3
+  },
+  {
+   "id": "UNL-131",
+   "name": "Abandon",
+   "count": 1
+  },
+  {
+   "id": "RAD-101",
+   "name": "An Offer You Can't Refuse",
+   "count": 1
+  },
+  {
+   "id": "OGS-011",
+   "name": "Flash",
+   "count": 1
+  },
+  {
+   "id": "SFD-136",
+   "name": "Hard Bargain",
+   "count": 1
+  },
+  {
+   "id": "OGN-173",
+   "name": "Ride the Wind",
+   "count": 3
+  },
+  {
+   "id": "OGN-093",
+   "name": "Smoke Screen",
+   "count": 1
+  },
+  {
+   "id": "UNL-063",
+   "name": "Eclipse",
+   "count": 2
+  },
+  {
+   "id": "UNL-198",
+   "name": "Moonfall",
+   "count": 3
+  },
+  {
+   "id": "UNL-128",
+   "name": "Star-Crossed",
+   "count": 1
+  }
+ ],
+ "runes": {
+  "chaos": 6,
+  "mind": 6
+ },
+ "battlefields": [
+  "UNL-205",
+  "SFD-217",
+  "OGN-289"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-diana-scorn-of-the-moon-367146",
+  "player": "Matteo Scian",
+  "placement": 16,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Gust",
+    1
+   ],
+   [
+    "Retreat",
+    1
+   ],
+   [
+    "Abandon",
+    1
+   ],
+   [
+    "An Offer You Can't Refuse",
+    2
+   ],
+   [
+    "Rebuke",
+    1
+   ],
+   [
+    "Fizz, Trickster",
+    1
+   ],
+   [
+    "Star-Crossed",
+    1
+   ],
+   [
+    "The Empyrean",
+    1
+   ],
+   [
+    "Baron Nashor",
+    1
+   ]
+  ]
+ }
+}

@@ -1,0 +1,154 @@
+{
+ "name": "Rogue Assassin (Adam Bazika, 9th Budapest Showdown - Main event)",
+ "legend": "VEN-189*",
+ "champion": "VEN-021A",
+ "main": [
+  {
+   "id": "UNL-221",
+   "name": "Lonely Poro",
+   "count": 3
+  },
+  {
+   "id": "UNL-053",
+   "name": "Scuttle Crab",
+   "count": 3
+  },
+  {
+   "id": "OGN-039",
+   "name": "Kai'Sa, Survivor",
+   "count": 3
+  },
+  {
+   "id": "OGN-067",
+   "name": "Blitzcrank, Impassive",
+   "count": 2
+  },
+  {
+   "id": "OGN-027",
+   "name": "Darius, Trifarian",
+   "count": 1
+  },
+  {
+   "id": "SFD-057",
+   "name": "Irelia, Fervent",
+   "count": 3
+  },
+  {
+   "id": "SFD-021",
+   "name": "Ferrous Forerunner",
+   "count": 1
+  },
+  {
+   "id": "SFD-051",
+   "name": "Guardian Angel",
+   "count": 2
+  },
+  {
+   "id": "SFD-022",
+   "name": "Long Sword",
+   "count": 3
+  },
+  {
+   "id": "SFD-003",
+   "name": "Blood Rush",
+   "count": 1
+  },
+  {
+   "id": "OGN-043",
+   "name": "Charm",
+   "count": 2
+  },
+  {
+   "id": "OGN-045",
+   "name": "Defy",
+   "count": 3
+  },
+  {
+   "id": "OGN-046",
+   "name": "En Garde",
+   "count": 1
+  },
+  {
+   "id": "RAD-034",
+   "name": "Hunker Down",
+   "count": 1
+  },
+  {
+   "id": "VEN-140",
+   "name": "Shuriken Flip",
+   "count": 3
+  },
+  {
+   "id": "VEN-031",
+   "name": "Twilight Shroud",
+   "count": 1
+  },
+  {
+   "id": "OGN-058",
+   "name": "Discipline",
+   "count": 3
+  },
+  {
+   "id": "OGN-029",
+   "name": "Falling Star",
+   "count": 2
+  },
+  {
+   "id": "UNL-042",
+   "name": "Back Off",
+   "count": 1
+  }
+ ],
+ "runes": {
+  "calm": 5,
+  "fury": 7
+ },
+ "battlefields": [
+  "UNL-205",
+  "RAD-164",
+  "OGN-296"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-akali-rogue-assassin-367119",
+  "player": "Adam Bazika",
+  "placement": 9,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Decree of Focus",
+    2
+   ],
+   [
+    "Twilight Shroud",
+    1
+   ],
+   [
+    "Against the Odds",
+    1
+   ],
+   [
+    "Not So Fast",
+    1
+   ],
+   [
+    "Back Off",
+    1
+   ],
+   [
+    "Akali, Silent",
+    1
+   ],
+   [
+    "Tomb-Raider Barbara",
+    2
+   ],
+   [
+    "Ferrous Forerunner",
+    1
+   ]
+  ]
+ }
+}
