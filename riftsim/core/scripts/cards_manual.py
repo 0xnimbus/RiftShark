@@ -111,7 +111,7 @@ def rakelstake(defn):
 def star_spring(defn):
     # The first time a player plays a non-token unit here each turn, they may move another unit they control here to its base.
     return [Triggered(lambda g, s, ev: _play_here_first_each_turn(g, s, ev, non_token=True, kinds=("unit",)), [
-        O.May([O.Choose(Sel("unit", side="friendly", where="here", pred=lambda g, c, u: u != c.vars.get("__u")), out="t", targeted=False),
+        O.May([O.Choose(Sel("unit", side="friendly", where="here", pred=lambda g, c, u: u != c.vars.get("__u")), out="t"),
                O.Move(Ref("t"), "base")], label="move another unit here to base")],
         store={"player": "__p", "uid": "__u"}, controller="event", label=defn.name, source_text=defn.text)]
 
@@ -234,8 +234,8 @@ def royal_entourage(defn):
     # When you play me, ready or exhaust a legend.
     leg = Sel("legend")
     return [Triggered("play_self", [O.ChooseMode([
-        ("ready a legend", [O.Choose(leg, out="__l", targeted=False), O.Ready(Ref("__l"))]),
-        ("exhaust a legend", [O.Choose(leg, out="__l", targeted=False), O.Exhaust(Ref("__l"))]),
+        ("ready a legend", [O.Choose(leg, out="__l"), O.Ready(Ref("__l"))]),
+        ("exhaust a legend", [O.Choose(leg, out="__l"), O.Exhaust(Ref("__l"))]),
     ])], label=defn.name, source_text=defn.text)]
 
 
