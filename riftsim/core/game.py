@@ -87,6 +87,32 @@ def _gear_may_grant(defn):
     return any(isinstance(ab, Static) and _may_grant_ability(ab) for ab in defn.effect_abilities)
 
 
+def _gear_may_grant_trigger(defn):
+    """Could this gear's equipment effect add a triggered ability to the unit it is attached to?"""
+    return any(isinstance(ab, Static) and _may_grant_trigger(ab) for ab in defn.effect_abilities)
+
+
+def _grants_trigger(v):
+    """Could a granted ability value be (or produce) a Triggered ability? Anything that isn't a fixed non-triggered
+    Ability (a callable, a Triggered) counts."""
+    return isinstance(v, Triggered) or not isinstance(v, (Static, Activated, Replacement, PlayPermission))
+
+
+def _may_grant_trigger(st):
+    """Could this Static add a triggered ability to an object's characteristics (a Triggered, or a trigger keyword)?
+    Statics granting only activated/static abilities (Forge of the Fluft, Gardens of Becoming) can't change which
+    triggers an object has."""
+    k = st.mod_kind
+    if k == "ability":
+        return _grants_trigger(st.value)
+    if k == "abilities":
+        v = st.value
+        if isinstance(v, (list, tuple)):
+            return any(_grants_trigger(a) for a in v)
+        return True
+    return _may_grant_ability(st)
+
+
 def _may_grant_ability(st):
     """Could this Static add an ability to an object's characteristics (an ability, or [Temporary])?"""
     k = st.mod_kind
@@ -171,6 +197,7 @@ class Game(flow.FlowMixin):
         self._grant_cache = None
         self._board_cache = None
         self._pao_cache = None
+        self._tpo_cache = None
         self._canpay_memo = None
         self._setup(decks)
 
@@ -566,7 +593,8 @@ class Game(flow.FlowMixin):
         if cache is None or cache[0] != self.struct:
             st = self._board_statics()
             cache = self._grant_cache = (self.struct, (any(_may_grant_ability(ab) for _, _, ab in st),
-                                                        any(ab.mod_kind == "type" for _, _, ab in st)))
+                                                        any(ab.mod_kind == "type" for _, _, ab in st),
+                                                        any(_may_grant_trigger(ab) for _, _, ab in st)))
         return cache[1]
 
     def _build_rules_index(self):
@@ -620,6 +648,34 @@ class Game(flow.FlowMixin):
         for a in o.attachments:
             ao = self.objects.get(a)
             if ao is not None and ao.zone == "board" and _gear_may_grant(ao.defn):
+                return False
+        return True
+
+    def _trigger_printed_only(self, o):
+        """Like _printed_abilities_only, for triggered abilities only: True when layers can't add a Triggered to this
+        board object, so its triggers are exactly the printed (or copied) ones. Cached per structure."""
+        cache = self._tpo_cache
+        if cache is None or cache[0] != self.struct:
+            cache = self._tpo_cache = (self.struct, {})
+        r = cache[1].get(o.uid)
+        if r is None:
+            r = cache[1][o.uid] = self._trigger_printed_only_raw(o)
+        return r
+
+    def _trigger_printed_only_raw(self, o):
+        if self._board_flags()[2] or o.attached_to is not None:
+            return False
+        bd = o.copy_of or o.defn
+        if bd.keywords.get("temporary") and not _prints_temporary(bd):
+            return False
+        for m in o.mods:
+            k = m.kind
+            if (k == "ability" and _grants_trigger(m.value)) or \
+                    (k == "keyword" and (m.value[0] if isinstance(m.value, tuple) else m.value) in _TRIGGER_KEYWORDS):
+                return False
+        for a in o.attachments:
+            ao = self.objects.get(a)
+            if ao is not None and ao.zone == "board" and _gear_may_grant_trigger(ao.defn):
                 return False
         return True
 
@@ -876,7 +932,7 @@ class Game(flow.FlowMixin):
             z = o.zone
             if z == "board":
                 bd = o.copy_of or o.defn
-                if not self._printed_abilities_only(o):
+                if not self._trigger_printed_only(o):
                     # layers may add abilities (see _printed_abilities_only): use the computed characteristics
                     layered = True
                     for ab in self.chars(uid).abilities:
@@ -2492,7 +2548,7 @@ class Game(flow.FlowMixin):
             g.__dict__ = self.__dict__.copy()          # copy.copy and __dict__.update are ~40x slower in PyPy
         else:
             g = copy.copy(self)
-        g._statics_cache = g._trig_cache = g._rules_cache = g._grant_cache = g._board_cache = g._pao_cache = None
+        g._statics_cache = g._trig_cache = g._rules_cache = g._grant_cache = g._board_cache = g._pao_cache = g._tpo_cache = None
         g._addsrc_cache = None                         # caches hold this game's objects
         self._ctx_map = {}           # keep contexts shared between a chain item and its frames shared in the clone
         g.objects = {u: self._clone_obj(o) for u, o in self.objects.items()}
