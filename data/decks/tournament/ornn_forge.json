@@ -1,0 +1,127 @@
+{
+ "name": "Ornn, Fire Below the Mountain (PoW Kapi, 1st Budapest Showdown - Main event)",
+ "legend": "OPP-189",
+ "champion": "SFD-058",
+ "main": [
+  {
+   "id": "OGN-044",
+   "name": "Clockwork Keeper",
+   "count": 3
+  },
+  {
+   "id": "VEN-058",
+   "name": "Patched Porobot",
+   "count": 3
+  },
+  {
+   "id": "UNL-053",
+   "name": "Scuttle Crab",
+   "count": 3
+  },
+  {
+   "id": "SFD-061",
+   "name": "Aspiring Engineer",
+   "count": 2
+  },
+  {
+   "id": "OGN-091",
+   "name": "Pit Crew",
+   "count": 3
+  },
+  {
+   "id": "OGN-081",
+   "name": "Seal of Focus",
+   "count": 3
+  },
+  {
+   "id": "SFD-064",
+   "name": "Cloth Armor",
+   "count": 1
+  },
+  {
+   "id": "SFD-046",
+   "name": "Poro Snax",
+   "count": 3
+  },
+  {
+   "id": "SFD-042",
+   "name": "Brutalizer",
+   "count": 3
+  },
+  {
+   "id": "SFD-051",
+   "name": "Guardian Angel",
+   "count": 2
+  },
+  {
+   "id": "OGN-060",
+   "name": "Mask of Foresight",
+   "count": 1
+  },
+  {
+   "id": "UNL-078",
+   "name": "Sprite Fountain",
+   "count": 3
+  },
+  {
+   "id": "SFD-056",
+   "name": "Sterak's Gage",
+   "count": 3
+  },
+  {
+   "id": "OGN-043",
+   "name": "Charm",
+   "count": 2
+  },
+  {
+   "id": "OGN-045",
+   "name": "Defy",
+   "count": 3
+  },
+  {
+   "id": "VEN-031",
+   "name": "Twilight Shroud",
+   "count": 1
+  }
+ ],
+ "runes": {
+  "calm": 9,
+  "mind": 3
+ },
+ "battlefields": [
+  "SFD-213",
+  "SFD-217",
+  "SFD-221"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-ornn-fire-below-the-mountain-369328",
+  "player": "PoW Kapi",
+  "placement": 1,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Charm",
+    1
+   ],
+   [
+    "Decree of Focus",
+    3
+   ],
+   [
+    "Decree of Insight",
+    2
+   ],
+   [
+    "Twilight Shroud",
+    1
+   ],
+   [
+    "Disarming Rake",
+    3
+   ]
+  ]
+ }
+}

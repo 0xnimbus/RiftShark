@@ -1,62 +1,67 @@
 {
- "name": "Wuju Master (Talos90, 132nd Demacia League Bologna - [Post-Ban Meta])",
- "legend": "UNL-191",
+ "name": "Master Yi, Wuju Bladesman (Viktor, 3rd Budapest Showdown - Main event)",
+ "legend": "OPP-019",
  "champion": "UNL-113",
  "main": [
   {
-   "id": "UNL-094",
-   "name": "Gemhand Hunter",
+   "id": "UNL-221",
+   "name": "Lonely Poro",
+   "count": 3
+  },
+  {
+   "id": "OGN-136",
+   "name": "Pit Rookie",
    "count": 3
   },
   {
    "id": "UNL-053",
    "name": "Scuttle Crab",
+   "count": 3
+  },
+  {
+   "id": "OGN-132",
+   "name": "First Mate",
+   "count": 3
+  },
+  {
+   "id": "UNL-120A",
+   "name": "Rengar, Trophy Hunter",
+   "count": 3
+  },
+  {
+   "id": "RAD-081",
+   "name": "Elnuk Herd",
+   "count": 3
+  },
+  {
+   "id": "SFD-105",
+   "name": "Ruin Runner",
    "count": 2
   },
   {
-   "id": "UNL-040",
-   "name": "Wuju Apprentice",
-   "count": 3
-  },
-  {
-   "id": "UNL-034",
-   "name": "Herald of Spring",
-   "count": 3
-  },
-  {
-   "id": "UNL-100",
-   "name": "Voracious Gromp",
-   "count": 3
-  },
-  {
-   "id": "UNL-117",
-   "name": "Arachnoid Horror",
+   "id": "SFD-056",
+   "name": "Sterak's Gage",
    "count": 1
   },
   {
-   "id": "UNL-059",
-   "name": "Master Yi, Unstoppable",
+   "id": "OGN-043",
+   "name": "Charm",
    "count": 3
-  },
-  {
-   "id": "RAD-087",
-   "name": "Portable Portal",
-   "count": 1
   },
   {
    "id": "OGN-045",
    "name": "Defy",
+   "count": 3
+  },
+  {
+   "id": "OGN-046",
+   "name": "En Garde",
    "count": 2
   },
   {
    "id": "SFD-097",
    "name": "Punch First",
-   "count": 2
-  },
-  {
-   "id": "OGN-156",
-   "name": "Sabotage",
-   "count": 2
+   "count": 3
   },
   {
    "id": "OGN-058",
@@ -64,19 +69,9 @@
    "count": 3
   },
   {
-   "id": "SFD-043",
-   "name": "Emperor's Divide",
+   "id": "SFD-045",
+   "name": "Not So Fast",
    "count": 1
-  },
-  {
-   "id": "UNL-095",
-   "name": "Grim Resolve",
-   "count": 2
-  },
-  {
-   "id": "UNL-038",
-   "name": "Skyward Strike",
-   "count": 2
   },
   {
    "id": "UNL-192",
@@ -84,49 +79,36 @@
    "count": 1
   },
   {
-   "id": "UNL-042",
-   "name": "Back Off",
+   "id": "VEN-083",
+   "name": "Rampage",
    "count": 1
   },
   {
-   "id": "VEN-083",
-   "name": "Rampage",
-   "count": 2
-  },
-  {
-   "id": "UNL-091",
-   "name": "Concentrate",
-   "count": 2
+   "id": "VEN-081",
+   "name": "Onslaught",
+   "count": 1
   }
  ],
  "runes": {
-  "body": 6,
-  "calm": 6
+  "body": 7,
+  "calm": 5
  },
  "battlefields": [
-  "UNL-213",
-  "RAD-163",
-  "OGN-286"
+  "OGN-280",
+  "SFD-214",
+  "SFD-217"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-best-of-yi-exp-demacia-league-bologna-361477",
-  "player": "Talos90",
-  "placement": 132,
-  "tournament": "Demacia League Bologna - [Post-Ban Meta]",
-  "players": 406,
-  "date": "2026-11-22",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-master-yi-wuju-bladesman-367133",
+  "player": "Viktor",
+  "placement": 3,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
   "set": "Radiance",
   "sideboard": [
    [
     "Decree of Focus",
-    2
-   ],
-   [
-    "Decree of Strength",
-    2
-   ],
-   [
-    "Defy",
     1
    ],
    [
@@ -134,12 +116,24 @@
     1
    ],
    [
-    "Ruin Runner",
+    "Twilight Shroud",
+    1
+   ],
+   [
+    "Not So Fast",
+    1
+   ],
+   [
+    "Alpha Strike",
     2
    ],
    [
-    "Vilemaw",
-    2
+    "Nami, Headstrong",
+    3
+   ],
+   [
+    "Ruin Runner",
+    1
    ]
   ]
  }

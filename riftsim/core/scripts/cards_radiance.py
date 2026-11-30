@@ -91,9 +91,10 @@ def seat_of_power(defn):
 
 @script("Targon's Peak")
 def targons_peak(defn):
-    # When you conquer here, ready 2 runes at the end of this turn.
+    # When you conquer here, ready up to 2 runes at the end of this turn.   (Origins errata)
+    # The runes are targets (CR 355.10, public zone), chosen as the delayed trigger goes on the chain.
     return [Triggered("you_conquer_here", [
-        O.Delayed("end_turn", [O.Choose(Sel("rune", side="friendly", exhausted=True), out="__r", n=2, up_to=True, targeted=False),
+        O.Delayed("end_turn", [O.Choose(Sel("rune", side="friendly", exhausted=True), out="__r", n=2, up_to=True),
                                O.Ready(Ref("__r"))], label="Targon's Peak: ready 2 runes")],
         label=defn.name, source_text=defn.text)]
 
@@ -383,7 +384,7 @@ def hand_hammer(defn):
 def edge_of_night(defn):
     # [Hidden]  When you play this from face down, attach it to a unit you control here.  [Equip] [Chaos]
     return _keep(defn, [Triggered("play_self", [
-        O.Choose(Sel("unit", side="friendly", pred=lambda g, c, u: g.objects[u].location == _ev(c).get("loc")), out="t", targeted=False),
+        O.Choose(Sel("unit", side="friendly", pred=lambda g, c, u: g.objects[u].location == _ev(c).get("loc")), out="t"),
         O.Attach(Ref("self"), Ref("t"))],
         filt=lambda g, s, ev: ev.get("from_zone") == "facedown", label=defn.name, source_text=defn.text)])
 

@@ -1,0 +1,130 @@
+{
+ "name": "The Exile (Kristijan Masic, 13th Budapest Showdown - Main event)",
+ "legend": "RAD-149",
+ "champion": "RAD-114A",
+ "main": [
+  {
+   "id": "RAD-107",
+   "name": "Bedeviling Stranger",
+   "count": 3
+  },
+  {
+   "id": "OGN-199",
+   "name": "Tideturner",
+   "count": 3
+  },
+  {
+   "id": "OGN-185",
+   "name": "Traveling Merchant",
+   "count": 3
+  },
+  {
+   "id": "RAD-105",
+   "name": "Reckless Innovator",
+   "count": 3
+  },
+  {
+   "id": "UNL-150",
+   "name": "Vex, Apathetic",
+   "count": 3
+  },
+  {
+   "id": "RAD-112",
+   "name": "Ziggs, Explosive",
+   "count": 3
+  },
+  {
+   "id": "VEN-044",
+   "name": "Astral Heron",
+   "count": 3
+  },
+  {
+   "id": "RAD-150",
+   "name": "Blade of the Exile",
+   "count": 3
+  },
+  {
+   "id": "RAD-106",
+   "name": "The Good Stuff",
+   "count": 3
+  },
+  {
+   "id": "OGN-045",
+   "name": "Defy",
+   "count": 2
+  },
+  {
+   "id": "RAD-032",
+   "name": "Battle Preparations",
+   "count": 2
+  },
+  {
+   "id": "OGN-058",
+   "name": "Discipline",
+   "count": 3
+  },
+  {
+   "id": "OGN-172",
+   "name": "Rebuke",
+   "count": 2
+  },
+  {
+   "id": "SFD-145",
+   "name": "Switcheroo",
+   "count": 1
+  },
+  {
+   "id": "UNL-042",
+   "name": "Back Off",
+   "count": 2
+  }
+ ],
+ "runes": {
+  "calm": 6,
+  "chaos": 6
+ },
+ "battlefields": [
+  "RAD-157",
+  "RAD-163",
+  "RAD-165"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-367140",
+  "player": "Kristijan Masic",
+  "placement": 13,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Defy",
+    1
+   ],
+   [
+    "Gust",
+    2
+   ],
+   [
+    "Hush",
+    2
+   ],
+   [
+    "Not So Fast",
+    1
+   ],
+   [
+    "Switcheroo",
+    1
+   ],
+   [
+    "Disarming Rake",
+    2
+   ],
+   [
+    "Blitzcrank, Impassive",
+    1
+   ]
+  ]
+ }
+}

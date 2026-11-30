@@ -115,6 +115,7 @@ TRIGGERS = {
     "you_score": lambda g, s, ev: _ev_is(ev, "score") and _mine(g, s, ev),
     "you_conquer_here": lambda g, s, ev: _ev_is(ev, "conquer") and _mine(g, s, ev) and _at_source(g, s, ev),
     "you_hold_here": lambda g, s, ev: _ev_is(ev, "hold") and _mine(g, s, ev) and _at_source(g, s, ev),
+    "opponent_holds_here": lambda g, s, ev: _ev_is(ev, "hold") and not _mine(g, s, ev) and _at_source(g, s, ev),
     "you_score_here": lambda g, s, ev: _ev_is(ev, "score") and _mine(g, s, ev) and _at_source(g, s, ev),
     "you_draw": lambda g, s, ev: _ev_is(ev, "draw") and _mine(g, s, ev),
     # "one or more": once per group of events that happened together (same batch id)
@@ -411,14 +412,21 @@ class PlayPermission(Ability):
 
 class DelayedAbility:
     """Runtime delayed trigger (from ops.Delayed) or turn effect."""
-    __slots__ = ("id", "event", "code", "filt", "expires", "once", "ctx", "label", "fired", "created_turn")
+    __slots__ = ("id", "event", "code", "filt", "expires", "once", "ctx", "label", "fired", "created_turn", "target_code")
 
-    def __init__(self, id, event, code, filt, expires, once, ctx, label, created_turn):
+    def __init__(self, id, event, code, filt, expires, once, ctx, label, created_turn, target_code=None):
         self.id, self.event, self.code, self.filt, self.expires, self.once = id, event, code, filt, expires, once
         self.ctx, self.label, self.fired, self.created_turn = ctx, label, False, created_turn
+        self.target_code = target_code      # its own choices, made as it is finalized on the chain (CR 355, 383.3)
 
     def matches(self, g, ev):
         src = self.ctx.source
+        if self.event == "end_turn":
+            # "at the end of this turn": the delayed ability's own controller, whoever controls its source by then
+            # (Targon's Peak lost before the Ending Phase still readies the conquering player's runes)
+            if not (_ev_is(ev, "ending_phase") and ev.get("player") == self.ctx.controller):
+                return False
+            return self.filt is None or bool(self.filt(g, self.ctx, ev))
         f = TRIGGERS[self.event] if isinstance(self.event, str) else self.event
         try:
             if not f(g, src, ev):

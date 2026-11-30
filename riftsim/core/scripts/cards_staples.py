@@ -804,7 +804,7 @@ def jayce_progress(defn):
         return d.type == "gear" and (d.energy or 0) <= 7 and g.objects[u].zone == "hand"
     return {"abilities": [Triggered("play_self", [
         O.If(lambda g, c: bool(Sel("gear", side="friendly").candidates(g, c)), [
-            O.May([O.Choose(Sel("gear", side="friendly"), out="t", targeted=False), O.Kill(Ref("t")),
+            O.May([O.Choose(Sel("gear", side="friendly"), out="t"), O.Kill(Ref("t")),
                    O.DelayedPassive("cost_reduce", {"energy": 99, "filter": gear7}, uses=1)],
                   label="kill a friendly gear")])], label=defn.name, source_text=defn.text)], "replace": True}
 
@@ -1799,8 +1799,8 @@ def forge_of_the_fluft(defn):
     # control." (A battlefield's controller is its card's controller, CR 190.6.d: with no controller no legend has it.)
     equipment = Sel("gear", side="friendly", pred=lambda g, c, u: "Equipment" in g.chars(u).tags)
     attach = Activated({"energy": 0, "power": [], "exhaust": True},
-                       [O.Choose(equipment, out="__eq", targeted=False),
-                        O.Choose(Sel("unit", side="friendly"), out="__eu", targeted=False),
+                       [O.Choose(equipment, out="__eq"),
+                        O.Choose(Sel("unit", side="friendly"), out="__eu"),
                         O.Attach(Ref("__eq"), Ref("__eu"))],
                        label="[T]: Attach an Equipment you control to a unit you control.",
                        source_text="[T]: Attach an Equipment you control to a unit you control.")

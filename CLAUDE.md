@@ -58,7 +58,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   Daily check: only events on/after 2026-11-23 (or labelled post-ban) count; decks must pass tests/test_postban_refresh.py.
   2026-11-29: Kennen is now LRDSong's 3rd place at Riftbound Showdown Manila (513 players, 2026-11-27), Evelynn added
   (evelynn_agony, See413See 1st Manila); spec tools/deckspecs/radiance_2026-11-29_manila.json. Rift Herald hand-scripted
-  (cards_staples.py). Budapest Showdown (545) had no final standings yet: check it next time.
+  (cards_staples.py).
+  2026-11-30: Budapest Showdown (545, 2026-11-28, final standings) replaced Irelia (2nd), Master Yi (3rd), Nasus (6th)
+  and added Ornn (ornn_forge, 1st), Lillia (lillia_bloom, 5th), Akali (akali_rogue, 9th), Riven (riven_exile, 13th:
+  Riven, The Exile legend is legal, only Riven, Broken Blade is banned) and Diana (diana_scorn, 16th); 16 active decks,
+  spec tools/deckspecs/radiance_2026-11-30_budapest.json. Smoke and Mirrors hand-scripted (cards_manual.py).
 - `data/decks/tournament/`: (pre-ban history) 12 decks (Rek'Sai added 2026-11-06 13:15; Sett added 2026-11-11 from Nation Clash Saturday, which now has individual ranks; specs in tools/deckspecs/radiance_2026-11.json). Top Radiance lists (Riven 1st CoolStuffCon Orlando $25k; Kai'Sa 3rd Convergence IV) from
   riftdecks.com qualifying events (3 relevance stars, 256+ players). Derrick wants these refreshed daily and every
   relevant legend covered eventually; Kai'Sa vs Riven is the matchup he cares about now.
@@ -517,6 +521,34 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   tokens played to a battlefield (CR 185.2.a: tokens are played); `Game.play_token` now sets the `played_to_bf` memo.
   One smoke game changes. Checked OK (Evelynn list): Agony's Embrace + Momentary Companion from face down on the
   opponent's turn (draw, then discard; Companion gets [Temporary]), units from face down count for Hold 'Em.
+  2026-11-30 05:20: a scan of hand scripts' `targeted=False` choices found five that pick public objects named in the
+  text, which CR 355.10 makes targets: Forge of the Fluft (Azir: "[T]: Attach an Equipment you control to a unit you
+  control"), Edge of Night (Irelia, Evelynn: "attach it to a unit you control here"), Star Spring ("may move another
+  unit they control here"), Jayce, Man of Progress ("you may kill a friendly gear") and Royal Entourage ("ready or
+  exhaust a legend", the 355.10.a example). They now choose as the ability goes on the chain (Deflect, "when you
+  choose" triggers, hidden restrictions). The other `targeted=False` uses are costs, "must", other players' picks or
+  hidden zones. RIFTSHARK_CACHE_CHECK smoke run after the engine speed PRs (#159-#161) clean. Smoke unchanged.
+  10:20: delayed abilities had no finalize code, so their choices were made as they resolved: Targon's Peak (Irelia list;
+  errata "ready up to 2 runes at the end of this turn") picked its runes late though they are targets (CR 355.10).
+  `Game.add_delayed` now runs `split_trigger` (DelayedAbility `target_code`, used when the item goes on the chain).
+  "At the end of this turn" (`end_turn` delayed event) read the source's current controller; it is now the delayed
+  ability's controller's Ending Phase (a battlefield lost or with no controller still fires). Only Targon's Peak and
+  Tornado Warrior use it. Smoke unchanged.
+  13:50 (Derrick: Undertitan vs Star-Crossed): the auto-scripter read a bare plural ("your other units", "your units
+  here") as one chosen friendly unit: Undertitan gave +2 [M] to a single target (itself allowed), Megatusk, Lord
+  Broadmane and Chakram Dancer gave their keyword to one unit. `parse_sel` now makes an uncounted "units" mean all of
+  them (no target). Undertitan's trigger still resolves if he is returned in response (CR 383): every other unit you
+  control gets +2. Only these four cards changed; smoke unchanged.
+  15:20: [Deploy]'s "When an opponent holds here, kill this" (CR 830.1.b) was never scripted (only the play permission
+  and the no-recall rule), so Deploy gear stayed on a battlefield the opponent held: The Good Stuff (Evelynn list),
+  Hunting Blind, Concert Poster, Portable Portal and the other 15 Deploy gear. The keyword now adds the trigger
+  (`opponent_holds_here`). A scan of every uncounted plural after the Undertitan fix found no other misread. Three
+  smoke games change; rules_audit (40 random + 2x20 greedy) clean.
+  20:20: the Bomb gear token (Ziggs, Explosive in the new Riven list; Hexplosive Minefield, cards_common's "three Bomb
+  gear tokens") had only [Deploy]: its "[Deathknell] Deal 2 to an enemy unit here and kill all other Bombs you control
+  here" was never scripted (status keywords). Hand-scripted in cards_common.py (enemy unit chosen as the trigger goes on
+  the chain, the other Bombs there die and chain their own Deathknells). Every card and token in the 16 active lists is
+  now auto/manual/vanilla. One smoke game changes; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

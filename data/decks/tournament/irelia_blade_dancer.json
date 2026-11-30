@@ -1,8 +1,13 @@
 {
- "name": "Irelia, Blade Dancer (ECL Diabloz89, 9th Demacia League Bologna - [Post-Ban Meta])",
+ "name": "Irelia, Blade Dancer (HXN Tats, 2nd Budapest Showdown - Main event)",
  "legend": "OPP-195",
  "champion": "SFD-057",
  "main": [
+  {
+   "id": "UNL-141",
+   "name": "Evelynn, Entrancing",
+   "count": 1
+  },
   {
    "id": "UNL-053",
    "name": "Scuttle Crab",
@@ -11,22 +16,17 @@
   {
    "id": "OGN-199",
    "name": "Tideturner",
-   "count": 3
+   "count": 2
   },
   {
-   "id": "RAD-105",
-   "name": "Reckless Innovator",
-   "count": 3
+   "id": "RAD-042A",
+   "name": "Orianna, Exquisite",
+   "count": 1
   },
   {
    "id": "UNL-150",
    "name": "Vex, Apathetic",
    "count": 2
-  },
-  {
-   "id": "VEN-044",
-   "name": "Astral Heron",
-   "count": 3
   },
   {
    "id": "SFD-051",
@@ -36,7 +36,7 @@
   {
    "id": "SFD-133",
    "name": "Boots of Swiftness",
-   "count": 2
+   "count": 3
   },
   {
    "id": "SFD-139",
@@ -46,6 +46,11 @@
   {
    "id": "RAD-106",
    "name": "The Good Stuff",
+   "count": 2
+  },
+  {
+   "id": "OGN-043",
+   "name": "Charm",
    "count": 2
   },
   {
@@ -59,9 +64,19 @@
    "count": 3
   },
   {
-   "id": "OGN-169",
-   "name": "Gust",
+   "id": "RAD-034",
+   "name": "Hunker Down",
    "count": 2
+  },
+  {
+   "id": "VEN-031",
+   "name": "Twilight Shroud",
+   "count": 1
+  },
+  {
+   "id": "RAD-032",
+   "name": "Battle Preparations",
+   "count": 1
   },
   {
    "id": "OGN-058",
@@ -69,29 +84,24 @@
    "count": 3
   },
   {
-   "id": "SFD-045",
-   "name": "Not So Fast",
+   "id": "OGS-011",
+   "name": "Flash",
    "count": 1
   },
   {
-   "id": "OGN-172",
-   "name": "Rebuke",
+   "id": "OGN-173",
+   "name": "Ride the Wind",
    "count": 1
   },
   {
-   "id": "SFD-145",
-   "name": "Switcheroo",
-   "count": 2
-  },
-  {
-   "id": "UNL-128",
-   "name": "Star-Crossed",
-   "count": 1
+   "id": "OGN-047",
+   "name": "Find Your Center",
+   "count": 3
   }
  ],
  "runes": {
-  "calm": 5,
-  "chaos": 7
+  "calm": 6,
+  "chaos": 6
  },
  "battlefields": [
   "UNL-205",
@@ -99,24 +109,20 @@
   "OGN-289"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-irelia-blade-dancer-361460",
-  "player": "ECL Diabloz89",
-  "placement": 9,
-  "tournament": "Demacia League Bologna - [Post-Ban Meta]",
-  "players": 406,
-  "date": "2026-11-22",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-irelia-blade-dancer-367118",
+  "player": "HXN Tats",
+  "placement": 2,
+  "tournament": "Budapest Showdown - Main event",
+  "players": 545,
+  "date": "2026-11-28",
   "set": "Radiance",
   "sideboard": [
    [
-    "Decree of Focus",
-    2
-   ],
-   [
-    "Hush",
+    "Twilight Shroud",
     1
    ],
    [
-    "An Offer You Can't Refuse",
+    "Abandon",
     1
    ],
    [
@@ -124,8 +130,12 @@
     1
    ],
    [
-    "Rebuke",
+    "Orianna, Exquisite",
     1
+   ],
+   [
+    "Star-Crossed",
+    2
    ],
    [
     "The Good Stuff",
@@ -133,11 +143,7 @@
    ],
    [
     "Adaptatron",
-    2
-   ],
-   [
-    "Angler Beast",
-    1
+    3
    ]
   ]
  }

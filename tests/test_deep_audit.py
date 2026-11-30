@@ -3645,3 +3645,153 @@ def test_hold_em_counts_a_token_unit_played_to_a_battlefield(db):
     g.play_token(0, "Recruit", ("bf", 0), ctx=Context(0, None))
     g.restruct()
     assert g.card_cost(0, he, "hand")[0] == full - 2
+
+
+def test_board_choices_in_five_hand_scripts_are_targets(db):
+    """CR 355.10: an object in a public zone named in an ability's text is a target unless it is part of a cost, chosen
+    by other players, "must", or "your legend". Five hand scripts chose them as the ability resolved instead:
+    Forge of the Fluft (Azir: "[T]: Attach an Equipment you control to a unit you control"), Edge of Night (Irelia,
+    Evelynn: "attach it to a unit you control here"), Star Spring ("they may move another unit they control here to its
+    base"), Jayce, Man of Progress ("you may kill a friendly gear") and Royal Entourage ("ready or exhaust a legend",
+    the 355.10.a example). Now they are chosen as the ability goes on the chain."""
+    def targeted(ab):
+        return [i for i in (ab.target_code or []) if type(i).__name__ == "Choose" and i.targeted]
+    forge = next(a for a in _card(db, "Forge of the Fluft").abilities if type(a).__name__ == "Static").value
+    assert len(targeted(forge)) == 2
+    edge = next(a for a in _card(db, "Edge of Night").abilities if type(a).__name__ == "Triggered")
+    for ab in (edge, _card(db, "Star Spring").abilities[-1], _card(db, "Jayce, Man of Progress").abilities[-1],
+               _card(db, "Royal Entourage").abilities[-1]):
+        assert targeted(ab), ab.label
+
+    # Edge of Night from face down: the unit is chosen while the trigger is on the chain, before it resolves
+    van = next(c.name for c in db if c.is_unit and c.script_status == "vanilla" and not c.is_champion and not c.is_token)
+    g, eon = _spell_setup(db, "irelia_blade_dancer", "Edge of Night")
+    f = put(g, db, 0, van, ("bf", 0))
+    g.objects[f].defn = _card(db, van)
+    g.set_bf_controller(0, 0)
+    assert g.do_hide(0, eon, ("bf", 0))
+    g.objects[eon].facedown_turn = g.turn - 1
+    g.restruct()
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == eon))
+    seen = {}
+
+    def stop(d):
+        it = next((it for it in g.chain if it.label == "Edge of Night" and it.kind != "gear"), None)
+        if it is not None and d.kind == "action":
+            seen["t"] = it.ctx.vars.get("t")
+        return d.kind == "action" and not g.chain
+    _drive(g, stop=stop)
+    assert seen.get("t") == f
+    assert g.objects[eon].attached_to == f
+
+
+def test_targons_peak_runes_are_chosen_as_its_delayed_trigger_goes_on_the_chain(db):
+    """Targon's Peak (Irelia list; Origins errata: "When you conquer here, ready up to 2 runes at the end of this
+    turn"): runes are public, so they are targets (CR 355.10), chosen as the delayed trigger is finalized on the chain
+    (CR 355, 383.3). Delayed abilities had no finalize code, so every choice in one was made as it resolved. "At the
+    end of this turn" also read the source's current controller, so it never fired once the battlefield had none
+    (here: never controlled); it is the delayed ability's controller's Ending Phase."""
+    g, _ = _spell_setup(db, "irelia_blade_dancer", "Gust")
+    tp = next(a for a in _card(db, "Targon's Peak").abilities if type(a).__name__ == "Triggered")
+    delayed = next(i for i in tp.code if type(i).__name__ == "Delayed")
+    delayed.run(g, Context(0, g.battlefields[0].uid))
+    runes = list(g.players[0].runes)[:3]
+    for r in runes:
+        g.objects[r].exhausted = True
+    g.restruct()
+    assert g.delayed[-1].target_code
+    settle(g)
+    g.choose(("end_turn",))
+    seen = {}
+
+    def pick(d):
+        it = next((it for it in g.chain if it.label.startswith("Targon's Peak")), None)
+        if it is not None and "r" not in seen and d.kind == "action":
+            seen["r"] = it.ctx.vars.get("__r")
+        if d.kind == "choose_many" and g.chain and not g.chain[-1].finalized:
+            return max(d.options, key=len)            # picked while the trigger is being finalized
+        return None
+    _drive(g, pick=pick, stop=lambda d: "r" in seen and not g.chain and d.kind == "action")
+    assert seen["r"]
+    picked = seen["r"] if isinstance(seen["r"], (list, tuple)) else [seen["r"]]
+    assert all(not g.objects[r].exhausted for r in picked)
+
+
+def test_undertitan_buffs_all_other_units_even_if_star_crossed_in_response(db):
+    """Undertitan: "When you play me, give your other units +2 [M] this turn." The auto-scripter read "your other units"
+    (and "your units here": Megatusk; "your other units here": Lord Broadmane, Chakram Dancer) as one chosen friendly
+    unit. It is every other unit you control, not a target, and the trigger resolves on its own (CR 383) when an
+    opponent's Star-Crossed returns Undertitan to hand in response."""
+    g, ut = _spell_setup(db, "reksai_void_burrower", "Undertitan")
+    g.objects[ut].defn = _card(db, "Undertitan")
+    a = put(g, db, 0, "Legion Rearguard", ("base", 0))
+    b = put(g, db, 0, "Legion Rearguard", ("bf", 0))
+    foe = put(g, db, 1, "Legion Rearguard", ("bf", 0))
+    for u in (a, b, foe):
+        g.objects[u].defn = _card(db, "Legion Rearguard")
+    sc = give(g, 1, "Star-Crossed", db)
+    for r in list(g.players[1].rune_deck)[:6]:
+        g.players[1].rune_deck.remove(r)
+        g.players[1].runes.append(r)
+        g.objects[r].zone = "board"
+    _ready_runes(g, 1)
+    m0 = {u: g.chars(u).might for u in (a, b, foe)}
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == ut and o[-1] == ("base", 0))
+             if any(o[0] == "play" and o[1] == ut and o[-1] == ("base", 0) for o in d.options)
+             else next(o for o in d.options if o[0] == "play" and o[1] == ut))
+    state = {"cast": False}
+
+    def pick(d):
+        assert not (d.kind == "choose" and d.player == 0 and ut in d.options and a in d.options), "chose one unit"
+        if d.player == 1 and d.kind == "action" and not state["cast"] and g.chain and any(
+                o[0] == "play" and o[1] == sc for o in d.options):
+            state["cast"] = True
+            return next(o for o in d.options if o[0] == "play" and o[1] == sc)
+        if d.kind == "choose" and d.player == 1:
+            return ut if ut in d.options else (foe if foe in d.options else None)
+        return None
+    _drive(g, pick=pick)
+    assert state["cast"] and g.objects[ut].zone == "hand"
+    assert g.chars(a).might == m0[a] + 2 and g.chars(b).might == m0[b] + 2
+    assert g.objects[foe].zone == "hand" or g.chars(foe).might == m0[foe]
+    for name in ("Megatusk", "Lord Broadmane", "Chakram Dancer"):
+        assert not any(type(i).__name__ == "Choose" for ab in _card(db, name).abilities
+                       for i in (getattr(ab, "target_code", None) or [])), name
+
+
+def test_deploy_gear_dies_when_an_opponent_holds_its_battlefield(db):
+    """[Deploy] (CR 830.1.b) includes "When an opponent holds here, kill this." Only the play permission and the
+    no-recall rule were scripted, so The Good Stuff (Evelynn list) stayed on a battlefield the opponent held. Its own
+    "When you hold here, return this to its owner's hand" still works for its controller."""
+    for holder, zone in ((0, "hand"), (1, "trash")):
+        g, _ = _spell_setup(db, "kaisa_void", "Gust")
+        gs = put(g, db, 0, "The Good Stuff", ("bf", 0))
+        g.objects[gs].defn = _card(db, "The Good Stuff")
+        put(g, db, holder, "Legion Rearguard", ("bf", 0))
+        g.set_bf_controller(0, holder)
+        g.restruct()
+        g.scored.discard((holder, 0))
+        g._score(holder, 0, "hold")
+        settle(g)
+        assert g.objects[gs].zone == zone, holder
+
+
+def test_ziggs_bomb_token_deathknell_deals_2_and_kills_the_other_bombs_there(db):
+    """Ziggs, Explosive (Riven list) plays Bomb gear tokens: "[Deploy] [Deathknell] Deal 2 to an enemy unit here and kill
+    all other Bombs you control here." Only Deploy was scripted, so a dying Bomb did nothing. Now one Bomb dying deals 2
+    to an enemy unit there and kills your other Bombs there, whose own Deathknells deal 2 more; Bombs elsewhere stay."""
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    put(g, db, 0, "Legion Rearguard", ("bf", 0))
+    e = put(g, db, 1, "Undertitan", ("bf", 0))
+    g.objects[e].defn = _card(db, "Undertitan")
+    bombs = [g.play_token(0, "Bomb", ("bf", 0)) for _ in range(2)]
+    away = g.play_token(0, "Bomb", ("bf", 1))
+    g.restruct()
+    settle(g)
+    g.do_kill([bombs[0]])
+    settle(g)
+    assert all(b not in g.objects or g.objects[b].zone != "board" for b in bombs)
+    assert g.objects[away].zone == "board"
+    assert g.objects[e].zone == "board" and g.objects[e].damage == 4
