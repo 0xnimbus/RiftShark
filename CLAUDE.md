@@ -524,6 +524,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   exhaust a legend", the 355.10.a example). They now choose as the ability goes on the chain (Deflect, "when you
   choose" triggers, hidden restrictions). The other `targeted=False` uses are costs, "must", other players' picks or
   hidden zones. RIFTSHARK_CACHE_CHECK smoke run after the engine speed PRs (#159-#161) clean. Smoke unchanged.
+  10:20: delayed abilities had no finalize code, so their choices were made as they resolved: Targon's Peak (Irelia list;
+  errata "ready up to 2 runes at the end of this turn") picked its runes late though they are targets (CR 355.10).
+  `Game.add_delayed` now runs `split_trigger` (DelayedAbility `target_code`, used when the item goes on the chain).
+  "At the end of this turn" (`end_turn` delayed event) read the source's current controller; it is now the delayed
+  ability's controller's Ending Phase (a battlefield lost or with no controller still fires). Only Targon's Peak and
+  Tornado Warrior use it. Smoke unchanged.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

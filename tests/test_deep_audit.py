@@ -3684,3 +3684,35 @@ def test_board_choices_in_five_hand_scripts_are_targets(db):
     _drive(g, stop=stop)
     assert seen.get("t") == f
     assert g.objects[eon].attached_to == f
+
+
+def test_targons_peak_runes_are_chosen_as_its_delayed_trigger_goes_on_the_chain(db):
+    """Targon's Peak (Irelia list; Origins errata: "When you conquer here, ready up to 2 runes at the end of this
+    turn"): runes are public, so they are targets (CR 355.10), chosen as the delayed trigger is finalized on the chain
+    (CR 355, 383.3). Delayed abilities had no finalize code, so every choice in one was made as it resolved. "At the
+    end of this turn" also read the source's current controller, so it never fired once the battlefield had none
+    (here: never controlled); it is the delayed ability's controller's Ending Phase."""
+    g, _ = _spell_setup(db, "irelia_blade_dancer", "Gust")
+    tp = next(a for a in _card(db, "Targon's Peak").abilities if type(a).__name__ == "Triggered")
+    delayed = next(i for i in tp.code if type(i).__name__ == "Delayed")
+    delayed.run(g, Context(0, g.battlefields[0].uid))
+    runes = list(g.players[0].runes)[:3]
+    for r in runes:
+        g.objects[r].exhausted = True
+    g.restruct()
+    assert g.delayed[-1].target_code
+    settle(g)
+    g.choose(("end_turn",))
+    seen = {}
+
+    def pick(d):
+        it = next((it for it in g.chain if it.label.startswith("Targon's Peak")), None)
+        if it is not None and "r" not in seen and d.kind == "action":
+            seen["r"] = it.ctx.vars.get("__r")
+        if d.kind == "choose_many" and g.chain and not g.chain[-1].finalized:
+            return max(d.options, key=len)            # picked while the trigger is being finalized
+        return None
+    _drive(g, pick=pick, stop=lambda d: "r" in seen and not g.chain and d.kind == "action")
+    assert seen["r"]
+    picked = seen["r"] if isinstance(seen["r"], (list, tuple)) else [seen["r"]]
+    assert all(not g.objects[r].exhausted for r in picked)
