@@ -65,13 +65,16 @@ def parse_sel(phrase, allow_self=True):
         pl = pl[m.end():]
         plural = True
         n = None
+    counted = plural    # a quantifier ("up to N", "all", "each") or an article/number gives the count
     m = re.match(r"(?:an?|another|other|one) ", pl)
     other = False
     if m:
         other = m.group(0).strip() in ("another", "other")
+        counted = counted or m.group(0).strip() != "other"
         pl = pl[m.end():]
     m = re.match(r"(two|three|four|\d+) ", pl)
     if m:
+        counted = True
         n = _num(m.group(1))
         pl = pl[m.end():]
         plural = True
@@ -127,6 +130,9 @@ def parse_sel(phrase, allow_self=True):
             kw["pred"] = (lambda d: lambda g, c, u: d in g.chars(u).domains)(dom)
         elif w in ("unit", "units"):
             kind = "unit"
+            if w == "units" and not counted:
+                # a bare plural ("your other units", "friendly units here") means every such unit, not a choice
+                n, plural = None, True
             i += 1
             break
         elif w in ("gear", "gears"):

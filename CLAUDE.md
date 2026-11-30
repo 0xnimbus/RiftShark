@@ -530,6 +530,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   "At the end of this turn" (`end_turn` delayed event) read the source's current controller; it is now the delayed
   ability's controller's Ending Phase (a battlefield lost or with no controller still fires). Only Targon's Peak and
   Tornado Warrior use it. Smoke unchanged.
+  13:50 (Derrick: Undertitan vs Star-Crossed): the auto-scripter read a bare plural ("your other units", "your units
+  here") as one chosen friendly unit: Undertitan gave +2 [M] to a single target (itself allowed), Megatusk, Lord
+  Broadmane and Chakram Dancer gave their keyword to one unit. `parse_sel` now makes an uncounted "units" mean all of
+  them (no target). Undertitan's trigger still resolves if he is returned in response (CR 383): every other unit you
+  control gets +2. Only these four cards changed; smoke unchanged.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

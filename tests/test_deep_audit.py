@@ -3716,3 +3716,46 @@ def test_targons_peak_runes_are_chosen_as_its_delayed_trigger_goes_on_the_chain(
     assert seen["r"]
     picked = seen["r"] if isinstance(seen["r"], (list, tuple)) else [seen["r"]]
     assert all(not g.objects[r].exhausted for r in picked)
+
+
+def test_undertitan_buffs_all_other_units_even_if_star_crossed_in_response(db):
+    """Undertitan: "When you play me, give your other units +2 [M] this turn." The auto-scripter read "your other units"
+    (and "your units here": Megatusk; "your other units here": Lord Broadmane, Chakram Dancer) as one chosen friendly
+    unit. It is every other unit you control, not a target, and the trigger resolves on its own (CR 383) when an
+    opponent's Star-Crossed returns Undertitan to hand in response."""
+    g, ut = _spell_setup(db, "reksai_void_burrower", "Undertitan")
+    g.objects[ut].defn = _card(db, "Undertitan")
+    a = put(g, db, 0, "Legion Rearguard", ("base", 0))
+    b = put(g, db, 0, "Legion Rearguard", ("bf", 0))
+    foe = put(g, db, 1, "Legion Rearguard", ("bf", 0))
+    for u in (a, b, foe):
+        g.objects[u].defn = _card(db, "Legion Rearguard")
+    sc = give(g, 1, "Star-Crossed", db)
+    for r in list(g.players[1].rune_deck)[:6]:
+        g.players[1].rune_deck.remove(r)
+        g.players[1].runes.append(r)
+        g.objects[r].zone = "board"
+    _ready_runes(g, 1)
+    m0 = {u: g.chars(u).might for u in (a, b, foe)}
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == ut and o[-1] == ("base", 0))
+             if any(o[0] == "play" and o[1] == ut and o[-1] == ("base", 0) for o in d.options)
+             else next(o for o in d.options if o[0] == "play" and o[1] == ut))
+    state = {"cast": False}
+
+    def pick(d):
+        assert not (d.kind == "choose" and d.player == 0 and ut in d.options and a in d.options), "chose one unit"
+        if d.player == 1 and d.kind == "action" and not state["cast"] and g.chain and any(
+                o[0] == "play" and o[1] == sc for o in d.options):
+            state["cast"] = True
+            return next(o for o in d.options if o[0] == "play" and o[1] == sc)
+        if d.kind == "choose" and d.player == 1:
+            return ut if ut in d.options else (foe if foe in d.options else None)
+        return None
+    _drive(g, pick=pick)
+    assert state["cast"] and g.objects[ut].zone == "hand"
+    assert g.chars(a).might == m0[a] + 2 and g.chars(b).might == m0[b] + 2
+    assert g.objects[foe].zone == "hand" or g.chars(foe).might == m0[foe]
+    for name in ("Megatusk", "Lord Broadmane", "Chakram Dancer"):
+        assert not any(type(i).__name__ == "Choose" for ab in _card(db, name).abilities
+                       for i in (getattr(ab, "target_code", None) or [])), name
