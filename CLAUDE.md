@@ -549,6 +549,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   here" was never scripted (status keywords). Hand-scripted in cards_common.py (enemy unit chosen as the trigger goes on
   the chain, the other Bombs there die and chain their own Deathknells). Every card and token in the 16 active lists is
   now auto/manual/vanilla. One smoke game changes; rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-04 20:20: "you may kill a friendly gear / a unit you control here to ..." (Ziggs, Explosive in the Riven list;
+  Dusk Rose Lab in the Lillia list) killed on resolution; CR 383.3.b makes the kill the trigger's base cost, paid as it
+  is finalized (a Bomb's Deathknell now goes on the chain above Ziggs' +2). `targeting._peel_costs` peels an untargeted
+  pick + Kill of it (`_picked_cost`); yes is offered only if something can be picked. Only these two cards changed.
+  Checked OK: Scorn of the Moon's showdown-only Energy, Ornn's [A] for gear plays/abilities (Equip, Weaponmaster),
+  Ornn's Forge, Riven, Deserter, Moonfall, Smoke and Mirrors. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

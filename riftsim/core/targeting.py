@@ -297,6 +297,15 @@ def _peel_costs(body):
         if isinstance(b, (O.Exhaust, O.Banish)) and _is_self(b.targets):
             costs.append(body.pop(0))         # "exhaust me / banish me to ..."
             continue
+        paid = _picked_cost(b, lead) if tail_ok and not costs else None
+        if paid is not None:
+            # "you may kill a friendly gear / a unit you control here to ..." (Ziggs, Explosive; Dusk Rose Lab): the
+            # untargeted pick and its kill are the base cost, paid as the trigger is finalized (CR 383.3.b)
+            ch, kill = paid
+            pre.append(lambda g, c, ch=ch: bool(ch.sel.candidates(g, c)))
+            costs.append(kill)
+            body = list(b.then[1:]) + body[1:]
+            continue
         if isinstance(b, O.PayResources) and not b.optional and b.out:
             costs.append(body.pop(0))
             continue
@@ -308,6 +317,17 @@ def _peel_costs(body):
             continue
         break
     return lead, pre, costs, body
+
+
+def _picked_cost(b, lead):
+    """If(has_var(X), [Kill(X), ...]) after an untargeted Choose(out=X): -> (choose, kill), else None."""
+    if not (isinstance(b, O.If) and not b.els and b.then and isinstance(b.then[0], O.Kill)
+            and "has_var" in getattr(b.cond, "__qualname__", "")):
+        return None
+    t = b.then[0].targets
+    ch = next((c for c in lead if isinstance(t, Ref) and c.out == t.name and not c.targeted
+               and isinstance(c.sel, Sel) and not c.up_to), None)
+    return (ch, b.then[0]) if ch is not None else None
 
 
 class _TriggerCostsOk(Instr):

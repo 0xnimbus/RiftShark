@@ -3795,3 +3795,38 @@ def test_ziggs_bomb_token_deathknell_deals_2_and_kills_the_other_bombs_there(db)
     assert all(b not in g.objects or g.objects[b].zone != "board" for b in bombs)
     assert g.objects[away].zone == "board"
     assert g.objects[e].zone == "board" and g.objects[e].damage == 4
+
+
+def test_you_may_kill_a_friendly_x_to_pays_the_kill_as_the_trigger_is_finalized(db):
+    """Dusk Rose Lab (Lillia list: "At the start of your Beginning Phase, you may kill a unit you control here to draw 1")
+    and Ziggs, Explosive (Riven list: "When I defend, you may kill a friendly gear to give me +2 [M] this turn"): the kill
+    is the trigger's base cost (CR 383.3.b), paid as it is finalized, not when it resolves. It was killed on
+    resolution, so a Bomb's Deathknell went on the chain after Ziggs' +2 and players responded with the unit alive."""
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    g.objects[g.battlefields[0].uid].defn = _card(db, "Dusk Rose Lab")
+    g.set_bf_controller(0, 0)
+    u = put(g, db, 0, "Legion Rearguard", ("bf", 0))
+    g.restruct()
+    settle(g)
+    g.choose(("end_turn",))
+    seen = {}
+
+    def pick(d):
+        if g.turn_player == 1 and d.kind == "action" and ("end_turn",) in d.options and not g.chain:
+            return ("end_turn",)
+        if d.kind == "yesno" and any("kill a unit" in str(l) for l in (d.labels or ())):
+            return True
+        if d.kind == "choose" and u in d.options:
+            return u
+        if g.chain and d.kind == "action" and g.turn_player == 0 and g.phase == "beginning":
+            seen.setdefault("zone", g.objects[u].zone)
+        return None
+    _drive(g, pick=pick, stop=lambda d: g.turn_player == 0 and g.phase == "main" and d.kind == "action"
+           and not g.chain, limit=200)
+    assert seen.get("zone") == "trash", seen        # dead while the trigger waits on the chain
+    assert g.objects[u].zone == "trash"
+
+    zig = _card(db, "Ziggs, Explosive")
+    trig = next(a for a in zig.abilities if type(a).__name__ == "Triggered")
+    names = [type(i).__name__ for i in trig.target_code]
+    assert "Kill" in names and "Kill" not in [type(i).__name__ for i in trig.code]
