@@ -562,6 +562,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   tournament list. Checked OK (Akali, Evelynn lists): Rogue Assassin's showdown move, Akali, Deadly Weapon's Deal,
   Darius, Trifarian, En Garde, Agony's Embrace, Startipped Peak, Thwonk!'s attacking-unit target. One smoke game
   changes; rules_audit (40 random + 2x20 greedy) clean.
+  05:20: Ruined Monastery (Kennen list: "When you conquer here, you may discard 1 and channel 1 rune exhausted") was not
+  offered with an empty hand: `_TriggerMay` refused any may whose body starts with a Discard, a gate meant for "discard
+  1 to ..." costs. That discard is not a cost, so yes channels anyway (CR 055); the gate is gone (Jinx and Mordekaiser
+  gate with `pre`). Only this card changed. Checked OK (Kennen, Vex lists): Pack of Wonders (facedown cards too),
+  Heart of the Tempest, Sacrifice, Steel Paws, Kennen, Storm of Shuriken. Smoke unchanged; rules_audit clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
