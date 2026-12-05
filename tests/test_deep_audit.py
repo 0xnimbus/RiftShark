@@ -3880,3 +3880,21 @@ def test_ruined_monastery_channels_with_an_empty_hand(db):
     assert g.battlefields[0].controller == 0
     assert seen, "yes/no never offered"
     assert len(g.players[0].runes) == runes + 1
+
+
+def test_the_harrowing_offers_only_units_that_can_be_played(db):
+    """The Harrowing (Kennen list): "Play a unit from your trash, ignoring its Energy cost." Its Power cost is still paid,
+    so a unit whose Power can't be paid can't be played. The pick offered every unit in the trash, so choosing an
+    unplayable one skipped the mandatory play while a playable unit was there (CR 055, 420.3)."""
+    g, _ = _spell_setup(db, "kaisa_void", "Hextech Ray")
+    doms = {d for r in g.players[0].runes for d in g.objects[r].defn.domains}
+    assert "order" not in doms and "fury" in doms
+    bad = put(g, db, 0, "Undertitan", ("base", 0))            # [Order] power: can't be paid with these runes
+    good = put(g, db, 0, "Magma Wurm", ("base", 0))           # [Fury] power: can
+    for u in (bad, good):
+        g._to_zone(g.objects[u], "trash")
+    g.restruct()
+    eff = next(a for a in _card(db, "The Harrowing").abilities if type(a).__name__ == "SpellEffect")
+    pick = next(i for i in eff.code if type(i).__name__ == "ChooseFromList")
+    opts = pick.options(g, Context(0, None))
+    assert good in opts and bad not in opts

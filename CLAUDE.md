@@ -567,6 +567,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   1 to ..." costs. That discard is not a cost, so yes channels anyway (CR 055); the gate is gone (Jinx and Mordekaiser
   gate with `pre`). Only this card changed. Checked OK (Kennen, Vex lists): Pack of Wonders (facedown cards too),
   Heart of the Tempest, Sacrifice, Steel Paws, Kennen, Storm of Shuriken. Smoke unchanged; rules_audit clean.
+  10:20: The Harrowing (Kennen list: "Play a unit from your trash, ignoring its Energy cost") offered every unit in the
+  trash, including ones whose Power cost can't be paid, so picking one skipped the mandatory play while a playable unit
+  was there (CR 055, 420.3). New `Game.can_limited_play` (the checks of `limited_play` without playing) filters the
+  picks; Heedless Resurrection uses it too (play locks). Checked OK (Azir, Irelia, Master Yi lists): Elnuk Herd's errata
+  target and facedown recycle, Find Your Center, Sunken Temple, Seat of Power, Power Nexus ("score" = gain points,
+  CR 470.2), Azir's granted Weaponmaster, Wuju Bladesman. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

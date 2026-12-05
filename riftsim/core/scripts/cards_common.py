@@ -258,7 +258,10 @@ def rhasa(defn):
 
 
 def _play_unit_from_trash(label):
-    units = lambda g, c: [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit]
+    # Only units that can be played (Power still paid, "can't play" locks) are legal picks: the play is mandatory, so
+    # picking an unplayable unit would let the player skip it while a playable one is there (CR 055, 420.3).
+    units = lambda g, c: [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit
+                          and g.can_limited_play(c.controller, u, c, ignore="energy")]
     return [O.ChooseFromList(units, out="__ut", up_to=True, label=label), O.Do(_unwrap("__ut")),
             O.If(Ref("__ut"), [O.PlayCard(Ref("__ut"), ignore="energy")])]
 
@@ -272,7 +275,10 @@ def soulgorger(defn):
 @script("The Harrowing")
 def the_harrowing(defn):
     # Play a unit from your trash, ignoring its Energy cost.
-    units = lambda g, c: [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit]
+    # Only units that can be played (Power still paid, "can't play" locks) are legal picks: the play is mandatory, so
+    # picking an unplayable unit would let the player skip it while a playable one is there (CR 055, 420.3).
+    units = lambda g, c: [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit
+                          and g.can_limited_play(c.controller, u, c, ignore="energy")]
     return [SpellEffect([O.ChooseFromList(units, out="__ut", label="play a unit from your trash"),
                          O.If(Ref("__ut"), [O.PlayCard(Ref("__ut"), ignore="energy")])], label=defn.name, source_text=defn.text)]
 
@@ -850,7 +856,8 @@ def heedless_resurrection(defn):
         return [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit
                 and u != c.vars.get("__k")
                 and (g.objects[u].base_defn().energy or 0) <= c.vars.get("__ke", -1)
-                and (g.objects[u].base_defn().power or 0) <= c.vars.get("__kp", -1)]
+                and (g.objects[u].base_defn().power or 0) <= c.vars.get("__kp", -1)
+                and g.can_limited_play(c.controller, u, c, ignore="all")]
     return [PlayPermission("additional_cost", value=(friendly, _kill_cost(friendly, remember=remember), True),
                            label="kill a friendly unit", source_text=defn.text),
             SpellEffect([O.ChooseFromList(units, out="__hr", label="play a unit from your trash"),
