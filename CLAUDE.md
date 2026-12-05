@@ -579,6 +579,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   [1][C] (any Power, tokens have no domain 185.3.b) per token while the rule applies (decision `pay`, info
   `accelerate_token`). Checked OK (Sett, Viktor, Kai'Sa lists): Sky Splitter's discount order, Get Excited!, Smoke
   Screen, Pillaged Armory, Vi, Peacekeeper, Wages of Pain, token keywords. Smoke unchanged; rules_audit clean.
+  20:20: Firelights' Hideout ("When you conquer here, the next unit you play this turn has [Accelerate]") skipped unit
+  tokens, which are played too (CR 185.2.a): the grant now goes to the next unit token an effect plays (`ops.PlayToken`
+  consumes it, then offers the [1][C]), like a unit card. Direct `Game.play_token` calls in scripts (Walking Roost's
+  opponent Bird, replace_with_token) still skip Accelerate. Not in any tournament list; smoke unchanged; rules_audit clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

@@ -864,9 +864,14 @@ class PlayToken(Instr):
         A token is played (CR 185.2.a, 350.2) from the chain it is created on (440.2.c), never from a hand, so a
         unit token gets the optional [1][C] cost (CR 805.1.b; tokens have no domain, 185.3.b: any Power)."""
         d = game.db.tokens[self.token]
-        if not d.is_unit or self.ready:
+        if not d.is_unit:
             return False
-        return bool(d.keywords.get("accelerate") or game.rules("accelerate_if_not_from_hand", player=ctx.controller))
+        # Firelights' Hideout: "the next unit you play this turn has [Accelerate]": a token unit is that unit too
+        granted = bool(game.consume_turn_effects("grant_accelerate", player=ctx.controller))
+        if self.ready:
+            return False
+        return bool(granted or d.keywords.get("accelerate")
+                    or game.rules("accelerate_if_not_from_hand", player=ctx.controller))
 
     def _make(self, game, ctx, loc):
         if loc == "here":
@@ -878,7 +883,7 @@ class PlayToken(Instr):
         if loc is None:
             return None
         st = {"loc": loc, "left": val(game, ctx, self.count), "made": []}
-        if self._accelerate(game, ctx):
+        if game.db.tokens[self.token].is_unit:
             ctx.vars[self._ACC] = st
             return self._loop(game, ctx, st)
         for _ in range(st["left"]):
