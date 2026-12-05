@@ -3859,3 +3859,24 @@ def test_spend_a_buff_kill_me_and_burn_costs_are_paid_as_the_trigger_is_finalize
     _drive(g, pick=pick2)
     assert seen and seen[0] == [False] and seen[1] == 0, seen
     assert g.objects[a].buffs == 0 and g.objects[u].buffs == 1 and not g.objects[u].exhausted
+
+
+def test_ruined_monastery_channels_with_an_empty_hand(db):
+    """Ruined Monastery (Kennen list): "When you conquer here, you may discard 1 and channel 1 rune exhausted." The discard
+    is not a cost (no "to"), so with an empty hand you may still say yes and channel (CR 055: do as much as you can). The
+    yes/no gate meant for "you may discard 1 to ..." costs refused the trigger with an empty hand."""
+    g = main_phase(db, [_deck(db, "sett_the_boss"), _deck(db, "riven_exile")])
+    _clear_bfs(g, db)
+    g.objects[g.battlefields[0].uid].defn = _card(db, "Ruined Monastery")
+    a = put(g, db, 0, "Forecaster", ("base", 0))
+    for u in list(g.players[0].hand):
+        g._to_zone(g.objects[u], "trash")
+    g.restruct()
+    runes = len(g.players[0].runes)
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "move" and len(o) > 2 and o[1] == (a,) and o[2] == ("bf", 0)))
+    seen, pick = _finalize_yesno(g, "channel 1 rune", "Ruined Monastery")
+    _drive(g, pick=pick)
+    assert g.battlefields[0].controller == 0
+    assert seen, "yes/no never offered"
+    assert len(g.players[0].runes) == runes + 1

@@ -250,9 +250,8 @@ class _TriggerMay(Instr):
             pw = [val(game, ctx, p) for p in first.power]
             vs = game.optional_cost_variants(ctx.controller, e, pw) if ctx.vars.get("__optional_cost") else [(e, pw)]
             return any(game.can_pay(ctx.controller, ve, vp, purpose={"kind": "effect", "uid": ctx.source}) for ve, vp in vs)
-        if isinstance(first, O.Discard):
-            from .vm import val
-            return len(game.players[ctx.controller].hand) >= max(1, val(game, ctx, first.n) or 0)
+        # (a Discard in the body is not a cost: "you may discard 1 and channel ..." is done as much as possible, CR 055;
+        # "you may discard 1 to ..." scripts gate it with `pre`)
         return True
 
     def run(self, game, ctx):
