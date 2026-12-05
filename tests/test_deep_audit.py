@@ -3830,3 +3830,32 @@ def test_you_may_kill_a_friendly_x_to_pays_the_kill_as_the_trigger_is_finalized(
     trig = next(a for a in zig.abilities if type(a).__name__ == "Triggered")
     names = [type(i).__name__ for i in trig.target_code]
     assert "Kill" in names and "Kill" not in [type(i).__name__ for i in trig.code]
+
+
+def test_spend_a_buff_kill_me_and_burn_costs_are_paid_as_the_trigger_is_finalized(db):
+    """CR 383.3.b: the cost before "to" in "When ..., you may <cost> to ..." is the trigger's base cost, paid as it is
+    finalized. Three cards still paid it on resolution: Wildclaw Shaman ("When you play me, you may spend a buff to buff
+    me and ready me"), Overzealous Fan ("When I defend, you may kill me to move an attacking unit to its base") and
+    Shadow Order Disciple ("When I move, you may [Burn 1] to give me +1 [M] this turn")."""
+    from riftsim.core.abilities import Triggered
+    for name, cost in (("Overzealous Fan", "Kill"), ("Shadow Order Disciple", "Burn"), ("Wildclaw Shaman", "SpendBuff")):
+        trig = next(a for a in _card(db, name).abilities if isinstance(a, Triggered))
+        assert cost in [type(i).__name__ for i in trig.target_code], name
+        assert cost not in [type(i).__name__ for i in trig.code], name
+
+    g, u = _spell_setup(db, "kaisa_void", "Wildclaw Shaman")
+    a = put(g, db, 0, "Forecaster", ("base", 0))
+    g.objects[a].buffs = 1
+    g.restruct()
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == u and ("base", 0) in o))
+    seen, pick = _finalize_yesno(g, "spend a buff", "Wildclaw Shaman")
+
+    def pick2(d):
+        r = pick(d)
+        if r is None and d.kind == "action" and g.chain and not seen[1:]:
+            seen.append(g.objects[a].buffs)          # first priority with the trigger on the chain
+        return r
+    _drive(g, pick=pick2)
+    assert seen and seen[0] == [False] and seen[1] == 0, seen
+    assert g.objects[a].buffs == 0 and g.objects[u].buffs == 1 and not g.objects[u].exhausted

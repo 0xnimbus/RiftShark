@@ -238,10 +238,10 @@ class _TriggerMay(Instr):
             o = game.objects.get(ctx.source)
             if o is None or o.zone != "board" or o.exhausted:
                 return False          # "exhaust me" can't be paid
-        if any(isinstance(c, O.Banish) for c in self.costs):
+        if any(isinstance(c, (O.Banish, O.Kill)) and _is_self(c.targets) for c in self.costs):
             o = game.objects.get(ctx.source)
             if o is None or o.zone != "board":
-                return False          # "banish me" can't be paid
+                return False          # "banish me / kill me" can't be paid
         pays = [c for c in self.costs if isinstance(c, O.PayResources)]
         first = pays[0] if pays else next((b for b in self.may.body if not isinstance(b, O.Choose)), None)
         if isinstance(first, O.PayResources):
@@ -294,8 +294,11 @@ def _peel_costs(body):
                 pre.append(b.cond)        # (an "if you paid, ..." around the rest needs nothing: payment is checked)
             body = list(b.then) + body[1:]
             continue
-        if isinstance(b, (O.Exhaust, O.Banish)) and _is_self(b.targets):
-            costs.append(body.pop(0))         # "exhaust me / banish me to ..."
+        if isinstance(b, (O.Exhaust, O.Banish, O.Kill)) and _is_self(b.targets):
+            costs.append(body.pop(0))         # "exhaust me / banish me / kill me to ..."
+            continue
+        if isinstance(b, O.Burn) and b.player is None and not costs:
+            costs.append(body.pop(0))         # "[Burn 1] to ..." (Shadow Order Disciple)
             continue
         paid = _picked_cost(b, lead) if tail_ok and not costs else None
         if paid is not None:
