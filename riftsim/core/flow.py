@@ -2375,6 +2375,34 @@ class FlowMixin:
             if t["uses"] <= 0:
                 self.turn_effects.remove(t)
 
+    def can_limited_play(self, p, uid, ctx, ignore=None, alt_cost=None, loc=None):
+        """Could limited_play put this card on the chain now? (For "play a unit from ..." choices: a card that can't
+        be played isn't a legal pick for a mandatory play, CR 055 / 420.3.)"""
+        o = self.objects.get(uid)
+        if o is None or o.zone in ("board", "chain", None, "gone"):
+            return False
+        d = o.base_defn()
+        kind = "spell" if "spell" in d.types else ("unit" if "unit" in d.types else "gear")
+        if loc is None and kind != "spell":
+            loc = ctx.target_bf if (ctx.target_bf is not None and kind == "unit") else ("base", p)
+        e, pw = self.card_cost(p, uid, o.zone, loc if kind != "spell" else None)
+        if ignore == "all":
+            e, pw = 0, []
+        elif ignore == "energy":
+            e = 0
+        elif ignore == "power":
+            pw = []
+        if alt_cost is not None:
+            e, pw = alt_cost
+        if not self.can_pay(p, e, pw, purpose=payment.purpose_of_card(self, uid)):
+            return False
+        if not self._play_locks_ok(p, uid):
+            return False
+        if kind == "unit" and loc is not None and loc[0] == "bf" \
+                and loc in {self.objects[src].place for src, v in self.rules("cant_play_here")}:
+            return False
+        return True
+
     def limited_play(self, p, uid, ctx, ignore=None, alt_cost=None, loc=None):
         """Play a card as part of an effect (CR 420). Cost may be ignored. Returns True if put on the chain."""
         o = self.objects.get(uid)
