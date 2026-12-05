@@ -573,6 +573,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   picks; Heedless Resurrection uses it too (play locks). Checked OK (Azir, Irelia, Master Yi lists): Elnuk Herd's errata
   target and facedown recycle, Find Your Center, Sunken Temple, Seat of Power, Power Nexus ("score" = gain points,
   CR 470.2), Azir's granted Weaponmaster, Wuju Bladesman. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  15:20: Rek'Sai, Breacher (Rek'Sai list champion: "Friendly units played from anywhere other than a player's hand have
+  [Accelerate]") never applied to unit tokens, which are played (CR 185.2.a, 350.2) from the chain they are created on
+  (440.2.c): Noxian Emissary's Recruits, Carrion Dredger / Hunting Dog Birds. `ops.PlayToken` now offers the optional
+  [1][C] (any Power, tokens have no domain 185.3.b) per token while the rule applies (decision `pay`, info
+  `accelerate_token`). Checked OK (Sett, Viktor, Kai'Sa lists): Sky Splitter's discount order, Get Excited!, Smoke
+  Screen, Pillaged Armory, Vi, Peacekeeper, Wages of Pain, token keywords. Smoke unchanged; rules_audit clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

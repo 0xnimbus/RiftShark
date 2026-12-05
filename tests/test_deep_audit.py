@@ -3898,3 +3898,36 @@ def test_the_harrowing_offers_only_units_that_can_be_played(db):
     pick = next(i for i in eff.code if type(i).__name__ == "ChooseFromList")
     opts = pick.options(g, Context(0, None))
     assert good in opts and bad not in opts
+
+
+def test_reksai_breacher_gives_unit_tokens_accelerate(db):
+    """Rek'Sai, Breacher: "Friendly units played from anywhere other than a player's hand have [Accelerate]." A token
+    is played (CR 185.2.a, 350.2) following the steps of playing a card, created on the chain (440.2.c), never from a
+    hand, so it may pay [1][C] (any Power: tokens have no domain, 185.3.b) to enter ready. Tokens were put on the board
+    without that optional cost."""
+    for breacher, pay in ((True, True), (True, False), (False, None)):
+        g, dc = _spell_setup(db, "reksai_void_burrower", "Desert's Call")
+        if breacher:
+            put(g, db, 0, "Rek'Sai, Breacher", ("base", 0))
+        asked = []
+
+        def pick(d):
+            if d.kind == "pay" and (d.info or {}).get("accelerate_token"):
+                asked.append(d)
+                return next(o for o in d.options if o != "decline") if pay else "decline"
+            if d.kind == "pay" and d.player == 0 and "decline" in d.options and not g.chain:
+                return None
+            if d.kind == "choose_location":
+                return ("base", 0)
+            if d.kind == "pay" and "decline" in d.options and (d.info or {}).get("for", "").startswith("Repeat"):
+                return "decline"
+            return None
+
+        d = g.run()
+        g.choose(next(o for o in d.options if o[0] == "play" and o[1] == dc))
+        _drive(g, pick=pick)
+        soldiers = [u for u, o in g.objects.items() if o.zone == "board" and o.defn.name == "Sand Soldier"]
+        assert len(soldiers) >= 1
+        s = g.objects[soldiers[0]]
+        assert bool(asked) == breacher
+        assert s.exhausted == (not pay)

@@ -846,8 +846,27 @@ class PlayToken(Instr):
             loc = locs[0]
         return self._make(game, ctx, loc)
 
+    _ACC = "__tok_accel"
+    _ACC_PURPOSE = {"kind": "play", "types": {"unit"}, "uid": None}
+
     def resume(self, game, ctx, choice):
+        st = ctx.vars.get(self._ACC)
+        if st is not None:                       # the Accelerate payment for the next token (Rek'Sai, Breacher)
+            ready = choice != "decline"
+            if ready:
+                game.apply_payment(ctx.controller, choice, ctx, dict(self._ACC_PURPOSE))
+            self._one(game, ctx, st, ready)
+            return self._loop(game, ctx, st)
         return self._make(game, ctx, choice)
+
+    def _accelerate(self, game, ctx):
+        """Rek'Sai, Breacher: "Friendly units played from anywhere other than a player's hand have [Accelerate]."
+        A token is played (CR 185.2.a, 350.2) from the chain it is created on (440.2.c), never from a hand, so a
+        unit token gets the optional [1][C] cost (CR 805.1.b; tokens have no domain, 185.3.b: any Power)."""
+        d = game.db.tokens[self.token]
+        if not d.is_unit or self.ready:
+            return False
+        return bool(d.keywords.get("accelerate") or game.rules("accelerate_if_not_from_hand", player=ctx.controller))
 
     def _make(self, game, ctx, loc):
         if loc == "here":
@@ -858,13 +877,43 @@ class PlayToken(Instr):
             loc = val(game, ctx, loc)
         if loc is None:
             return None
-        made = []
-        for _ in range(val(game, ctx, self.count)):
-            u = game.play_token(ctx.controller, self.token, loc, ready=self.ready, exhausted_gear=self.exhausted, ctx=ctx)
-            if u is not None:
-                made.append(u)
-                for kw, v in (self.grant or {}).items():
-                    game.add_mod(u, "keyword", (kw, v), duration="permanent", source=ctx.source)
+        st = {"loc": loc, "left": val(game, ctx, self.count), "made": []}
+        if self._accelerate(game, ctx):
+            ctx.vars[self._ACC] = st
+            return self._loop(game, ctx, st)
+        for _ in range(st["left"]):
+            self._one(game, ctx, st, self.ready)
+        return self._done(ctx, st)
+
+    def _loop(self, game, ctx, st):
+        while st["left"] > 0:
+            if not self._accelerate(game, ctx):
+                self._one(game, ctx, st, self.ready)
+                continue
+            from .payment import own_power
+            d = game.db.tokens[self.token]
+            pw = [own_power(list(d.domains)) if d.domains else "any"]
+            r = _pay_decision(game, ctx, 1, pw, dict(self._ACC_PURPOSE), decline=True, label="Accelerate [1][C]")
+            if r == "cannot":
+                self._one(game, ctx, st, False)
+            elif r is None:
+                self._one(game, ctx, st, True)
+            else:
+                r.info["accelerate_token"] = self.token
+                return r
+        ctx.vars.pop(self._ACC, None)
+        return self._done(ctx, st)
+
+    def _one(self, game, ctx, st, ready):
+        st["left"] -= 1
+        u = game.play_token(ctx.controller, self.token, st["loc"], ready=ready, exhausted_gear=self.exhausted, ctx=ctx)
+        if u is not None:
+            st["made"].append(u)
+            for kw, v in (self.grant or {}).items():
+                game.add_mod(u, "keyword", (kw, v), duration="permanent", source=ctx.source)
+
+    def _done(self, ctx, st):
+        made = st["made"]
         ctx.vars[self.out] = made[-1] if made else None
         ctx.vars[self.out + "s"] = tuple(made)
         return None
