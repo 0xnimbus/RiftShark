@@ -555,6 +555,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   pick + Kill of it (`_picked_cost`); yes is offered only if something can be picked. Only these two cards changed.
   Checked OK: Scorn of the Moon's showdown-only Energy, Ornn's [A] for gear plays/abilities (Equip, Weaponmaster),
   Ornn's Forge, Riven, Deserter, Moonfall, Smoke and Mirrors. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-05 00:20: a scan of every "When ..., you may <cost> to ..." text after the Ziggs fix found three more costs paid
+  on resolution: Wildclaw Shaman ("spend a buff to buff me and ready me", hand-scripted like Monastery of Hirana),
+  Overzealous Fan ("kill me to ...") and Shadow Order Disciple ("[Burn 1] to ..."). `_peel_costs` now also takes
+  Kill(self) and Burn as base costs (CR 383.3.b); "kill me" is only offered while the source is on the board. None is in a
+  tournament list. Checked OK (Akali, Evelynn lists): Rogue Assassin's showdown move, Akali, Deadly Weapon's Deal,
+  Darius, Trifarian, En Garde, Agony's Embrace, Startipped Peak, Thwonk!'s attacking-unit target. One smoke game
+  changes; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

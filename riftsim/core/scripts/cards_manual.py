@@ -437,3 +437,18 @@ def smoke_and_mirrors(defn):
     return [SpellEffect([O.Choose(first, out="__sm1"), O.Choose(second, out="__sm2"),
                          O.If(temp, [O.SwapLocations(Ref("__sm1"), Ref("__sm2"))]),
                          O.Draw(1)], label=defn.name, source_text=defn.text)]
+
+
+@script("Wildclaw Shaman")
+def wildclaw_shaman(defn):
+    # When you play me, you may spend a buff to buff me and ready me.
+    # "spend a buff to ..." is the trigger's base cost (CR 383.3.b), decided and paid as it is finalized (like Monastery
+    # of Hirana). The auto-script spent it on resolution. Which unit's buff is spent is part of the cost, not a target.
+    from ..targeting import _TriggerMay
+    buffed = Sel("unit", side="friendly", buffed=True)
+    may = O.May([], label="spend a buff to buff me and ready me", out="__may")
+    return [Triggered("play_self", [O.Buff(Ref("self")), O.Ready(Ref("self"))],
+                      targets=[_TriggerMay(may, pre=[lambda g, c: bool(buffed.candidates(g, c))]),
+                               O.Choose(buffed, out="__bu", targeted=False, label="spend a buff from"),
+                               O.SpendBuff(Ref("__bu"), out="__spent")],
+                      label=defn.name, source_text=defn.text)]
