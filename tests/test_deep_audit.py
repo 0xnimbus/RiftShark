@@ -3915,19 +3915,42 @@ def test_reksai_breacher_gives_unit_tokens_accelerate(db):
             if d.kind == "pay" and (d.info or {}).get("accelerate_token"):
                 asked.append(d)
                 return next(o for o in d.options if o != "decline") if pay else "decline"
-            if d.kind == "pay" and d.player == 0 and "decline" in d.options and not g.chain:
-                return None
             if d.kind == "choose_location":
                 return ("base", 0)
-            if d.kind == "pay" and "decline" in d.options and (d.info or {}).get("for", "").startswith("Repeat"):
-                return "decline"
+            if d.kind == "additional_cost" and (d.info or {}).get("cost") == "repeat":
+                return False
             return None
 
         d = g.run()
         g.choose(next(o for o in d.options if o[0] == "play" and o[1] == dc))
         _drive(g, pick=pick)
         soldiers = [u for u, o in g.objects.items() if o.zone == "board" and o.defn.name == "Sand Soldier"]
-        assert len(soldiers) >= 1
+        assert len(soldiers) == 1
         s = g.objects[soldiers[0]]
         assert bool(asked) == breacher
         assert s.exhausted == (not pay)
+
+
+def test_firelights_hideout_accelerate_goes_to_the_next_unit_played_even_a_token(db):
+    """Firelights' Hideout: "When you conquer here, the next unit you play this turn has [Accelerate]." A unit token is
+    played (CR 185.2.a), so it is that next unit: it may pay [1][C] to enter ready and uses the grant up."""
+    g, dc = _spell_setup(db, "reksai_void_burrower", "Desert's Call")
+    g.add_turn_effect(Context(0, dc), "grant_accelerate", {}, uses=1)
+    asked = []
+
+    def pick(d):
+        if d.kind == "pay" and (d.info or {}).get("accelerate_token"):
+            asked.append(d)
+            return next(o for o in d.options if o != "decline")
+        if d.kind == "choose_location":
+            return ("base", 0)
+        if d.kind == "additional_cost" and (d.info or {}).get("cost") == "repeat":
+            return False
+        return None
+
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == dc))
+    _drive(g, pick=pick)
+    soldiers = [o for o in g.objects.values() if o.zone == "board" and o.defn.name == "Sand Soldier"]
+    assert len(asked) == 1 and len(soldiers) == 1 and not soldiers[0].exhausted
+    assert not [t for t in g.turn_effects if t["kind"] == "grant_accelerate"]
