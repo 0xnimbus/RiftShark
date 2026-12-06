@@ -3954,3 +3954,32 @@ def test_firelights_hideout_accelerate_goes_to_the_next_unit_played_even_a_token
     soldiers = [o for o in g.objects.values() if o.zone == "board" and o.defn.name == "Sand Soldier"]
     assert len(asked) == 1 and len(soldiers) == 1 and not soldiers[0].exhausted
     assert not [t for t in g.turn_effects if t["kind"] == "grant_accelerate"]
+
+
+def test_walking_roost_bird_is_played_by_the_opponent_with_their_accelerate(db):
+    """Walking Roost: "When you play me, choose an opponent. They play a 1 [M] Bird unit token with [Deflect]." They
+    play it (CR 182: they control it), so their own Rek'Sai, Breacher gives it [Accelerate] (CR 185.2.a) and they decide
+    whether to pay [1][C] for it to enter ready. The Bird was put into their base with no play steps."""
+    g, roost = _spell_setup(db, "reksai_void_burrower", "Walking Roost")
+    put(g, db, 1, "Rek'Sai, Breacher", ("base", 1))
+    for r in list(g.players[1].rune_deck)[:4]:
+        g.players[1].rune_deck.remove(r)
+        g.players[1].runes.append(r)
+        g.objects[r].zone = "board"
+    _ready_runes(g, 1)
+    asked = []
+
+    def pick(d):
+        if d.kind == "pay" and (d.info or {}).get("accelerate_token"):
+            asked.append(d.player)
+            return next(o for o in d.options if o != "decline")
+        if d.kind == "choose_location":
+            return ("base", 0)
+        return None
+
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == roost and (len(o) < 3 or o[2] == ("base", 0))))
+    _drive(g, pick=pick)
+    birds = [o for o in g.objects.values() if o.zone == "board" and o.defn.name == "Bird"]
+    assert asked == [1]
+    assert len(birds) == 1 and birds[0].controller == 1 and birds[0].location == ("base", 1) and not birds[0].exhausted

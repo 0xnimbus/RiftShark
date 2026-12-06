@@ -830,8 +830,12 @@ def _unit_play_locations(game, p):
 class PlayToken(Instr):
     """Play a token. loc: 'here' | 'base' | Ref/location | None (controller chooses from valid locations)."""
 
-    def __init__(self, token, loc="base", ready=False, count=1, exhausted=False, grant=None, out="token"):
+    def __init__(self, token, loc="base", ready=False, count=1, exhausted=False, grant=None, out="token", player=None):
         self.token, self.loc, self.ready, self.count, self.exhausted, self.grant, self.out = token, loc, ready, count, exhausted, grant, out
+        self.player = player        # "They play a ... token" (Walking Roost): that player plays and controls it (CR 182)
+
+    def _p(self, game, ctx):
+        return ctx.controller if self.player is None else _player(game, ctx, self.player)
 
     def run(self, game, ctx):
         loc = self.loc
@@ -839,9 +843,9 @@ class PlayToken(Instr):
             loc = ctx.target_bf      # CR 811.1.d.5: a hidden spell's unit is played at the battlefield it was hidden at
         if loc == "choose":
             # no location given: the usual valid locations for playing a unit, base or a battlefield you control (CR 355.2.a)
-            locs = _unit_play_locations(game, ctx.controller)
+            locs = _unit_play_locations(game, self._p(game, ctx))
             if len(locs) > 1:
-                return Decision(ctx.controller, "choose_location", locs, out="__tokloc",
+                return Decision(self._p(game, ctx), "choose_location", locs, out="__tokloc",
                                 labels=[game.loc_name(l) for l in locs], info={"label": f"Play the {self.token} token where?"})
             loc = locs[0]
         return self._make(game, ctx, loc)
@@ -854,7 +858,7 @@ class PlayToken(Instr):
         if st is not None:                       # the Accelerate payment for the next token (Rek'Sai, Breacher)
             ready = choice != "decline"
             if ready:
-                game.apply_payment(ctx.controller, choice, ctx, dict(self._ACC_PURPOSE))
+                game.apply_payment(self._p(game, ctx), choice, ctx, dict(self._ACC_PURPOSE))
             self._one(game, ctx, st, ready)
             return self._loop(game, ctx, st)
         return self._make(game, ctx, choice)
@@ -867,17 +871,18 @@ class PlayToken(Instr):
         if not d.is_unit:
             return False
         # Firelights' Hideout: "the next unit you play this turn has [Accelerate]": a token unit is that unit too
-        granted = bool(game.consume_turn_effects("grant_accelerate", player=ctx.controller))
+        p = self._p(game, ctx)
+        granted = bool(game.consume_turn_effects("grant_accelerate", player=p))
         if self.ready:
             return False
         return bool(granted or d.keywords.get("accelerate")
-                    or game.rules("accelerate_if_not_from_hand", player=ctx.controller))
+                    or game.rules("accelerate_if_not_from_hand", player=p))
 
     def _make(self, game, ctx, loc):
         if loc == "here":
             loc = ctx.here
         elif loc == "base":
-            loc = ("base", ctx.controller)
+            loc = ("base", self._p(game, ctx))
         elif not (isinstance(loc, tuple) and len(loc) == 2 and isinstance(loc[0], str)):
             loc = val(game, ctx, loc)
         if loc is None:
@@ -898,7 +903,8 @@ class PlayToken(Instr):
             from .payment import own_power
             d = game.db.tokens[self.token]
             pw = [own_power(list(d.domains)) if d.domains else "any"]
-            r = _pay_decision(game, ctx, 1, pw, dict(self._ACC_PURPOSE), decline=True, label="Accelerate [1][C]")
+            r = _pay_decision(game, ctx, 1, pw, dict(self._ACC_PURPOSE), decline=True, label="Accelerate [1][C]",
+                              player=self._p(game, ctx))
             if r == "cannot":
                 self._one(game, ctx, st, False)
             elif r is None:
@@ -911,7 +917,7 @@ class PlayToken(Instr):
 
     def _one(self, game, ctx, st, ready):
         st["left"] -= 1
-        u = game.play_token(ctx.controller, self.token, st["loc"], ready=ready, exhausted_gear=self.exhausted, ctx=ctx)
+        u = game.play_token(self._p(game, ctx), self.token, st["loc"], ready=ready, exhausted_gear=self.exhausted, ctx=ctx)
         if u is not None:
             st["made"].append(u)
             for kw, v in (self.grant or {}).items():

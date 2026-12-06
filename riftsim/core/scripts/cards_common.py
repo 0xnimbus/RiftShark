@@ -645,11 +645,9 @@ def isolate(defn):
 @script("Walking Roost")
 def walking_roost(defn):
     # [Deflect]  When you play me, choose an opponent. They play a 1 [M] Bird unit token with [Deflect].
-    def bird(g, c):
-        p = c.vars.get("__opp")
-        if p is not None:
-            g.play_token(p, "Bird", ("base", p), ctx=c)
-    return [Triggered("play_self", [O.ChoosePlayer(out="__opp", opponent=True), O.Do(bird, label="they play a Bird")],
+    return [Triggered("play_self", [O.ChoosePlayer(out="__opp", opponent=True),
+                                    O.If(lambda g, c: c.vars.get("__opp") is not None,
+                                         [O.PlayToken("Bird", "base", player=Ref("__opp"))])],
                       label=defn.name, source_text=defn.text)]
 
 
