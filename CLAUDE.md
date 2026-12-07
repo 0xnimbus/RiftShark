@@ -586,6 +586,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   direct `Game.play_token`, skipping the play steps; `ops.PlayToken(player=)` now has that player play it (CR 182), so
   their Rek'Sai, Breacher / Firelights' grant offers them Accelerate. Scan of tournament cards with "instead"/"would"/
   "as you" (Abandon, Rampage, Call to Glory, Clockwork Keeper, Baron Nashor, Sett, The Boss) found nothing else.
+  2026-12-07 00:20: activated abilities whose cost picks something ("Exhaust a friendly [Mighty] unit, [T]: Draw 1",
+  Invigorating Bloom in the Lillia list) were offered with nothing to pick and then drew for free; `_can_activate` now
+  needs enough candidates for each custom-cost Choose (`Game._custom_cost_payable`, CR 357). Iron Revenant ("Banish a
+  unit or gear from your trash, [T]: [Add] [A]") was a payment add source that never banished; custom-cost Add
+  abilities are no longer automatic payment sources (still activatable as a float). One smoke game changes;
+  rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
