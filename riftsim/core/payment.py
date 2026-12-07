@@ -112,7 +112,7 @@ def _add_candidates(game):
             c = ab.cost
             if c.get("energy") or c.get("power") or not c.get("exhaust"):
                 continue
-            if any(c.get(k) for k in ("banish_self", "spend_buff", "xp", "discard", "sacrifice", "recycle")):
+            if any(c.get(k) for k in ("banish_self", "spend_buff", "xp", "discard", "sacrifice", "recycle", "custom")):
                 continue
             code = [ins for ins in ab.code]
             if len(code) != 1 or not isinstance(code[0], Add):

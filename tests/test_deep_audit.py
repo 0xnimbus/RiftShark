@@ -3983,3 +3983,29 @@ def test_walking_roost_bird_is_played_by_the_opponent_with_their_accelerate(db):
     birds = [o for o in g.objects.values() if o.zone == "board" and o.defn.name == "Bird"]
     assert asked == [1]
     assert len(birds) == 1 and birds[0].controller == 1 and birds[0].location == ("base", 1) and not birds[0].exhausted
+
+
+def test_invigorating_bloom_needs_a_ready_mighty_unit_to_activate(db):
+    """Invigorating Bloom (Lillia list: "Exhaust a friendly [Mighty] unit, [T]: Draw 1."): the unit is part of the
+    cost, so the ability can't be activated without a ready friendly Mighty unit (CR 357); it was offered anyway and
+    then drew for free. Iron Revenant's "Banish a unit or gear from your trash, [T]: [Add] [A]" was also a payment
+    source that never banished anything."""
+    g, bloom = _spell_setup(db, "kaisa_void", "Invigorating Bloom")
+    g._to_zone(g.objects[bloom], "board", location=("base", 0), controller=0)
+    g.objects[bloom].exhausted = False
+    put(g, db, 0, "Noxus Hopeful", ("base", 0))
+    g.restruct()
+    acts = lambda: [o for o in g.run().options if o[0] == "activate" and o[1] == bloom]
+    assert acts() == []
+    big = put(g, db, 0, "Undertitan", ("base", 0))
+    g.dirty, g.pending = True, None
+    opts = acts()
+    assert opts
+    hand = len(g.players[0].hand)
+    g.choose(opts[0])
+    _drive(g)
+    assert g.objects[big].exhausted and g.objects[bloom].exhausted and len(g.players[0].hand) == hand + 1
+
+    from riftsim.core import payment
+    rev = put(g, db, 0, "Iron Revenant", ("base", 0))
+    assert not [s for s in payment.add_sources(g, 0) if s[0] == rev]

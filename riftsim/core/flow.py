@@ -2202,6 +2202,8 @@ class FlowMixin:
                 return False
         if cost.get("kill_self") and o.zone != "board":
             return False
+        if cost.get("custom") and not self._custom_cost_payable(p, uid, cost["custom"]):
+            return False
         e = self.ability_energy(ab, uid, best=True)
         pw = list(cost.get("power", ()))
         pw = [payment.own_power(o.base_defn().domains) if d == "C" else d for d in pw]
@@ -2211,6 +2213,20 @@ class FlowMixin:
             ctx = Context(p, uid, here=o.place)
             ctx.vars["__base_cost"] = (e, pw, {"kind": "ability", "types": set(self.chars(uid).types), "uid": uid})
             if not self._targets_possible(ctx, ab.targets, ab.target_code):
+                return False
+        return True
+
+    def _custom_cost_payable(self, p, uid, code):
+        """A custom cost that picks something ("Exhaust a friendly [Mighty] unit, [T]: ...", Invigorating Bloom;
+        "Banish a unit or gear from your trash, [T]: ...", Iron Revenant) can only be paid if enough objects can be
+        picked: an ability whose cost can't be paid can't be activated (CR 357)."""
+        o = self.objects[uid]
+        for ins in code:
+            if not isinstance(ins, Choose) or ins.up_to or ins.allow_none or not isinstance(ins.sel, Sel):
+                continue
+            ctx = Context(p, uid, here=o.place)
+            n = ins.n(self, ctx) if callable(ins.n) else (ins.n or 1)
+            if len(ins.sel.candidates(self, ctx)) < n:
                 return False
         return True
 
