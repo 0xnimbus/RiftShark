@@ -4009,3 +4009,12 @@ def test_invigorating_bloom_needs_a_ready_mighty_unit_to_activate(db):
     from riftsim.core import payment
     rev = put(g, db, 0, "Iron Revenant", ("base", 0))
     assert not [s for s in payment.add_sources(g, 0) if s[0] == rev]
+
+
+def test_veiled_temple_gear_is_a_target(db):
+    """Veiled Temple (Ornn list: "When you conquer here, you may ready a friendly gear. If it's an Equipment, you may
+    detach it."): the gear is a public object named in the text and not part of a cost, so it is a target (CR 355.10),
+    chosen as the trigger goes on the chain."""
+    ab = next(a for a in _card(db, "Veiled Temple").abilities if type(a).__name__ == "Triggered")
+    picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
+    assert picks and all(i.targeted for i in picks)
