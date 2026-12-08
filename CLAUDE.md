@@ -592,6 +592,9 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   unit or gear from your trash, [T]: [Add] [A]") was a payment add source that never banished; custom-cost Add
   abilities are no longer automatic payment sources (still activatable as a float). One smoke game changes;
   rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-08 15:20: Veiled Temple (Ornn list: "When you conquer here, you may ready a friendly gear ...") chose the gear
+  untargeted; it is a public object named in the text and not a cost, so a target (CR 355.10), still chosen as the
+  trigger goes on the chain. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
