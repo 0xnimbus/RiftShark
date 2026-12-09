@@ -2452,6 +2452,13 @@ class Game(flow.FlowMixin):
         self.restruct()
         self.log("attach", gear=gear, unit=unit)
         self.emit("attach", uid=gear, to=unit, player=g.controller, loc=u.location, ctx=ctx)
+        if g.base_defn().keywords.get("copy_on_attach"):
+            # Shady Spectacles: "As this is attached to a unit, choose another friendly unit. The equipped unit becomes
+            # a copy of that unit for as long as this is attached to it." An "as" effect of the attach itself (CR 479.1,
+            # Svellsongur example), so it works though the gear's rules text is inactive once attached (CR 135.4)
+            c = Context(g.controller, gear, here=u.location)
+            c.vars["__copy_attach"] = (gear, unit, u.entered_stamp)
+            self.vm_frames.append(Frame([_CopyOnAttachStep()], c))
         self.dirty = True
         return True
 
@@ -2462,6 +2469,11 @@ class Game(flow.FlowMixin):
         u = self.objects.get(g.attached_to)
         if u is not None and gear in u.attachments:
             u.attachments.remove(gear)
+        if u is not None:
+            cp = u.temp.pop(("copy_attach", gear), None)
+            if cp is not None and u.copy_of is cp[0]:     # "for as long as this is attached to it"
+                u.copy_of = cp[1]
+                u.chars_cache = None
         g.attached_to = None
         self.restruct()
 
@@ -2945,6 +2957,47 @@ def _temporary_ability():
         from .scripts import temporary_ability
         _TEMPORARY.append(temporary_ability())
     return _TEMPORARY[0]
+
+
+class _CopyOnAttachStep:
+    """Shady Spectacles: as it is attached, its controller chooses another friendly unit (not a target: an "as"
+    effect, CR 355.1) and the equipped unit becomes a copy of that unit's copyable traits (CR 479.1.b.1) while the
+    gear stays attached to it (Game._detach_raw ends it)."""
+
+    def _state(self, game, ctx):
+        gear, unit, stamp = ctx.vars["__copy_attach"]
+        g, u = game.objects.get(gear), game.objects.get(unit)
+        if g is None or u is None or g.zone != "board" or u.zone != "board" or g.attached_to != unit \
+                or u.entered_stamp != stamp:
+            return None
+        return gear, unit
+
+    def run(self, game, ctx):
+        st = self._state(game, ctx)
+        if st is None:
+            return None
+        gear, unit = st
+        opts = [x for x, o in game.board_items() if x != unit and o.controller == ctx.controller and game.is_unit(x)]
+        if not opts:
+            return None
+        return Decision(ctx.controller, "choose", opts, out="__copy_model", labels=[game.label(x) for x in opts],
+                        info={"label": f"{game.label(unit)} becomes a copy of which friendly unit?", "source": gear})
+
+    def resume(self, game, ctx, choice):
+        st = self._state(game, ctx)
+        m = game.objects.get(choice)
+        if st is None or m is None or m.zone != "board":
+            return None
+        gear, unit = st
+        u = game.objects[unit]
+        model = m.base_defn()                     # copyable traits: printed, or copied if it is itself a copy
+        u.temp[("copy_attach", gear)] = (model, u.copy_of)
+        u.copy_of = model
+        u.chars_cache = None
+        game.restruct()
+        game.log("copy", uid=unit, model=choice, name=model.name)
+        game.dirty = True
+        return None
 
 
 class _OptionalReplacementStep:

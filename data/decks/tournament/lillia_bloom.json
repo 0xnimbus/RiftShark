@@ -1,5 +1,5 @@
 {
- "name": "Bashful Bloom (Redik, 5th Budapest Showdown - Main event)",
+ "name": "Bashful Bloom (Subops Peninha, 2nd Convergence V)",
  "legend": "UNL-189",
  "champion": "UNL-082",
  "main": [
@@ -29,8 +29,8 @@
    "count": 2
   },
   {
-   "id": "RAD-035",
-   "name": "Invigorating Bloom",
+   "id": "SFD-052",
+   "name": "Heart of Dark Ice",
    "count": 1
   },
   {
@@ -41,7 +41,7 @@
   {
    "id": "OGN-045",
    "name": "Defy",
-   "count": 3
+   "count": 2
   },
   {
    "id": "RAD-034",
@@ -74,6 +74,11 @@
    "count": 3
   },
   {
+   "id": "UNL-190",
+   "name": "Lilting Lullaby",
+   "count": 1
+  },
+  {
    "id": "UNL-083",
    "name": "Smoke and Mirrors",
    "count": 3
@@ -90,16 +95,16 @@
  },
  "battlefields": [
   "UNL-205",
-  "UNL-209",
+  "SFD-215",
   "SFD-217"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-lillia-bashful-bloom-369329",
-  "player": "Redik",
-  "placement": 5,
-  "tournament": "Budapest Showdown - Main event",
-  "players": 545,
-  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-lillia-bashful-bloom-377531",
+  "player": "Subops Peninha",
+  "placement": 2,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
   "set": "Radiance",
   "sideboard": [
    [
@@ -115,10 +120,6 @@
     1
    ],
    [
-    "Lilting Lullaby",
-    1
-   ],
-   [
     "Not So Fast",
     1
    ],
@@ -129,6 +130,10 @@
    [
     "Tomb-Raider Barbara",
     2
+   ],
+   [
+    "Astral Heron",
+    1
    ],
    [
     "Unchecked Power",

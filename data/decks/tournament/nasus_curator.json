@@ -1,22 +1,27 @@
 {
- "name": "Curator of the Sands (Wojtek, 6th Budapest Showdown - Main event)",
+ "name": "Curator of the Sands (2AM AlyGu_25, 3rd Convergence V)",
  "legend": "VEN-145",
  "champion": "VEN-046A",
  "main": [
   {
-   "id": "VEN-043",
-   "name": "Steel Paws",
-   "count": 3
-  },
-  {
    "id": "UNL-221",
    "name": "Lonely Poro",
+   "count": 2
+  },
+  {
+   "id": "OGN-103",
+   "name": "Ravenbloom Student",
    "count": 3
   },
   {
    "id": "UNL-053",
    "name": "Scuttle Crab",
    "count": 3
+  },
+  {
+   "id": "OGN-075",
+   "name": "Tasty Faefolk",
+   "count": 1
   },
   {
    "id": "OGN-116",
@@ -31,7 +36,7 @@
   {
    "id": "SFD-080",
    "name": "Bellows Breath",
-   "count": 3
+   "count": 2
   },
   {
    "id": "OGN-043",
@@ -44,14 +49,24 @@
    "count": 3
   },
   {
+   "id": "OGN-046",
+   "name": "En Garde",
+   "count": 1
+  },
+  {
    "id": "RAD-029",
    "name": "Life from Stone",
+   "count": 1
+  },
+  {
+   "id": "OGN-095",
+   "name": "Stupefy",
    "count": 3
   },
   {
-   "id": "OGN-104",
-   "name": "Retreat",
-   "count": 3
+   "id": "VEN-031",
+   "name": "Twilight Shroud",
+   "count": 1
   },
   {
    "id": "OGN-058",
@@ -61,17 +76,22 @@
   {
    "id": "VEN-066",
    "name": "Temporal Breach",
-   "count": 3
+   "count": 2
   },
   {
    "id": "UNL-042",
    "name": "Back Off",
-   "count": 1
+   "count": 2
   },
   {
    "id": "OGN-047",
    "name": "Find Your Center",
    "count": 3
+  },
+  {
+   "id": "OGN-083",
+   "name": "Consult the Past",
+   "count": 1
   },
   {
    "id": "OGN-122",
@@ -80,26 +100,38 @@
   }
  ],
  "runes": {
-  "calm": 4,
-  "mind": 8
+  "calm": 6,
+  "mind": 6
  },
  "battlefields": [
-  "SFD-209",
   "SFD-216",
-  "OGN-287"
+  "OGN-287",
+  "OGN-289"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-369330",
-  "player": "Wojtek",
-  "placement": 6,
-  "tournament": "Budapest Showdown - Main event",
-  "players": 545,
-  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-377532",
+  "player": "2AM AlyGu_25",
+  "placement": 3,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
   "set": "Radiance",
   "sideboard": [
    [
+    "Bellows Breath",
+    1
+   ],
+   [
+    "Charm",
+    1
+   ],
+   [
+    "Decree of Focus",
+    1
+   ],
+   [
     "Decree of Insight",
-    2
+    1
    ],
    [
     "Hush",
@@ -108,10 +140,6 @@
    [
     "Twilight Shroud",
     1
-   ],
-   [
-    "Not So Fast",
-    2
    ],
    [
     "Tomb-Raider Barbara",

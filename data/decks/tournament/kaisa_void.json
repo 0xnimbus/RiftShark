@@ -1,16 +1,11 @@
 {
- "name": "Kai'Sa, Daughter of the Void (darkchri99, 6th Demacia League Bologna - [Post-Ban Meta])",
+ "name": "Kai'Sa, Daughter of the Void (NBC Prohell, 4th Convergence V)",
  "legend": "OPP-247",
  "champion": "OGN-039",
  "main": [
   {
    "id": "SFD-069",
    "name": "Plundering Poro",
-   "count": 3
-  },
-  {
-   "id": "OGN-096",
-   "name": "Watchful Sentry",
    "count": 3
   },
   {
@@ -21,12 +16,12 @@
   {
    "id": "OGN-087",
    "name": "Lecturing Yordle",
-   "count": 3
+   "count": 2
   },
   {
    "id": "OGN-012",
    "name": "Noxus Hopeful",
-   "count": 2
+   "count": 3
   },
   {
    "id": "SFD-021",
@@ -41,7 +36,7 @@
   {
    "id": "RAD-060",
    "name": "The Empyrean",
-   "count": 2
+   "count": 3
   },
   {
    "id": "SFD-080",
@@ -59,14 +54,14 @@
    "count": 3
   },
   {
+   "id": "VEN-003",
+   "name": "Brittle Steel",
+   "count": 1
+  },
+  {
    "id": "OGN-029",
    "name": "Falling Star",
    "count": 3
-  },
-  {
-   "id": "OGN-008",
-   "name": "Get Excited!",
-   "count": 1
   },
   {
    "id": "OGN-093",
@@ -79,9 +74,14 @@
    "count": 1
   },
   {
+   "id": "VEN-012",
+   "name": "Perfect Execution",
+   "count": 1
+  },
+  {
    "id": "OGN-014",
    "name": "Sky Splitter",
-   "count": 1
+   "count": 2
   },
   {
    "id": "OGN-122",
@@ -95,16 +95,16 @@
  },
  "battlefields": [
   "UNL-212",
-  "SFD-216",
+  "OGN-291",
   "OGN-296"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-kai-sa-daughter-of-the-void-361457",
-  "player": "darkchri99",
-  "placement": 6,
-  "tournament": "Demacia League Bologna - [Post-Ban Meta]",
-  "players": 406,
-  "date": "2026-11-22",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-kai-sa-daughter-of-the-void-377533",
+  "player": "NBC Prohell",
+  "placement": 4,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
   "set": "Radiance",
   "sideboard": [
    [
@@ -113,7 +113,7 @@
    ],
    [
     "Brittle Steel",
-    2
+    1
    ],
    [
     "Get Excited!",
@@ -128,15 +128,19 @@
     2
    ],
    [
+    "Thermo Beam",
+    1
+   ],
+   [
     "Ferrous Forerunner",
     1
    ],
    [
-    "Singularity",
+    "Icathian Rain",
     1
    ],
    [
-    "The Empyrean",
+    "Unchecked Power",
     1
    ]
   ]

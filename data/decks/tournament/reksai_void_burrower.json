@@ -1,5 +1,5 @@
 {
- "name": "Void Burrower (MICE Ramekiano, 1st Radiance Standard Challenge Sunday - RC Stuttgart)",
+ "name": "Void Burrower (Tomas Rodrigues, 16th Convergence V)",
  "legend": "SFD-243",
  "champion": "SFD-029",
  "main": [
@@ -9,6 +9,11 @@
    "count": 3
   },
   {
+   "id": "UNL-225",
+   "name": "Daring Poro",
+   "count": 1
+  },
+  {
    "id": "UNL-002",
    "name": "Inferna",
    "count": 3
@@ -16,27 +21,32 @@
   {
    "id": "RAD-005",
    "name": "Lingering Animus",
-   "count": 2
+   "count": 1
   },
   {
    "id": "VEN-128",
    "name": "Noxian Emissary",
-   "count": 3
+   "count": 1
   },
   {
    "id": "RAD-003",
    "name": "Bilgewater Tracker",
-   "count": 3
+   "count": 2
   },
   {
    "id": "OGN-211",
    "name": "Faithful Manufactor",
-   "count": 3
+   "count": 2
   },
   {
    "id": "RAD-119",
    "name": "Hunting Dog",
    "count": 3
+  },
+  {
+   "id": "SFD-025",
+   "name": "Rengar, Pouncing",
+   "count": 1
   },
   {
    "id": "OGN-012",
@@ -47,6 +57,16 @@
    "id": "SFD-175",
    "name": "Undertitan",
    "count": 3
+  },
+  {
+   "id": "RAD-116",
+   "name": "Concert Poster",
+   "count": 1
+  },
+  {
+   "id": "SFD-022",
+   "name": "Long Sword",
+   "count": 1
   },
   {
    "id": "SFD-003",
@@ -69,27 +89,32 @@
    "count": 3
   },
   {
+   "id": "VEN-116",
+   "name": "Dragon Form",
+   "count": 1
+  },
+  {
    "id": "OGN-221",
    "name": "Imperial Decree",
    "count": 3
   }
  ],
  "runes": {
-  "fury": 6,
-  "order": 6
+  "fury": 7,
+  "order": 5
  },
  "battlefields": [
+  "RAD-159",
   "UNL-210",
-  "SFD-216",
   "OGN-291"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-reksai-void-burrower-347836",
-  "player": "MICE Ramekiano",
-  "placement": 1,
-  "tournament": "Radiance Standard Challenge Sunday - RC Stuttgart",
-  "players": 1208,
-  "date": "2026-11-08",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-reksai-void-burrower-377546",
+  "player": "Tomas Rodrigues",
+  "placement": 16,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
   "set": "Radiance",
   "sideboard": [
    [
@@ -98,15 +123,23 @@
    ],
    [
     "Decree of Unity",
-    3
+    2
    ],
    [
     "Salvage",
+    1
+   ],
+   [
+    "Grim Apothecary",
     2
    ],
    [
     "Pyke, Dockside Butcher",
-    3
+    2
+   ],
+   [
+    "Shimmering Swimmer",
+    1
    ]
   ]
  }

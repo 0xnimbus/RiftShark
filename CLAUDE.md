@@ -63,6 +63,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   and added Ornn (ornn_forge, 1st), Lillia (lillia_bloom, 5th), Akali (akali_rogue, 9th), Riven (riven_exile, 13th:
   Riven, The Exile legend is legal, only Riven, Broken Blade is banned) and Diana (diana_scorn, 16th); 16 active decks,
   spec tools/deckspecs/radiance_2026-11-30_budapest.json. Smoke and Mirrors hand-scripted (cards_manual.py).
+  2026-12-09 (Chrome was offline Dec 1-8): Convergence V (269, 2026-12-06, the only new post-ban qualifier; Korea Major
+  and Taiwan RQ were Origins/Spiritforged formats) replaced Lillia (2nd), Nasus (3rd), Kai'Sa (4th), and Viktor (13th)
+  and Rek'Sai (16th), whose lists were pre-ban event lists; added Fiora (fiora_duelist, 1st). 17 active decks, spec
+  tools/deckspecs/radiance_2026-12-09_convergence5.json. Scripted: Risen Altar (`Game.ability_cost_variants`: Empower
+  abilities of the altar controller's units there pay [1] or [A] less, the payer's pick), Shady Spectacles (copy as it
+  is attached, any attach path: `Game.do_attach` -> `_CopyOnAttachStep`, reverted in `_detach_raw`), Shepherd's
+  Heirloom (its "[Equip] — Spend 1 XP" line was reported unparsed though the keyword already paid it).
 - `data/decks/tournament/`: (pre-ban history) 12 decks (Rek'Sai added 2026-11-06 13:15; Sett added 2026-11-11 from Nation Clash Saturday, which now has individual ranks; specs in tools/deckspecs/radiance_2026-11.json). Top Radiance lists (Riven 1st CoolStuffCon Orlando $25k; Kai'Sa 3rd Convergence IV) from
   riftdecks.com qualifying events (3 relevance stars, 256+ players). Derrick wants these refreshed daily and every
   relevant legend covered eventually; Kai'Sa vs Riven is the matchup he cares about now.

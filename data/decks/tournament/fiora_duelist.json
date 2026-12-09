@@ -1,0 +1,130 @@
+{
+ "name": "Fiora, Grand Duelist (Jouwwi, 1st Convergence V)",
+ "legend": "OPP-205",
+ "champion": "OGN-232",
+ "main": [
+  {
+   "id": "OGN-136",
+   "name": "Pit Rookie",
+   "count": 3
+  },
+  {
+   "id": "VEN-185",
+   "name": "Kayle, Justified",
+   "count": 3
+  },
+  {
+   "id": "UNL-097",
+   "name": "Kinkou Initiate",
+   "count": 2
+  },
+  {
+   "id": "UNL-116",
+   "name": "Poppy, Paragon",
+   "count": 2
+  },
+  {
+   "id": "UNL-120A",
+   "name": "Rengar, Trophy Hunter",
+   "count": 3
+  },
+  {
+   "id": "UNL-179",
+   "name": "Rift Herald",
+   "count": 3
+  },
+  {
+   "id": "RAD-137",
+   "name": "Mordekaiser, Dominating",
+   "count": 3
+  },
+  {
+   "id": "UNL-118",
+   "name": "Elder Dragon",
+   "count": 2
+  },
+  {
+   "id": "UNL-161",
+   "name": "Divining Shells",
+   "count": 2
+  },
+  {
+   "id": "RAD-087",
+   "name": "Portable Portal",
+   "count": 2
+  },
+  {
+   "id": "UNL-158",
+   "name": "Shepherd's Heirloom",
+   "count": 3
+  },
+  {
+   "id": "SFD-097",
+   "name": "Punch First",
+   "count": 3
+  },
+  {
+   "id": "UNL-173",
+   "name": "Sacrifice",
+   "count": 3
+  },
+  {
+   "id": "SFD-206",
+   "name": "Riposte",
+   "count": 3
+  },
+  {
+   "id": "VEN-083",
+   "name": "Rampage",
+   "count": 2
+  }
+ ],
+ "runes": {
+  "body": 7,
+  "order": 5
+ },
+ "battlefields": [
+  "RAD-164",
+  "VEN-163",
+  "SFD-218"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-fiora-grand-duelist-377530",
+  "player": "Jouwwi",
+  "placement": 1,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Decree of Strength",
+    2
+   ],
+   [
+    "Repulse",
+    2
+   ],
+   [
+    "Sabotage",
+    1
+   ],
+   [
+    "Rampage",
+    1
+   ],
+   [
+    "Stalwart Goatherd",
+    2
+   ],
+   [
+    "Poppy, Paragon",
+    1
+   ],
+   [
+    "The Ruination",
+    1
+   ]
+  ]
+ }
+}

@@ -252,3 +252,72 @@ def test_smoke_and_mirrors_without_temporary_only_draws(db, decks):
     _play_smoke(g, a, b, sm)
     assert g.objects[a].location == ("bf", 0) and g.objects[b].location == ("base", 0)
     assert len(g.players[0].hand) == hand
+
+
+def _clear_bf(g, i, controller=0):
+    loc = ("bf", i)
+    for u in list(g.units_at(loc)):
+        g._to_zone(g.objects[u], "trash")
+    g.set_bf_controller(i, controller)
+    return loc
+
+
+def test_shepherds_heirloom_fully_scripted(db):
+    c = db.card("Shepherd's Heirloom")
+    assert c.script_status == "auto"
+    eq = next(a for a in c.abilities if getattr(a, "is_equip", False))
+    assert eq.cost.get("xp") == 1
+
+
+def test_risen_altar_empower_costs_1_or_any_less_here(db, decks):
+    assert db.card("Risen Altar").script_status == "manual"
+    g = main_phase(db, decks)
+    loc = _clear_bf(g, 0)
+    g.objects[g.battlefields[0].uid].defn = db.card("Risen Altar")
+    g.restruct()
+    sa = put(g, db, 0, "Serene Ascetic", loc)
+    ab = next(a for a in g.abilities(sa) if a.is_empower)
+    assert sorted(e for e, _ in g.ability_cost_variants(ab, sa, 3, [])) == [2]
+    other = put(g, db, 0, "Serene Ascetic", ("base", 0), exclude=(sa,))
+    assert g.ability_cost_variants(ab, other, 3, []) == [(3, [])]          # only units here
+    assert len(g.ability_cost_variants(ab, sa, 1, ["calm"])) == 2         # [1] less or [A] less: the payer's pick
+    g.set_bf_controller(0, 1)
+    assert g.ability_cost_variants(ab, sa, 3, []) == [(3, [])]             # "your units": the altar's controller
+    # activation with exactly 2 Energy available pays the reduced cost
+    g.set_bf_controller(0, 0)
+    runes = g.players[0].runes
+    for r in runes:
+        g.objects[r].exhausted = True
+    for r in runes[:2]:
+        g.objects[r].exhausted = False
+    g.bump()
+    d = g.run()
+    act = next(o for o in d.options if o[0] == "activate" and o[1] == sa)
+    g.choose(act)
+    _settle(g)
+    assert g.objects[sa].empowered
+
+
+def test_shady_spectacles_copies_while_attached(db, decks):
+    assert db.card("Shady Spectacles").script_status == "manual"
+    g = main_phase(db, decks)
+    unit = put(g, db, 0, "Pit Rookie", ("base", 0))
+    model = put(g, db, 0, "Serene Ascetic", ("base", 0), exclude=(unit,))
+    sp = put(g, db, 0, "Shady Spectacles", ("base", 0), exclude=(unit, model))
+    g.bump()
+    d = g.run()
+    act = next(o for o in d.options if o[0] == "activate" and o[1] == sp)
+    g.choose(act)
+    seen = []
+
+    def pick(d):
+        if d.kind == "choose" and model in d.options and d.info.get("source") == sp:
+            seen.append(list(d.options))
+            return model
+        return unit if unit in d.options and d.kind != "action" else None
+    _settle(g, pick=pick)
+    assert g.objects[sp].attached_to == unit
+    assert seen and unit not in seen[0]                                   # "another friendly unit"
+    assert g.chars(unit).name == "Serene Ascetic" and g.chars(unit).might == db.card("Serene Ascetic").might
+    g.do_detach(sp)
+    assert g.chars(unit).name == "Pit Rookie"

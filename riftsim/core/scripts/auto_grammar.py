@@ -1895,6 +1895,8 @@ def _script_line(defn, line, cond=None):
     kwflags = set(f.split(" ")[0] for f in flags)
     if not body:
         return []        # pure keyword line
+    if "equip" in kwflags and re.match(r"spend \d+ xp\.?(\s*\(.*\))?$", body.strip(), re.I):
+        return []        # "[Equip] — Spend N XP": the keyword's own cost (scripts.keyword_abilities reads it)
     timing = "reaction" if "reaction" in kwflags else ("action" if "action" in kwflags else "main")
     bl = body.lower()
     # deathknell

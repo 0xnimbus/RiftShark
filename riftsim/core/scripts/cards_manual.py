@@ -453,3 +453,20 @@ def wildclaw_shaman(defn):
                                O.Choose(buffed, out="__bu", targeted=False, label="spend a buff from"),
                                O.SpendBuff(Ref("__bu"), out="__spent")],
                       label=defn.name, source_text=defn.text)]
+
+
+@script("Risen Altar")
+def risen_altar(defn):
+    # [Empower] costs of your units here cost [1] or [A] less.
+    # Not the Empower keyword (scripts.empower_costs skips this line): the controller's units at this battlefield get
+    # one "[1] or [A] less" pick on their Empower abilities (Game.ability_cost_variants).
+    return [Static("self", "rule", ("empower_cost_less_here",), label=defn.name, source_text=defn.text)]
+
+
+@script("Shady Spectacles")
+def shady_spectacles(defn):
+    # [Equip] [1][Order] (keyword, kept)
+    # As this is attached to a unit, choose another friendly unit. The equipped unit becomes a copy of that unit for
+    # as long as this is attached to it.  -> Game.do_attach (_CopyOnAttachStep) for every way it gets attached.
+    defn.keywords["copy_on_attach"] = True
+    return {"abilities": [], "replace": False}

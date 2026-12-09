@@ -238,6 +238,13 @@ class _FinalizeCosts(Instr):
         # Ezreal, Prodigy: each paid optional cost is [1] or [A] less, the player's pick, so every combination's plans
         # are offered (the first is the standard one)
         totals = [(e, p)]
+        if it.cost.get("variants"):                # Risen Altar: the base cost is [1] or [A] less, the payer's pick
+            base_e = max(0, it.cost["energy"] - ctx.vars.get("__cost_reduce", 0))
+            rest = list(p)
+            for d in it.cost["power"]:
+                rest.remove(d)
+            totals = [(e - base_e + max(0, ve - ctx.vars.get("__cost_reduce", 0)), rest + list(vp))
+                      for ve, vp in it.cost["variants"]]
         for name, vs in ctx.vars.get("__cost_variants", {}).items():
             if len(vs) <= 1 or name not in ctx.vars["__costs"]:
                 continue
@@ -1523,8 +1530,13 @@ class FlowMixin:
     def optional_cost_variants(self, p, energy, power):
         """Every cost an optional additional cost can come to under Ezreal, Prodigy's "[1] or [A] less" (the player
         chooses per source, so a [1][C] Accelerate can cost [C] or [1]). First: power reduced when there is power."""
+        return self.one_or_any_less_variants(energy, power, len(self.rules("optional_cost_reduce", player=p)))
+
+    def one_or_any_less_variants(self, energy, power, n):
+        """Every cost `n` separate "[1] or [A] less" reductions can give (each one the payer's pick; [A] less takes
+        one Power symbol of any domain, CR 356.4.f). First: power reduced when there is power."""
         out = [(energy, list(power))]
-        for _ in self.rules("optional_cost_reduce", player=p):
+        for _ in range(n):
             nxt = []
             for e, pw in out:
                 cands = []
@@ -2207,8 +2219,12 @@ class FlowMixin:
         e = self.ability_energy(ab, uid, best=True)
         pw = list(cost.get("power", ()))
         pw = [payment.own_power(o.base_defn().domains) if d == "C" else d for d in pw]
-        if not self.can_pay(p, e, pw, purpose={"kind": "ability", "types": set(self.chars(uid).types), "uid": uid}):
+        purpose = {"kind": "ability", "types": set(self.chars(uid).types), "uid": uid}
+        variants = self.ability_cost_variants(ab, uid, e, pw)
+        ok = [(ve, vp) for ve, vp in variants if self.can_pay(p, ve, vp, purpose=purpose)]
+        if not ok:
             return False
+        e, pw = ok[0]
         if ab.targets:
             ctx = Context(p, uid, here=o.place)
             ctx.vars["__base_cost"] = (e, pw, {"kind": "ability", "types": set(self.chars(uid).types), "uid": uid})
@@ -2467,6 +2483,9 @@ class FlowMixin:
         cost = ab.cost
         pw = [payment.own_power(o.base_defn().domains) if d == "C" else d for d in cost.get("power", ())]
         c = {"energy": self.ability_energy(ab, uid), "power": pw}
+        variants = self.ability_cost_variants(ab, uid, c["energy"], pw)
+        if variants != [(c["energy"], pw)]:
+            c["variants"] = variants
         if cost.get("exhaust"):
             c["exhaust"] = uid
         if cost.get("kill_self"):
@@ -2496,6 +2515,19 @@ class FlowMixin:
         self.passes = 0
         self.priority = p
         self.dirty = True
+
+    def ability_cost_variants(self, ab, uid, energy, power):
+        """The costs an activated ability can be paid with: Risen Altar ("[Empower] costs of your units here cost [1]
+        or [A] less") gives its controller's units there one "[1] or [A] less" choice on their Empower abilities."""
+        n = 0
+        o = self.objects[uid]
+        if ab.is_empower and o.zone == "board" and o.location is not None and o.location[0] == "bf":
+            bf = self.battlefields[o.location[1]]
+            if bf.controller == o.controller:
+                n = sum(1 for src, _ in self.rules("empower_cost_less_here") if self.objects[src].place == o.location)
+        if not n:
+            return [(energy, list(power))]
+        return self.one_or_any_less_variants(energy, power, n)
 
     def ability_energy(self, ab, uid, best=False):
         """Energy cost of an activated ability, after the ability's own reduction ("costs [1] less for each ...").

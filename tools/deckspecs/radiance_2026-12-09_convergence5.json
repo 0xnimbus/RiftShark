@@ -1,0 +1,914 @@
+{
+ "fiora_duelist": {
+  "player": "Jouwwi",
+  "placement": 1,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-fiora-grand-duelist-377530",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Fiora, Grand Duelist"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Fiora, Victorious"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Pit Rookie"
+    ],
+    [
+     3,
+     "Kayle, Justified"
+    ],
+    [
+     2,
+     "Kinkou Initiate"
+    ],
+    [
+     2,
+     "Poppy, Paragon"
+    ],
+    [
+     3,
+     "Rengar, Trophy Hunter"
+    ],
+    [
+     3,
+     "Rift Herald"
+    ],
+    [
+     3,
+     "Mordekaiser, Dominating"
+    ],
+    [
+     2,
+     "Elder Dragon"
+    ]
+   ],
+   "GEAR": [
+    [
+     2,
+     "Divining Shells"
+    ],
+    [
+     2,
+     "Portable Portal"
+    ],
+    [
+     3,
+     "Shepherd's Heirloom"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Punch First"
+    ],
+    [
+     3,
+     "Sacrifice"
+    ],
+    [
+     3,
+     "Riposte"
+    ],
+    [
+     2,
+     "Rampage"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Packed Amphitheater"
+    ],
+    [
+     1,
+     "Risen Altar"
+    ],
+    [
+     1,
+     "Sunken Temple"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Body Rune"
+    ],
+    [
+     5,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Strength"
+   ],
+   [
+    2,
+    "Repulse"
+   ],
+   [
+    1,
+    "Sabotage"
+   ],
+   [
+    1,
+    "Rampage"
+   ],
+   [
+    2,
+    "Stalwart Goatherd"
+   ],
+   [
+    1,
+    "Poppy, Paragon"
+   ],
+   [
+    1,
+    "The Ruination"
+   ]
+  ]
+ },
+ "lillia_bloom": {
+  "player": "Subops Peninha",
+  "placement": 2,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-lillia-bashful-bloom-377531",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Lillia, Bashful Bloom"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Lillia, Fae Fawn"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Ravenbloom Student"
+    ],
+    [
+     2,
+     "Scuttle Crab"
+    ],
+    [
+     3,
+     "Irelia, Fervent"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Frigid Jewel"
+    ],
+    [
+     2,
+     "Sprite Fountain"
+    ],
+    [
+     1,
+     "Heart of Dark Ice"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Charm"
+    ],
+    [
+     2,
+     "Defy"
+    ],
+    [
+     3,
+     "Hunker Down"
+    ],
+    [
+     3,
+     "Life from Stone"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     1,
+     "Twilight Shroud"
+    ],
+    [
+     2,
+     "Battle Preparations"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     1,
+     "Lilting Lullaby"
+    ],
+    [
+     3,
+     "Smoke and Mirrors"
+    ],
+    [
+     2,
+     "Consult the Past"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Abandoned Hall"
+    ],
+    [
+     1,
+     "Ravenbloom Conservatory"
+    ],
+    [
+     1,
+     "Seat of Power"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Calm Rune"
+    ],
+    [
+     5,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Focus"
+   ],
+   [
+    1,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    1,
+    "Not So Fast"
+   ],
+   [
+    1,
+    "Janna, Savior"
+   ],
+   [
+    2,
+    "Tomb-Raider Barbara"
+   ],
+   [
+    1,
+    "Astral Heron"
+   ],
+   [
+    1,
+    "Unchecked Power"
+   ]
+  ]
+ },
+ "nasus_curator": {
+  "player": "2AM AlyGu_25",
+  "placement": 3,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-377532",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Nasus, Curator of the Sands"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Nasus, Ascended"
+    ]
+   ],
+   "UNIT": [
+    [
+     2,
+     "Lonely Poro"
+    ],
+    [
+     3,
+     "Ravenbloom Student"
+    ],
+    [
+     3,
+     "Scuttle Crab"
+    ],
+    [
+     1,
+     "Tasty Faefolk"
+    ],
+    [
+     3,
+     "Thousand-Tailed Watcher"
+    ],
+    [
+     3,
+     "The Empyrean"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Bellows Breath"
+    ],
+    [
+     1,
+     "Charm"
+    ],
+    [
+     3,
+     "Defy"
+    ],
+    [
+     1,
+     "En Garde"
+    ],
+    [
+     1,
+     "Life from Stone"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     1,
+     "Twilight Shroud"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     2,
+     "Temporal Breach"
+    ],
+    [
+     2,
+     "Back Off"
+    ],
+    [
+     3,
+     "Find Your Center"
+    ],
+    [
+     1,
+     "Consult the Past"
+    ],
+    [
+     1,
+     "Time Warp"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Rockfall Path"
+    ],
+    [
+     1,
+     "Sigil of the Storm"
+    ],
+    [
+     1,
+     "Targon's Peak"
+    ]
+   ],
+   "RUNES": [
+    [
+     6,
+     "Calm Rune"
+    ],
+    [
+     6,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Bellows Breath"
+   ],
+   [
+    1,
+    "Charm"
+   ],
+   [
+    1,
+    "Decree of Focus"
+   ],
+   [
+    1,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Hush"
+   ],
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    2,
+    "Tomb-Raider Barbara"
+   ],
+   [
+    1,
+    "Unchecked Power"
+   ],
+   [
+    1,
+    "Vilemaw"
+   ]
+  ]
+ },
+ "kaisa_void": {
+  "player": "NBC Prohell",
+  "placement": 4,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-kai-sa-daughter-of-the-void-377533",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Kai'sa, Daughter of the Void"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Kai'Sa, Survivor"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Plundering Poro"
+    ],
+    [
+     3,
+     "Bilgewater Tracker"
+    ],
+    [
+     2,
+     "Lecturing Yordle"
+    ],
+    [
+     3,
+     "Noxus Hopeful"
+    ],
+    [
+     2,
+     "Ferrous Forerunner"
+    ],
+    [
+     3,
+     "Thousand-Tailed Watcher"
+    ],
+    [
+     3,
+     "The Empyrean"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Bellows Breath"
+    ],
+    [
+     3,
+     "Hextech Ray"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     1,
+     "Brittle Steel"
+    ],
+    [
+     3,
+     "Falling Star"
+    ],
+    [
+     2,
+     "Smoke Screen"
+    ],
+    [
+     1,
+     "Temporal Breach"
+    ],
+    [
+     1,
+     "Perfect Execution"
+    ],
+    [
+     2,
+     "Sky Splitter"
+    ],
+    [
+     2,
+     "Time Warp"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Frozen Fortress"
+    ],
+    [
+     1,
+     "The Candlelit Sanctum"
+    ],
+    [
+     1,
+     "Void Gate"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Fury Rune"
+    ],
+    [
+     5,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Brittle Steel"
+   ],
+   [
+    1,
+    "Get Excited!"
+   ],
+   [
+    1,
+    "Sprite Fountain"
+   ],
+   [
+    2,
+    "Pickpocket"
+   ],
+   [
+    1,
+    "Thermo Beam"
+   ],
+   [
+    1,
+    "Ferrous Forerunner"
+   ],
+   [
+    1,
+    "Icathian Rain"
+   ],
+   [
+    1,
+    "Unchecked Power"
+   ]
+  ]
+ },
+ "viktor_herald": {
+  "player": "Sergey Sonkin",
+  "placement": 13,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-viktor-herald-of-the-arcane-377542",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Viktor, Herald of the Arcane"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Viktor, Leader"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Soaring Scout"
+    ],
+    [
+     3,
+     "Black Rose Dignitary"
+    ],
+    [
+     2,
+     "Escaped Grayback"
+    ],
+    [
+     3,
+     "Thousand-Tailed Watcher"
+    ],
+    [
+     3,
+     "Rift Herald"
+    ],
+    [
+     3,
+     "The Empyrean"
+    ],
+    [
+     3,
+     "Mordekaiser, Dominating"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Shady Spectacles"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Bellows Breath"
+    ],
+    [
+     2,
+     "Sacrifice"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     3,
+     "Hidden Blade"
+    ],
+    [
+     3,
+     "Temporal Breach"
+    ],
+    [
+     3,
+     "Sprite Burst"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Forbidding Waste"
+    ],
+    [
+     1,
+     "Ruined Monastery"
+    ],
+    [
+     1,
+     "Threshold of the Gray"
+    ]
+   ],
+   "RUNES": [
+    [
+     5,
+     "Mind Rune"
+    ],
+    [
+     7,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Bellows Breath"
+   ],
+   [
+    1,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Salvage"
+   ],
+   [
+    1,
+    "Turn to Dust"
+   ],
+   [
+    1,
+    "Dragon Form"
+   ],
+   [
+    2,
+    "Pickpocket"
+   ],
+   [
+    1,
+    "Wages of Pain"
+   ],
+   [
+    2,
+    "Imperial Decree"
+   ]
+  ]
+ },
+ "reksai_void_burrower": {
+  "player": "Tomas Rodrigues",
+  "placement": 16,
+  "tournament": "Convergence V",
+  "players": 269,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-reksai-void-burrower-377546",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Reksai, Void Burrower"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Rek'Sai, Breacher"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Carrion Dredger"
+    ],
+    [
+     1,
+     "Daring Poro"
+    ],
+    [
+     3,
+     "Inferna"
+    ],
+    [
+     1,
+     "Lingering Animus"
+    ],
+    [
+     1,
+     "Noxian Emissary"
+    ],
+    [
+     2,
+     "Bilgewater Tracker"
+    ],
+    [
+     2,
+     "Faithful Manufactor"
+    ],
+    [
+     3,
+     "Hunting Dog"
+    ],
+    [
+     1,
+     "Rengar, Pouncing"
+    ],
+    [
+     3,
+     "Noxus Hopeful"
+    ],
+    [
+     3,
+     "Undertitan"
+    ]
+   ],
+   "GEAR": [
+    [
+     1,
+     "Concert Poster"
+    ],
+    [
+     1,
+     "Long Sword"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Blood Rush"
+    ],
+    [
+     2,
+     "Cleave"
+    ],
+    [
+     3,
+     "Cull the Weak"
+    ],
+    [
+     3,
+     "Falling Star"
+    ],
+    [
+     1,
+     "Dragon Form"
+    ],
+    [
+     3,
+     "Imperial Decree"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Black Rose Sanctum"
+    ],
+    [
+     1,
+     "Forbidding Waste"
+    ],
+    [
+     1,
+     "The Candlelit Sanctum"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Fury Rune"
+    ],
+    [
+     5,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Rage"
+   ],
+   [
+    2,
+    "Decree of Unity"
+   ],
+   [
+    1,
+    "Salvage"
+   ],
+   [
+    2,
+    "Grim Apothecary"
+   ],
+   [
+    2,
+    "Pyke, Dockside Butcher"
+   ],
+   [
+    1,
+    "Shimmering Swimmer"
+   ]
+  ]
+ }
+}
