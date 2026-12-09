@@ -175,7 +175,7 @@ def nasus_legend(defn):
     return [Triggered(big_play, [O.May([
         O.If(lambda g, c: not g.objects[c.source].exhausted, [
             O.Exhaust(Ref("self")),
-            O.Choose(Sel("rune", side="friendly", exhausted=True), out="__r", n=2, up_to=True, targeted=False),
+            O.Choose(Sel("rune", side="friendly", exhausted=True), out="__r", n=2, up_to=True),   # runes are public: targets (CR 355.10)
             O.Ready(Ref("__r"))])], label="exhaust Nasus to ready up to 2 runes")],
         label=defn.name, source_text=defn.text)]
 

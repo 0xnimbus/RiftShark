@@ -1028,7 +1028,8 @@ def parse_sentence(s, state):
         return ins + [O.ToHand(ref)]
     m = re.match(r"return (.+?) from your trash to your hand$", sl)
     if m:
-        ins, ref, _ = choose(m.group(1) + " from your trash", _next_out(state), targeted=False)
+        # the trash is public, so the card is a target (CR 355.10.a: "Return a unit from your trash to your hand")
+        ins, ref, _ = choose(m.group(1) + " from your trash", _next_out(state))
         return ins + [O.ToHand(ref)]
     m = re.match(r"play an? (\d+) \[m\] (\w[\w ]*?) unit token(?: (.*))?$", sl)
     if m:

@@ -595,6 +595,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   2026-12-08 15:20: Veiled Temple (Ornn list: "When you conquer here, you may ready a friendly gear ...") chose the gear
   untargeted; it is a public object named in the text and not a cost, so a target (CR 355.10), still chosen as the
   trigger goes on the chain. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-09 10:20: a scan of untargeted choices of public objects outside costs found the auto "return a <card> from your
+  trash to your hand" (Aspiring Engineer in the Ornn list, Morbid Return, Cemetery Attendant, Guardian of the Passage;
+  CR 355.10.a's own example) and Nasus, Curator of the Sands' "ready up to 2 runes" (Nasus list) untargeted; both are
+  targets now (chosen as the item goes on the chain). Left: Weaponmaster's Equipment pick (keyword rule), costs, other
+  trash plays (Last Rites, Spectral Matron, Annie, Stubborn). Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
