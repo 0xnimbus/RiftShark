@@ -4018,3 +4018,14 @@ def test_veiled_temple_gear_is_a_target(db):
     ab = next(a for a in _card(db, "Veiled Temple").abilities if type(a).__name__ == "Triggered")
     picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
     assert picks and all(i.targeted for i in picks)
+
+
+def test_trash_returns_and_curator_runes_are_targets(db):
+    """CR 355.10.a: an object in a public zone named in the text is a target ("Return a unit from your trash to your
+    hand" is the rule's own example). The auto "return a <card> from your trash to your hand" (Aspiring Engineer in the
+    Ornn list, Morbid Return, Cemetery Attendant, ...) and Nasus, Curator of the Sands' "ready up to 2 runes" (Nasus
+    list) chose untargeted; now they are targets chosen as the item goes on the chain."""
+    for name in ("Aspiring Engineer", "Curator of the Sands"):
+        ab = next(a for a in _card(db, name).abilities if type(a).__name__ == "Triggered")
+        picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
+        assert picks and all(i.targeted for i in picks), name
