@@ -788,10 +788,15 @@ def fizz_trickster(defn):
         for it in g.chain:
             if it.uid == u and it.kind == "spell":
                 it.ctx.vars["__recycle_after"] = True
+    # The spell is in a public zone and named in the text, so it is a target (CR 355.10.a): "you may" and the spell are
+    # decided as the trigger is finalized (CR 383.3.a).
+    spell = Sel("spell", zone="trash", pred=lambda g, c, u: g.objects[u].owner == c.controller
+                and (g.objects[u].base_defn().energy or 0) <= 3)
     return {"abilities": [Triggered("play_self", [
-        O.ChooseFromList(options, out="__fz", up_to=True, label="play a spell from your trash"),
-        O.Do(_unwrap("__fz")),
-        O.If(Ref("__fz"), [O.PlayCard(Ref("__fz"), ignore="energy"), O.Do(mark)])], label=defn.name, source_text=defn.text)],
+        O.If(lambda g, c: bool(spell.candidates(g, c)), [O.May([
+            O.Choose(spell, out="__fz", label="play a spell from your trash"),
+            O.PlayCard(Ref("__fz"), ignore="energy"), O.Do(mark)], label="play a spell from your trash")])],
+        label=defn.name, source_text=defn.text)],
         "replace": True}
 
 
@@ -1823,7 +1828,9 @@ def kharox(defn):
         O.Burn(3, player=Ref("__opp")),
         # "Then you may do this:" is a reflexive trigger (CR 388-389): a new chain item, its "you may" decided as it is
         # finalized (388.4); players can respond before the unit is chosen and played.
-        O.Reflexive([O.May([O.Choose(their_units, out="__kx", targeted=False),
+        # "Choose a unit in their trash": a public zone, so a target (CR 355.10.a), chosen as the reflexive is finalized.
+        O.Reflexive([O.May([O.Choose(Sel("unit", zone="trash", pred=lambda g, c, u: g.objects[u].owner == c.vars.get("__opp")),
+                                     out="__kx"),
                             O.PlayCard(Ref("__kx"), ignore="all")],
                            label="choose a unit in their trash and play it, ignoring its cost")],
                     label="choose a unit in their trash and play it")],

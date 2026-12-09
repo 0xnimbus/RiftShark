@@ -3895,8 +3895,8 @@ def test_the_harrowing_offers_only_units_that_can_be_played(db):
         g._to_zone(g.objects[u], "trash")
     g.restruct()
     eff = next(a for a in _card(db, "The Harrowing").abilities if type(a).__name__ == "SpellEffect")
-    pick = next(i for i in eff.code if type(i).__name__ == "ChooseFromList")
-    opts = pick.options(g, Context(0, None))
+    pick = next(i for i in eff.target_code if type(i).__name__ == "Choose")
+    opts = pick.sel.candidates(g, Context(0, None))
     assert good in opts and bad not in opts
 
 
@@ -4029,3 +4029,29 @@ def test_trash_returns_and_curator_runes_are_targets(db):
         ab = next(a for a in _card(db, name).abilities if type(a).__name__ == "Triggered")
         picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
         assert picks and all(i.targeted for i in picks), name
+
+
+def test_plays_from_the_trash_choose_targets(db):
+    """CR 355.10.a: a card in a trash (a public zone) named in the text is a target. The Harrowing (Kennen list: "Play a
+    unit from your trash, ignoring its Energy cost") picked the unit as it resolved, so it could be played with no unit
+    to play; now the unit is chosen as the spell is played and the spell needs one. Kharox ("Choose a unit in their
+    trash and play it") and Fizz, Trickster (Diana list: "you may play a spell from your trash ...") choose targets too."""
+    for name in ("The Harrowing", "Fizz, Trickster"):
+        ab = next(a for a in _card(db, name).abilities if type(a).__name__ in ("SpellEffect", "Triggered"))
+        picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
+        assert picks and all(i.targeted for i in picks), name
+    g, h = _spell_setup(db, "kennen_tempest", "The Harrowing")
+    for u in list(g.players[0].trash):
+        if g.objects[u].base_defn().is_unit:
+            g.players[0].trash.remove(u)
+    g.dirty, g.pending = True, None
+    assert not [o for o in g.run().options if o[0] == "play" and o[1] == h]
+    wurm = put(g, db, 0, "Shipyard Skulker", ("base", 0))
+    g._to_zone(g.objects[wurm], "trash")
+    g.restruct()
+    g.dirty, g.pending = True, None
+    opts = [o for o in g.run().options if o[0] == "play" and o[1] == h]
+    assert opts
+    g.choose(opts[0])
+    _drive(g)
+    assert g.objects[wurm].zone == "board"

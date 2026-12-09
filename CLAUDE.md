@@ -600,6 +600,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   CR 355.10.a's own example) and Nasus, Curator of the Sands' "ready up to 2 runes" (Nasus list) untargeted; both are
   targets now (chosen as the item goes on the chain). Left: Weaponmaster's Equipment pick (keyword rule), costs, other
   trash plays (Last Rites, Spectral Matron, Annie, Stubborn). Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  15:20: plays from a trash pick a card in a public zone named in the text, so a target (CR 355.10.a): The Harrowing
+  (Kennen list) picked its unit as it resolved and could be played with no playable unit in the trash; now the unit is
+  chosen as the spell is played and the spell needs one. Kharox's reflexive "Choose a unit in their trash" and Fizz,
+  Trickster's (Diana list) "you may play a spell from your trash" choose targets too (Fizz's may + spell decided as the
+  trigger is finalized). Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
