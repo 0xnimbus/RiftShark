@@ -4055,3 +4055,27 @@ def test_plays_from_the_trash_choose_targets(db):
     g.choose(opts[0])
     _drive(g)
     assert g.objects[wurm].zone == "board"
+
+
+def test_disempower_removes_one_of_several_empowered_statuses(db):
+    """Kayle, Justified (Fiora list) can be Empowered up to three times, a stacking status (CR 442.1.c.1). Disempowering
+    an object with several Empowered statuses removes one of them (CR 443.1.b), not all: Lacerate on a triple-empowered
+    Kayle leaves her empowered twice (+4 [M], no Deflect 3 / Ganking)."""
+    from riftsim.core import ops
+    from riftsim.core.vm import Ref
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    k = put(g, db, 0, "Kayle, Justified", ("base", 0))
+    m = g.chars(k).might
+    for _ in range(3):
+        g.do_empower(k)
+    c = Context(1, None)
+    c.vars["t"] = k
+    ops.Disempower(Ref("t")).run(g, c)
+    assert g.objects[k].empowered == 2
+    ch = g.chars(k)
+    assert ch.might == m + 4 and not ch.keywords.get("ganking") and ch.kw("deflect") < 3
+    g.do_disempower(k, c)
+    g.do_disempower(k, c)
+    assert g.objects[k].empowered == 0 and g.chars(k).might == m
+    g.do_disempower(k, c)          # not empowered: does nothing (CR 443.1.a.1)
+    assert g.objects[k].empowered == 0

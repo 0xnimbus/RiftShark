@@ -612,6 +612,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   chosen as the spell is played and the spell needs one. Kharox's reflexive "Choose a unit in their trash" and Fizz,
   Trickster's (Diana list) "you may play a spell from your trash" choose targets too (Fizz's may + spell decided as the
   trigger is finalized). Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  20:20: disempowering an object with several Empowered statuses removed all of them; CR 443.1.b removes one (Kayle,
+  Justified in the Fiora list stacks up to three, 442.1.c.1): Lacerate or Tornado Warrior's end-of-turn disempower on a
+  triple-empowered Kayle now leaves her at two. Checked OK (Fiora list): Kayle can still activate Empower at three (does
+  nothing, Radiance patch notes), Packed Amphitheater reads the champion supertype, Poppy, Paragon's condition is
+  intervening, Sacrifice's Mighty kill cost, Riposte, Rengar. Smoke unchanged; rules_audit (40 random + 20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

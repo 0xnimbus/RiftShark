@@ -2176,7 +2176,7 @@ class Game(flow.FlowMixin):
         o = self.objects.get(uid)
         if o is None or not o.empowered:
             return
-        o.empowered = 0
+        o.empowered -= 1                # CR 443.1.b: one status of a stacking Empowered (Kayle, Justified)
         self.bump()
         self.emit("disempower", uid=uid, player=o.controller, ctx=ctx)
         self.dirty = True
