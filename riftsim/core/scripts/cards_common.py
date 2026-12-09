@@ -277,9 +277,11 @@ def the_harrowing(defn):
     # Play a unit from your trash, ignoring its Energy cost.
     # Only units that can be played (Power still paid, "can't play" locks) are legal picks: the play is mandatory, so
     # picking an unplayable unit would let the player skip it while a playable one is there (CR 055, 420.3).
-    units = lambda g, c: [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit
-                          and g.can_limited_play(c.controller, u, c, ignore="energy")]
-    return [SpellEffect([O.ChooseFromList(units, out="__ut", label="play a unit from your trash"),
+    # The unit is in a public zone and named in the text, so it is a target (CR 355.10.a), chosen as the spell is
+    # played: with no playable unit in the trash the spell can't be played.
+    units = Sel("unit", zone="trash", pred=lambda g, c, u: g.objects[u].owner == c.controller
+                and g.can_limited_play(c.controller, u, c, ignore="energy"))
+    return [SpellEffect([O.Choose(units, out="__ut", label="play a unit from your trash"),
                          O.If(Ref("__ut"), [O.PlayCard(Ref("__ut"), ignore="energy")])], label=defn.name, source_text=defn.text)]
 
 
