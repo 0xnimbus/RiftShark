@@ -4102,3 +4102,28 @@ def test_dragon_form_sets_base_might_in_the_trait_layer(db):
     assert g.chars(big).might == 6
     dragon = next(c for c in db if c.name == "Dragon Form")
     assert any(isinstance(i, ops.SetMight) and i.base for a in dragon.abilities for i in (a.code or []))
+
+
+def test_soulgorger_chooses_its_trash_unit_as_a_target(db):
+    """Soulgorger (Mel list: "When you play me, you may play a unit from your trash, ignoring its Energy cost") picked
+    the unit untargeted as the trigger resolved. The unit is in a public zone and named in the text, so it is a target
+    (CR 355.10.a): "you may" and the unit are decided as the trigger goes on the chain (CR 383.3.a), like Fizz."""
+    ab = next(a for a in _card(db, "Soulgorger").abilities if type(a).__name__ == "Triggered")
+    picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
+    assert picks and all(i.targeted for i in picks)
+    assert not any(type(i).__name__ in ("Choose", "ChooseFromList") for i in ab.code)
+    g, sg = _spell_setup(db, "kennen_tempest", "Soulgorger")
+    for r in list(g.players[0].rune_deck)[:4]:          # [8] + 2 Chaos: 12 runes
+        g.players[0].rune_deck.remove(r)
+        g.players[0].runes.append(r)
+        g.objects[r].zone = "board"
+    _ready_runes(g, 0)
+    for u in list(g.players[0].trash):
+        g.players[0].trash.remove(u)
+    skulk = put(g, db, 0, "Shipyard Skulker", ("base", 0))
+    g._to_zone(g.objects[skulk], "trash")
+    g.restruct()
+    g.dirty, g.pending = True, None
+    g.choose(next(o for o in g.run().options if o[0] == "play" and o[1] == sg))
+    _drive(g)
+    assert g.objects[skulk].zone == "board"

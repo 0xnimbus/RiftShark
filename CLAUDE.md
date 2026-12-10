@@ -630,6 +630,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   example): the auto-script now uses `SetMight(base=True)` and `base_might` mods/statics apply in layer 1, so an 8 [M]
   unit drops to 5 and +[M] effects given earlier or later this turn still add on top. Checked OK: Lulu, Piltovan Guidebot
   already set base Might. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  20:20: Soulgorger (Mel list: "When you play me, you may play a unit from your trash, ignoring its Energy cost") picked
+  the unit untargeted as the trigger resolved; it is a target (CR 355.10.a), so the may and the unit are now decided as
+  the trigger is finalized, like Fizz (only playable units are picks). Smoke unchanged; rules_audit (40 random + 2x20
+  greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
