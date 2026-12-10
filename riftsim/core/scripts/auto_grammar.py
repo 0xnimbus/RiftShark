@@ -667,8 +667,8 @@ def parse_sentence(s, state):
     if m:
         return [O.Channel(parse_amount(m.group(1)), exhausted=True, player=O.owner_of(Ref("t")))]
     m = re.match(r"its base might becomes (\d+) this turn$", sl)
-    if m:
-        return [O.SetMight(Ref("t"), int(m.group(1)))]
+    if m:       # a trait-altering effect (CR 143.2.a example): lowers a bigger unit too, other +/- [M] still apply
+        return [O.SetMight(Ref("t"), int(m.group(1)), base=True)]
     m = re.match(r"return me to my owner's hand$", sl)
     if m:
         return [O.ToHand(Ref("self"))]

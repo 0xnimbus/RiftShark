@@ -4079,3 +4079,26 @@ def test_disempower_removes_one_of_several_empowered_statuses(db):
     assert g.objects[k].empowered == 0 and g.chars(k).might == m
     g.do_disempower(k, c)          # not empowered: does nothing (CR 443.1.a.1)
     assert g.objects[k].empowered == 0
+
+
+def test_dragon_form_sets_base_might_in_the_trait_layer(db):
+    """Dragon Form (Rek'Sai list: "Choose a unit. Its base Might becomes 5 this turn.") and Herald of the Emperor only
+    raised the unit's Might to 5. Base Might is a trait (CR 143.2.a, its own example), set before the arithmetic layer:
+    a bigger unit drops to 5, and +[M] effects given earlier or later this turn still apply on top."""
+    from riftsim.core import ops
+    from riftsim.core.vm import Ref
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    big = put(g, db, 1, "Magma Wurm", ("bf", 0))
+    small = put(g, db, 0, "Lecturing Yordle", ("bf", 0))
+    assert g.chars(big).might > 5
+    c = Context(0, None)
+    g.add_mod(small, "might", 2, duration="turn", source=None)          # an earlier +2 [M] this turn
+    for u in (big, small):
+        c.vars["t"] = u
+        ops.SetMight(Ref("t"), 5, base=True).run(g, c)
+    assert g.chars(big).might == 5
+    assert g.chars(small).might == 7
+    g.add_mod(big, "might", 1, duration="turn", source=None)
+    assert g.chars(big).might == 6
+    dragon = next(c for c in db if c.name == "Dragon Form")
+    assert any(isinstance(i, ops.SetMight) and i.base for a in dragon.abilities for i in (a.code or []))
