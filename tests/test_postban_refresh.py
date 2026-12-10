@@ -321,3 +321,159 @@ def test_shady_spectacles_copies_while_attached(db, decks):
     assert g.chars(unit).name == "Serene Ascetic" and g.chars(unit).might == db.card("Serene Ascetic").might
     g.do_detach(sp)
     assert g.chars(unit).name == "Pit Rookie"
+
+
+# ---------------------------------------------------------------- 2026-12-10: Qingdao Regional Open refresh
+@pytest.fixture(scope="module")
+def qd_decks(db):
+    return [Deck.load(str(ROOT / "data/decks/tournament/kennen_tempest.json"), db),
+            Deck.load(str(ROOT / "data/decks/tournament/diana_scorn.json"), db)]
+
+
+def _to_hand(g, db, p, name, exclude=()):
+    u = next(u for u in g.players[p].deck if u not in exclude and g.objects[u].zone == "deck")
+    g.objects[u].defn = db.card(name)
+    g._to_zone(g.objects[u], "hand")
+    g.restruct()
+    return u
+
+
+def _gust_vs_rebuttal(db, qd_decks, card="Rebuttal"):
+    g = main_phase(db, qd_decks)
+    loc = _clear_bf(g, 0, controller=None)
+    mine = put(g, db, 0, "Pit Rookie", loc)
+    theirs = put(g, db, 1, "Pit Rookie", loc, exclude=(mine,))
+    gust = _to_hand(g, db, 0, "Gust", exclude=(mine, theirs))
+    reb = _to_hand(g, db, 1, card, exclude=(mine, theirs))
+    g.do_channel(1, 8)
+    for r in g.players[1].runes:
+        g.objects[r].exhausted = False
+    g.restruct()
+    g.bump()
+    return g, mine, theirs, gust, reb
+
+
+def _run_rebuttal(g, gust, reb, theirs, pay=True, new_choice=None):
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == gust))
+    asked = {"new": 0, "first": True}
+
+    def pick(d):
+        if d.kind == "action" and ("play", reb) in d.options:
+            return ("play", reb)
+        if d.kind == "choose" and theirs in d.options and asked["first"]:
+            asked["first"] = False
+            return theirs                                        # Gust's first target: the enemy unit
+        if d.kind == "choose" and gust in d.options:
+            return gust
+        if d.kind == "yesno" and "gain control" in d.labels[0]:
+            return pay
+        if d.kind == "yesno" and "new choices" in d.labels[0]:
+            asked["new"] += 1
+            return new_choice is not None
+        if d.kind == "choose" and new_choice in d.options:
+            return new_choice
+        if d.kind == "pay":
+            return d.options[0]
+        return None
+    _settle(g, pick=pick)
+    return asked
+
+
+def test_rebuttal_pay_takes_control_and_retargets(db, qd_decks):
+    assert db.card("Rebuttal").script_status == "manual"
+    g, mine, theirs, gust, reb = _gust_vs_rebuttal(db, qd_decks)
+    asked = _run_rebuttal(g, gust, reb, theirs, pay=True, new_choice=mine)
+    assert asked["new"] == 1
+    assert g.objects[mine].zone == "hand" and g.objects[mine].owner == 0      # P1's Gust now returned P0's unit
+    assert g.objects[theirs].zone == "board"
+    assert g.objects[gust].zone == "trash" and gust in g.players[0].trash    # the card goes to its owner's trash
+
+
+def test_rebuttal_keep_choices_after_control(db, qd_decks):
+    g, mine, theirs, gust, reb = _gust_vs_rebuttal(db, qd_decks)
+    _run_rebuttal(g, gust, reb, theirs, pay=True, new_choice=None)
+    assert g.objects[theirs].zone == "hand" and g.objects[mine].zone == "board"
+
+
+def test_rebuttal_decline_counters(db, qd_decks):
+    g, mine, theirs, gust, reb = _gust_vs_rebuttal(db, qd_decks)
+    _run_rebuttal(g, gust, reb, theirs, pay=False)
+    assert g.objects[theirs].zone == "board" and g.objects[mine].zone == "board"
+    assert gust in g.players[0].trash
+
+
+def test_rebuttal_only_spells_costing_4_or_less(db, qd_decks):
+    from riftsim.core.vm import Context
+    g, mine, theirs, gust, reb = _gust_vs_rebuttal(db, qd_decks)
+    sel = db.card("Rebuttal").abilities[0]
+    big = _to_hand(g, db, 0, "Falling Comet", exclude=(mine, theirs, gust, reb))
+    from riftsim.core.scripts.cards_manual import _chain_spell_sel
+    from riftsim.core.objects import ChainItem
+    for u in (gust, big):
+        g._to_zone(g.objects[u], "chain")
+        it = ChainItem(g.next_item_id, "spell", 0, u, None, Context(0, u))
+        g.next_item_id += 1
+        it.finalized = True
+        g.chain.append(it)
+    c = Context(1, reb)
+    assert _chain_spell_sel(4).matches(g, c, gust) and not _chain_spell_sel(4).matches(g, c, big)
+    assert sel is not None
+
+
+def test_mystic_reversal_new_choices_ignore_deflect_cost(db, qd_decks):
+    assert db.card("Mystic Reversal").script_status == "manual"
+    g, mine, theirs, gust, reb = _gust_vs_rebuttal(db, qd_decks, card="Mystic Reversal")
+    # exactly [4][Calm][Calm][Calm]: three Calm runes and 1 Energy in the pool, so nothing is left for a Deflect tax
+    for r in list(g.players[1].runes[3:]):
+        g._to_zone(g.objects[r], "rune_deck")
+    for r in g.players[1].runes:
+        g.objects[r].defn = db.card("Calm Rune")
+        g.objects[r].domain = "calm"
+    assert len(g.players[1].runes) == 3
+    g.add_resources(1, 1, [])
+    g.objects[mine].defn = db.card("Pouty Poro")             # [Deflect], 2 [M]: Gust can return it
+    g.restruct()
+    asked = _run_rebuttal(g, gust, reb, theirs, new_choice=mine)
+    assert asked["new"] == 1
+    assert g.objects[mine].zone == "hand"                     # chosen though its Deflect tax couldn't be paid (CR 755)
+
+
+def _tomb_setup(db, qd_decks, friendly_there=True):
+    g = main_phase(db, qd_decks)
+    loc = _clear_bf(g, 0, controller=0)
+    g.objects[g.battlefields[0].uid].defn = db.card("Sandswept Tomb")
+    g.restruct()
+    u = put(g, db, 0, "Pit Rookie", loc if friendly_there else ("base", 0))
+    rtw = _to_hand(g, db, 0, "Ride the Wind", exclude=(u,))
+    for r in g.players[0].runes:             # no Chaos anywhere (exhausted runes can still be recycled for Power)
+        g.objects[r].defn = db.card("Order Rune")
+        g.objects[r].domain = "order"
+    ready = g.players[0].runes[:2]
+    for r in g.players[0].runes:
+        g.objects[r].exhausted = r not in ready
+    assert len(ready) == 2
+    g.restruct()
+    g.bump()
+    return g, u, rtw
+
+
+def test_sandswept_tomb_friendly_target_costs_any_less(db, qd_decks):
+    assert db.card("Sandswept Tomb").script_status == "manual"
+    g, u, rtw = _tomb_setup(db, qd_decks)
+    d = g.run()
+    act = ("play", rtw)
+    assert act in d.options              # [2][Chaos] with two Order runes: only affordable with the Tomb's [A] less
+    g.choose(act)
+    _settle(g, pick=lambda d: u if u in d.options and d.kind == "choose" else
+            (("base", 0) if ("base", 0) in d.options else (d.options[0] if d.kind == "pay" else None)))
+    assert g.objects[rtw].zone == "trash"
+    assert g.objects[u].location == ("base", 0)
+
+
+def test_sandswept_tomb_needs_a_friendly_unit_there(db, qd_decks):
+    g, u, rtw = _tomb_setup(db, qd_decks, friendly_there=False)
+    d = g.run()
+    assert ("play", rtw) not in d.options
+    assert g.any_less_variants(2, ["chaos", "mind"], 1) == [(2, ["chaos"]), (2, ["mind"])]
+    assert g.any_less_variants(2, [], 1) == [(2, [])]

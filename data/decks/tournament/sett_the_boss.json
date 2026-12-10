@@ -1,7 +1,7 @@
 {
- "name": "Sett, The Boss (HXN Pandanaconda, 10th Nation Clash Saturday - Riftbound Regional Championship: Europe)",
+ "name": "Sett, The Boss (琴岚, 65th S5 Qingdao Regional Open)",
  "legend": "OPP-269",
- "champion": "OGN-240",
+ "champion": "VEN-SP4",
  "main": [
   {
    "id": "UNL-112",
@@ -21,27 +21,12 @@
   {
    "id": "OGN-132",
    "name": "First Mate",
-   "count": 2
+   "count": 3
   },
   {
    "id": "UNL-097",
    "name": "Kinkou Initiate",
-   "count": 2
-  },
-  {
-   "id": "SFD-113",
-   "name": "Lucian, Merciless",
-   "count": 2
-  },
-  {
-   "id": "UNL-114",
-   "name": "Nidalee, Cat Form",
    "count": 1
-  },
-  {
-   "id": "SFD-109",
-   "name": "Akshan, Mischievous",
-   "count": 2
   },
   {
    "id": "OGN-232",
@@ -59,14 +44,29 @@
    "count": 2
   },
   {
+   "id": "SFD-105",
+   "name": "Ruin Runner",
+   "count": 2
+  },
+  {
    "id": "RAD-073",
    "name": "Pillaged Armory",
    "count": 3
   },
   {
+   "id": "UNL-158",
+   "name": "Shepherd's Heirloom",
+   "count": 2
+  },
+  {
    "id": "SFD-097",
    "name": "Punch First",
    "count": 3
+  },
+  {
+   "id": "OGN-156",
+   "name": "Sabotage",
+   "count": 1
   },
   {
    "id": "OGN-270",
@@ -76,30 +76,30 @@
   {
    "id": "OGN-207",
    "name": "Call to Glory",
-   "count": 3
+   "count": 2
   },
   {
    "id": "VEN-083",
    "name": "Rampage",
-   "count": 2
+   "count": 3
   }
  ],
  "runes": {
-  "body": 8,
-  "order": 4
+  "body": 7,
+  "order": 5
  },
  "battlefields": [
   "OGN-282",
-  "RAD-164",
+  "SFD-218",
   "UNL-218"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-sett-the-boss-347099",
-  "player": "HXN Pandanaconda",
-  "placement": 10,
-  "tournament": "Nation Clash Saturday - Riftbound Regional Championship: Europe",
-  "players": 1976,
-  "date": "2026-11-07",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-5-2-5-376099",
+  "player": "琴岚",
+  "placement": 65,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
   "set": "Radiance",
   "sideboard": [
    [
@@ -112,10 +112,14 @@
    ],
    [
     "Sabotage",
-    2
+    1
    ],
    [
     "Decree of Unity",
+    1
+   ],
+   [
+    "Portable Portal",
     1
    ],
    [
@@ -123,11 +127,11 @@
     2
    ],
    [
-    "Rampage",
+    "Sett, Kingpin",
     1
    ],
    [
-    "Ruin Runner",
+    "Stalwart Goatherd",
     1
    ]
   ]

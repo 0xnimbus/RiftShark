@@ -470,3 +470,47 @@ def shady_spectacles(defn):
     # as long as this is attached to it.  -> Game.do_attach (_CopyOnAttachStep) for every way it gets attached.
     defn.keywords["copy_on_attach"] = True
     return {"abilities": [], "replace": False}
+
+
+def _chain_spell_sel(max_energy=None):
+    def ok(g, c, u):
+        if not any(it.uid == u and it.kind == "spell" and not it.removed for it in g.chain):
+            return False
+        return max_energy is None or (g.objects[u].base_defn().energy or 0) <= max_energy
+    return Sel("spell", zone="chain", pred=ok)
+
+
+def _item_of(var):
+    return lambda g, c: next((it.id for it in g.chain if it.uid == c.vars.get(var) and not it.removed), None)
+
+
+@script("Mystic Reversal")
+def mystic_reversal(defn):
+    # [Reaction] (keyword)
+    # Gain control of a spell. You may make new choices for it.
+    # The spell is a target chosen as this is played (CR 355.10); control and new choices follow CR 750-755
+    # (Game.gain_control_of_item).
+    return [SpellEffect([O.Choose(_chain_spell_sel(), out="__sp"), O.GainControlItem(_item_of("__sp"), new_choices=True)],
+                        label=defn.name, source_text=defn.text)]
+
+
+@script("Rebuttal")
+def rebuttal(defn):
+    # [Reaction] (keyword)
+    # Choose a spell with Energy cost no more than [4]. You may pay [A]. If you do, gain control of it and you may make
+    # new choices for it. Otherwise, counter it.
+    # The spell is a target chosen as this is played; the [A] is decided and paid as this resolves (not a cost, CR 445.2:
+    # it can always be declined), then control and new choices (CR 750-755) or the counter.
+    return [SpellEffect([O.Choose(_chain_spell_sel(4), out="__sp"),
+                         O.May([O.PayResources(0, ["any"], out="__rb_paid")], label="pay [A] to gain control of it"),
+                         O.If(lambda g, c: c.vars.get("__rb_paid"), [O.GainControlItem(_item_of("__sp"), new_choices=True)],
+                              [O.CounterItem(_item_of("__sp"))])],
+                        label=defn.name, source_text=defn.text)]
+
+
+@script("Sandswept Tomb")
+def sandswept_tomb(defn):
+    # Each spell that chooses one or more units here that are friendly to it costs [A] less.
+    # Applied once the spell's choices are made (flow._FinalizeCosts: one Power symbol of any domain less, the payer's
+    # pick, CR 356.4.f); playable when only affordable this way if it can choose such a unit (FlowMixin._tomb_less).
+    return [Static("self", "rule", ("friendly_target_spell_power_less_here",), label=defn.name, source_text=defn.text)]

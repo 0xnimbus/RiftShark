@@ -1,0 +1,762 @@
+{
+ "kennen_tempest": {
+  "player": "沈阳哇谷.山青知",
+  "placement": 1,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-kai-nan-5-0-biao-hou-376032",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Kennen, Heart of the Tempest"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Kennen, Storm of Shuriken"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Bedeviling Stranger"
+    ],
+    [
+     3,
+     "Traveling Merchant"
+    ],
+    [
+     3,
+     "Trifarian Captain"
+    ],
+    [
+     1,
+     "Cemetery Attendant"
+    ],
+    [
+     2,
+     "Fizz, Trickster"
+    ],
+    [
+     3,
+     "Tornado Warrior"
+    ],
+    [
+     3,
+     "Tail-Cloaked Matriarch"
+    ],
+    [
+     2,
+     "Vex, Apathetic"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Seal of Discord"
+    ],
+    [
+     2,
+     "Boots of Swiftness"
+    ],
+    [
+     2,
+     "Edge of Night"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Gust"
+    ],
+    [
+     3,
+     "Lightning Rush"
+    ],
+    [
+     1,
+     "An Offer You Can't Refuse"
+    ],
+    [
+     2,
+     "Ride the Wind"
+    ],
+    [
+     2,
+     "Switcheroo"
+    ],
+    [
+     2,
+     "Star-Crossed"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Minefield"
+    ],
+    [
+     1,
+     "Trifarian War Camp"
+    ],
+    [
+     1,
+     "Zaun Warrens"
+    ]
+   ],
+   "RUNES": [
+    [
+     9,
+     "Chaos Rune"
+    ],
+    [
+     3,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Gust"
+   ],
+   [
+    2,
+    "An Offer You Can't Refuse"
+   ],
+   [
+    2,
+    "Decree of Unity"
+   ],
+   [
+    1,
+    "Rebuke"
+   ],
+   [
+    1,
+    "Switcheroo"
+   ],
+   [
+    2,
+    "Hunting Dog"
+   ],
+   [
+    1,
+    "Vex, Apathetic"
+   ]
+  ]
+ },
+ "diana_scorn": {
+  "player": "TK.Gambit.叶",
+  "placement": 2,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-lu-zhan-qing-dao-376033",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Diana, Scorn of the Moon"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Diana, Lunari"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Patched Porobot"
+    ],
+    [
+     3,
+     "Ravenbloom Student"
+    ],
+    [
+     3,
+     "Tideturner"
+    ],
+    [
+     2,
+     "Fizz, Trickster"
+    ],
+    [
+     1,
+     "Vex, Apathetic"
+    ],
+    [
+     3,
+     "Hwei, Brooding Painter"
+    ],
+    [
+     3,
+     "The Empyrean"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Acceptable Losses"
+    ],
+    [
+     2,
+     "Gust"
+    ],
+    [
+     2,
+     "Retreat"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     2,
+     "Flash"
+    ],
+    [
+     2,
+     "Hard Bargain"
+    ],
+    [
+     3,
+     "Ride the Wind"
+    ],
+    [
+     1,
+     "Siren's Song"
+    ],
+    [
+     2,
+     "Moonfall"
+    ],
+    [
+     2,
+     "Star-Crossed"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Abandoned Hall"
+    ],
+    [
+     1,
+     "Ripper's Bay"
+    ],
+    [
+     1,
+     "Sandswept Tomb"
+    ]
+   ],
+   "RUNES": [
+    [
+     6,
+     "Chaos Rune"
+    ],
+    [
+     6,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Acceptable Losses"
+   ],
+   [
+    1,
+    "Bellows Breath"
+   ],
+   [
+    1,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Existential Dread"
+   ],
+   [
+    1,
+    "Gust"
+   ],
+   [
+    1,
+    "Abandon"
+   ],
+   [
+    1,
+    "Moonfall"
+   ],
+   [
+    1,
+    "Star-Crossed"
+   ],
+   [
+    1,
+    "Vex, Apathetic"
+   ],
+   [
+    1,
+    "Angler Beast"
+   ]
+  ]
+ },
+ "rengar_pridestalker": {
+  "player": "Ai.L",
+  "placement": 9,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-da-gou-jiao-376041",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Rengar, Pridestalker"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Rengar, Trophy Hunter"
+    ]
+   ],
+   "UNIT": [
+    [
+     1,
+     "Gem Jammer"
+    ],
+    [
+     3,
+     "Irresistible Faefolk"
+    ],
+    [
+     2,
+     "Mischievous Marai"
+    ],
+    [
+     3,
+     "Pit Rookie"
+    ],
+    [
+     2,
+     "First Mate"
+    ],
+    [
+     3,
+     "Grim Apothecary"
+    ],
+    [
+     3,
+     "Kinkou Initiate"
+    ],
+    [
+     2,
+     "Nidalee, Cat Form"
+    ],
+    [
+     3,
+     "Kai'Sa, Survivor"
+    ],
+    [
+     3,
+     "Noxus Hopeful"
+    ],
+    [
+     3,
+     "Elnuk Herd"
+    ],
+    [
+     3,
+     "Ferrous Forerunner"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Punch First"
+    ],
+    [
+     3,
+     "Thrill of the Hunt"
+    ],
+    [
+     2,
+     "Rampage"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Black Rose Sanctum"
+    ],
+    [
+     1,
+     "Forbidding Waste"
+    ],
+    [
+     1,
+     "Seat of Power"
+    ]
+   ],
+   "RUNES": [
+    [
+     8,
+     "Body Rune"
+    ],
+    [
+     4,
+     "Fury Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    3,
+    "Decree of Strength"
+   ],
+   [
+    1,
+    "Bilgewater Tracker"
+   ],
+   [
+    2,
+    "Noxus Saboteur"
+   ],
+   [
+    1,
+    "Rampage"
+   ],
+   [
+    3,
+    "Stalwart Goatherd"
+   ]
+  ]
+ },
+ "mel_reflection": {
+  "player": "华蓝-Tokin",
+  "placement": 13,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-niu-zhuan-qian-kun-376045",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Mel, Soul's Reflection"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Mel, Defiant Soul"
+    ]
+   ],
+   "UNIT": [
+    [
+     1,
+     "Bedeviling Stranger"
+    ],
+    [
+     3,
+     "Tideturner"
+    ],
+    [
+     3,
+     "Traveling Merchant"
+    ],
+    [
+     1,
+     "Ezreal, Prodigy"
+    ],
+    [
+     2,
+     "Fizz, Trickster"
+    ],
+    [
+     1,
+     "Vex, Apathetic"
+    ],
+    [
+     2,
+     "Hwei, Brooding Painter"
+    ],
+    [
+     2,
+     "Thousand-Tailed Watcher"
+    ],
+    [
+     2,
+     "Soulgorger"
+    ],
+    [
+     3,
+     "The Empyrean"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Bellows Breath"
+    ],
+    [
+     2,
+     "Gust"
+    ],
+    [
+     3,
+     "Rebuttal"
+    ],
+    [
+     1,
+     "Heedless Resurrection"
+    ],
+    [
+     2,
+     "Ride the Wind"
+    ],
+    [
+     3,
+     "Temporal Breach"
+    ],
+    [
+     1,
+     "Eclipse"
+    ],
+    [
+     1,
+     "Star-Crossed"
+    ],
+    [
+     2,
+     "Wages of Pain"
+    ],
+    [
+     2,
+     "Deadly Flourish"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Minefield"
+    ],
+    [
+     1,
+     "Ruined Monastery"
+    ],
+    [
+     1,
+     "Zaun Warrens"
+    ]
+   ],
+   "RUNES": [
+    [
+     6,
+     "Chaos Rune"
+    ],
+    [
+     6,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Bellows Breath"
+   ],
+   [
+    1,
+    "Abandon"
+   ],
+   [
+    2,
+    "An Offer You Can't Refuse"
+   ],
+   [
+    1,
+    "Star-Crossed"
+   ],
+   [
+    1,
+    "Deadly Flourish"
+   ],
+   [
+    1,
+    "Vex, Apathetic"
+   ],
+   [
+    1,
+    "Unchecked Power"
+   ],
+   [
+    1,
+    "Dr. Mundo, Expert"
+   ],
+   [
+    1,
+    "Time Warp"
+   ]
+  ]
+ },
+ "sett_the_boss": {
+  "player": "琴岚",
+  "placement": 65,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-5-2-5-376099",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Sett, The Boss"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Sett, Brawler"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Irresistible Faefolk"
+    ],
+    [
+     3,
+     "Pit Rookie"
+    ],
+    [
+     3,
+     "Trifarian Captain"
+    ],
+    [
+     3,
+     "First Mate"
+    ],
+    [
+     1,
+     "Kinkou Initiate"
+    ],
+    [
+     3,
+     "Fiora, Victorious"
+    ],
+    [
+     2,
+     "Rengar, Trophy Hunter"
+    ],
+    [
+     2,
+     "Vi, Peacekeeper"
+    ],
+    [
+     2,
+     "Ruin Runner"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Pillaged Armory"
+    ],
+    [
+     2,
+     "Shepherd's Heirloom"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Punch First"
+    ],
+    [
+     1,
+     "Sabotage"
+    ],
+    [
+     3,
+     "Showstopper"
+    ],
+    [
+     2,
+     "Call to Glory"
+    ],
+    [
+     3,
+     "Rampage"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Monastery of Hirana"
+    ],
+    [
+     1,
+     "Sunken Temple"
+    ],
+    [
+     1,
+     "Valley of Idols"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Body Rune"
+    ],
+    [
+     5,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Decree of Strength"
+   ],
+   [
+    2,
+    "Repulse"
+   ],
+   [
+    1,
+    "Sabotage"
+   ],
+   [
+    1,
+    "Decree of Unity"
+   ],
+   [
+    1,
+    "Portable Portal"
+   ],
+   [
+    2,
+    "Salvage"
+   ],
+   [
+    1,
+    "Sett, Kingpin"
+   ],
+   [
+    1,
+    "Stalwart Goatherd"
+   ]
+  ]
+ }
+}

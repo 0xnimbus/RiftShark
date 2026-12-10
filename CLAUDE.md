@@ -70,6 +70,14 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   abilities of the altar controller's units there pay [1] or [A] less, the payer's pick), Shady Spectacles (copy as it
   is attached, any attach path: `Game.do_attach` -> `_CopyOnAttachStep`, reverted in `_detach_raw`), Shepherd's
   Heirloom (its "[Equip] — Spend 1 XP" line was reported unparsed though the keyword already paid it).
+  2026-12-10: S5 Qingdao Regional Open (1,240, 2026-12-06, post-ban) replaced Kennen (1st), Diana (2nd) and Sett (65th:
+  the first post-ban Sett list, the old one was pre-ban) and added Rengar (rengar_pridestalker, 9th) and Mel
+  (mel_reflection, 13th); 19 active decks, spec tools/deckspecs/radiance_2026-12-10_qingdao.json. Scripted: Rebuttal and
+  Mystic Reversal (gain control of a spell, CR 750-755: `FlowMixin.gain_control_of_item`, op `GainControlItem`; "you may
+  make new choices" re-runs the item's target code for the new controller, asked only if legal choices exist, Deflect
+  ignored via ctx `__new_choices`, "target" events fire again), Sandswept Tomb (`_tomb_less`: [A] less per Tomb whose
+  battlefield holds a chosen friendly unit, payer picks the symbol; legality via `_tomb_less_possible`, and a spell only
+  affordable that way limits its last targeted choice, `_tomb_filter`).
 - `data/decks/tournament/`: (pre-ban history) 12 decks (Rek'Sai added 2026-11-06 13:15; Sett added 2026-11-11 from Nation Clash Saturday, which now has individual ranks; specs in tools/deckspecs/radiance_2026-11.json). Top Radiance lists (Riven 1st CoolStuffCon Orlando $25k; Kai'Sa 3rd Convergence IV) from
   riftdecks.com qualifying events (3 relevance stars, 256+ players). Derrick wants these refreshed daily and every
   relevant legend covered eventually; Kai'Sa vs Riven is the matchup he cares about now.

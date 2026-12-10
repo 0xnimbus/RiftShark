@@ -170,6 +170,15 @@ class _FinalizeCosts(Instr):
                         it.cost = dict(it.cost, power=list(it.cost["power"])[1:])
                     else:
                         ctx.vars["__cost_reduce"] = ctx.vars.get("__cost_reduce", 0) + n
+            k = game._tomb_less(it.controller, chosen)        # Sandswept Tomb: [A] less per Tomb, the payer's pick
+            if k and it.cost["power"]:
+                base = it.cost.get("variants") or [(it.cost["energy"], list(it.cost["power"]))]
+                vs = []
+                for ve, vp in base:
+                    for v in game.any_less_variants(ve, vp, k):
+                        if (v[0], sorted(v[1])) not in [(x, sorted(y)) for x, y in vs]:
+                            vs.append(v)
+                it.cost = dict(it.cost, variants=vs)
         opts = game._optional_costs(it, ctx)
         for name, (energy, power, label) in opts:
             if name in ctx.vars["__costs"]:
@@ -435,6 +444,74 @@ class DamageAssignmentsAny:
 
     def plans(self):
         return sorted({pl for v in self.variants for pl in v.plans()}, reverse=True)
+
+
+def _clear_choices(ctx):
+    """Forget a chain item's finalize-time choices before they are made again (CR 753): its targets and their
+    stamps; picks made for other reasons (costs, "as you play") stay recorded."""
+    v = ctx.vars
+    names = {n for n, _ in v.get("__targets", [])} | set(v.get("__chosen", {}))
+    gone = set()
+    for n in names:
+        x = v.get(n)
+        gone.update(x if isinstance(x, tuple) else ((x,) if x is not None else ()))
+    if "__picked" in v:
+        v["__picked"] = tuple(u for u in v["__picked"] if u not in gone)
+    v.pop("__targets", None)
+    v.pop("__chosen", None)
+
+
+class _AskNewChoices(Instr):
+    def __init__(self, item_id):
+        self.item_id = item_id
+
+    def run(self, game, ctx):
+        it = next((x for x in game.chain if x.id == self.item_id and not x.removed), None)
+        if it is None:
+            return None
+        return Decision(ctx.controller, "yesno", [True, False], out="__newq",
+                        labels=[f"yes: make new choices for {it.label}", "no"], info={"item": it.id, "label": "new choices"})
+
+    def resume(self, game, ctx, choice):
+        it = next((x for x in game.chain if x.id == self.item_id and not x.removed), None)
+        if not choice or it is None:
+            return None
+        tcode = list(it.target_code)
+        snaps = ctx.vars.get("__rep_choices") or {}
+        # frames run last-pushed first: begin, the choices (once per execution under Repeat, CR 820.2), end
+        game.vm_frames.append(Frame([_EndNewChoices(it.id)], ctx))
+        if ctx.repeat and snaps:
+            for k in sorted(snaps, reverse=True):
+                game.vm_frames.append(Frame([_SnapChoices(k)], ctx))
+                game.vm_frames.append(Frame(list(tcode), ctx))
+        else:
+            game.vm_frames.append(Frame(list(tcode), ctx))
+        game.vm_frames.append(Frame([_BeginNewChoices()], ctx))
+        return None
+
+
+class _BeginNewChoices(Instr):
+    def run(self, game, ctx):
+        _clear_choices(ctx)
+        ctx.vars["__new_choices"] = True     # CR 755: costs the new choices would incur (Deflect) are ignored
+        return None
+
+
+class _EndNewChoices(Instr):
+    def __init__(self, item_id):
+        self.item_id = item_id
+
+    def run(self, game, ctx):
+        ctx.vars.pop("__new_choices", None)
+        it = next((x for x in game.chain if x.id == self.item_id and not x.removed), None)
+        if it is None:
+            return None
+        if ctx.repeat and 0 in (ctx.vars.get("__rep_choices") or {}):
+            ctx.vars.update(_copy_containers(ctx.vars["__rep_choices"][0]))
+        game.log("new_choices", item=it.id, label=it.label, player=it.controller)
+        # CR 754: targeting effects trigger again, even for an object chosen before
+        game._emit_target_events(it, ctx, game._item_targets(ctx))
+        return None
 
 
 class FlowMixin:
@@ -1371,23 +1448,8 @@ class FlowMixin:
                                 label=f"exhaust {self.objects[src].defn.name} and {n} friendly units to reduce the cost by [{energy}]"))
         return code
 
-    def _finalized(self, item_id):
-        it = next((x for x in self.chain if x.id == item_id), None)
-        if it is None:
-            return
-        ctx = it.ctx
-        it.finalized = True
-        self.log("finalized", item=it.id, label=it.label, controller=it.controller)
-        targets = [u for u in self._target_uids(ctx) if u is not None]
-        snaps = ctx.vars.get("__rep_choices") or {}
-        if ctx.repeat and snaps:
-            # Repeat (CR 820.2): every execution's choices were made while playing it; all of them are chosen
-            targets = []
-            for k in sorted(snaps):
-                saved = ctx.vars
-                ctx.vars = dict(saved, **snaps[k])
-                targets += [u for u in self._target_uids(ctx) if u is not None]
-                ctx.vars = saved
+    def _emit_target_events(self, it, ctx, targets):
+        """The "target" events of a finalized item's choices (CR 355.6), also when new choices are made for it (CR 754)."""
         if targets:
             # one event per chosen object: "When you choose a friendly unit" triggers once for each friendly unit a
             # spell chooses (only "the Nth time" triggers collapse simultaneous conditions, CR 383.1.b)
@@ -1403,6 +1465,57 @@ class FlowMixin:
             if enemy and (it.kind == "spell" or by_unit_ability):      # Ezreal: "chosen enemy units and/or gear"
                 k = ("chose_enemy", it.controller)
                 self.turn_memo[k] = self.turn_memo.get(k, 0) + 1
+
+    def _item_targets(self, ctx):
+        targets = [u for u in self._target_uids(ctx) if u is not None]
+        snaps = ctx.vars.get("__rep_choices") or {}
+        if ctx.repeat and snaps:
+            # Repeat (CR 820.2): every execution's choices were made while playing it; all of them are chosen
+            targets = []
+            for k in sorted(snaps):
+                saved = ctx.vars
+                ctx.vars = dict(saved, **snaps[k])
+                targets += [u for u in self._target_uids(ctx) if u is not None]
+                ctx.vars = saved
+        return targets
+
+    # ------------------------------------------------------------------ gaining control of a chain item (CR 750-755)
+    def gain_control_of_item(self, item_id, p, new_choices=False):
+        """Player p gains control of a finalized chain item (Mystic Reversal, Rebuttal). "You" and "friendly/enemy" of
+        the item now mean p (CR 359.3.f.4); what was done while it was finalized stays done (CR 135.2.b.7: ctx.paid).
+        new_choices: "you may make new choices for it": asked only when legal choices exist (CR 753.2); then every
+        target, mode, location and destination chosen as it was finalized is chosen again (752.1, 753), not the "as you
+        play" choices or optional additional costs (752.2, in the finalize code before its target code)."""
+        it = next((x for x in self.chain if x.id == item_id and not x.removed), None)
+        if it is None:
+            return
+        if it.controller != p:
+            it.controller = p
+            it.ctx.controller = p
+            o = self.objects.get(it.uid) if it.uid is not None else None
+            if o is not None and o.zone == "chain":
+                o.controller = p
+                self.restruct()
+            self.log("gain_control_item", item=it.id, label=it.label, player=p)
+            self.dirty = True
+        if not new_choices or not it.target_code:
+            return
+        probe = it.ctx.clone()
+        _clear_choices(probe)
+        probe.vars["__new_choices"] = True
+        if not self._targets_possible(probe, None, it.target_code):
+            return          # CR 753.2: no legal choices, the instruction is negated
+        self.vm_frames.append(Frame([_AskNewChoices(it.id)], it.ctx))
+
+
+    def _finalized(self, item_id):
+        it = next((x for x in self.chain if x.id == item_id), None)
+        if it is None:
+            return
+        ctx = it.ctx
+        it.finalized = True
+        self.log("finalized", item=it.id, label=it.label, controller=it.controller)
+        self._emit_target_events(it, ctx, self._item_targets(ctx))
         if it.kind == "spell" and self._energy_spent(it) >= 4:
             self.turn_memo[("spell_spent_4", it.controller)] = True      # Jhin, Meticulous Killer
         if it.kind in ("spell", "unit", "gear"):
@@ -1552,6 +1665,98 @@ class FlowMixin:
                 if (e, sorted(pw)) not in [(x, sorted(y)) for x, y in out]:
                     out.append((e, pw))
         return out
+
+    @staticmethod
+    def any_less_variants(energy, power, n):
+        """Every cost `n` "[A] less" reductions can give: each takes one Power symbol of any domain, the payer's pick
+        (CR 356.4.f); nothing once no Power is left."""
+        out = [(energy, list(power))]
+        for _ in range(n):
+            nxt = []
+            for e, pw in out:
+                if not pw:
+                    nxt.append((e, pw))
+                for d in dict.fromkeys(reversed(pw)):
+                    q = list(pw)
+                    del q[len(q) - 1 - q[::-1].index(d)]
+                    nxt.append((e, q))
+            out = []
+            for e, pw in nxt:
+                if (e, sorted(pw)) not in [(x, sorted(y)) for x, y in out]:
+                    out.append((e, pw))
+        return out
+
+    def _tomb_sources(self):
+        return [src for src, _ in self.rules("friendly_target_spell_power_less_here")
+                if self.objects[src].place is not None and self.objects[src].place[0] == "bf"]
+
+    def _tomb_less(self, p, chosen):
+        """Sandswept Tomb: "Each spell that chooses one or more units here that are friendly to it costs [A] less."
+        The number of Tombs whose battlefield holds a chosen unit friendly to the spell's controller p."""
+        n = 0
+        for src in self._tomb_sources():
+            here = self.objects[src].place
+            if any(u in self.objects and self.objects[u].zone == "board" and self.objects[u].location == here
+                   and "unit" in self.chars(u).types and self.objects[u].controller is not None
+                   and self.is_friendly(self.objects[u].controller, p) for u in chosen):
+                n += 1
+        return n
+
+    def _tomb_less_possible(self, p, uid, z):
+        """The most Sandswept Tomb reductions a spell could get: Tombs where one of its targeted unit choices could
+        pick a unit friendly to p (for whether a spell only affordable that way can be played, CR 357)."""
+        srcs = self._tomb_sources()
+        if not srcs:
+            return 0
+        ctx = Context(p, uid, here=None)
+        ctx.vars["__new_choices"] = True          # only which units can be chosen matters here, not Deflect
+        if z == "facedown":
+            ctx.target_bf = self.objects[uid].hidden_at
+        cands = set()
+
+        def scan(items):
+            for ins in items:
+                if isinstance(ins, ChooseMode):
+                    for _, body in ins.modes:
+                        scan(body if isinstance(body, list) else [body])
+                elif isinstance(ins, Choose) and ins.targeted and isinstance(ins.sel, Sel):
+                    try:
+                        cands.update(self.choice_candidates(ctx, ins.sel, targeted=True))
+                    except (KeyError, AttributeError, TypeError):
+                        pass
+        for ab in self.objects[uid].base_defn().abilities:
+            t = getattr(ab, "targets", None)
+            scan(t if isinstance(t, list) else (getattr(ab, "target_code", None) or []))
+        return self._tomb_less(p, cands) if cands else 0
+
+    def _tomb_filter(self, ctx, cands):
+        """A spell only affordable with Sandswept Tomb's reduction must get it from its choices (CR 355.16: no choice
+        that makes its costs unpayable): its last targeted choice is limited to units that make it affordable."""
+        if ctx.item is None or not self._tomb_sources() or ctx.vars.get("__new_choices"):
+            return cands
+        it = next((x for x in self.chain if x.id == ctx.item), None)
+        if it is None or it.kind != "spell" or it.finalized or not it.cost or it.cost.get("paid") is not None:
+            return cands
+        fr = self.vm_frames[-1] if self.vm_frames else None
+        if fr is None or fr.ctx is not ctx:
+            return cands
+        for ins in fr.code[fr.pc + 1:]:
+            if isinstance(ins, _FinalizeCosts):
+                break
+            if (isinstance(ins, Choose) and ins.targeted) or type(ins).__name__ == "_ModeAsk":
+                return cands             # a later choice can still pick such a unit
+        p = it.controller
+        e = max(0, it.cost["energy"] - ctx.vars.get("__cost_reduce", 0))
+        pw = list(it.cost["power"])
+        purpose = self.item_purpose(it)
+
+        def ok(chosen):
+            return any(self.can_pay(p, ve, vp, purpose=purpose) for ve, vp in self.any_less_variants(e, pw, self._tomb_less(p, chosen)))
+        chosen = [u for u in self._target_uids(ctx) if u is not None]
+        if ok(chosen):
+            return cands
+        good = [u for u in cands if ok(chosen + [u])]
+        return good or cands
 
     def optional_cost_variants_for(self, it, ctx, name):
         """The variants of chain item `it`'s optional cost `name` (before reduction, then every Ezreal choice)."""
@@ -2024,7 +2229,9 @@ class FlowMixin:
                 if not self.can_pay(p, e, pw, purpose=purpose):
                     if not (loc is None and self._exhaust_reducers(p) and self.can_pay(p, max(0, e - 2), pw, purpose=purpose)) \
                             and not self._free_with_cost(p, u) \
-                            and self._variable_reduce_min(p, u, e, pw, purpose) is None:
+                            and self._variable_reduce_min(p, u, e, pw, purpose) is None \
+                            and not (loc is None and pw and any(self.can_pay(p, ve, vp, purpose=purpose) for ve, vp in
+                                     self.any_less_variants(e, pw, self._tomb_less_possible(p, u, z)))):
                         continue
                 if loc is None:
                     direct = self.can_pay(p, e, pw, purpose=purpose) and not self._variable_reduce_perm(u) \

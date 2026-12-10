@@ -2680,6 +2680,8 @@ class Game(flow.FlowMixin):
             return None
         if self._exhaust_reducers(it.controller) or (it.uid in self.objects and self._variable_reduce_perm(it.uid)):
             return None
+        if it.kind == "spell" and self._tomb_sources():
+            return None          # Sandswept Tomb lowers it once the units are chosen
         return (it.cost.get("energy", 0), list(it.cost.get("power", ())))
 
     def hidden_source_gone(self, ctx, stamp=None):
@@ -2714,7 +2716,8 @@ class Game(flow.FlowMixin):
                 if o.zone == "board" and not self.is_friendly(o.controller, ctx.controller):
                     if self.chars(u).keywords.get("untargetable"):
                         continue
-                    d = self.keyword_value(u, "deflect")
+                    # CR 755: new choices made for a finalized item (Mystic Reversal, Rebuttal) incur no costs
+                    d = 0 if ctx.vars.get("__new_choices") else self.keyword_value(u, "deflect")
                     if d:
                         prior = sum(self.keyword_value(x, "deflect") for x in chosen if x != u
                                     and self.objects[x].zone == "board" and not self.is_friendly(self.objects[x].controller, ctx.controller))

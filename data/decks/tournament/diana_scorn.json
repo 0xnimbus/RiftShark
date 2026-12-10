@@ -1,8 +1,13 @@
 {
- "name": "Scorn of the Moon (Matteo Scian, 16th Budapest Showdown - Main event)",
+ "name": "Scorn of the Moon (TK.Gambit.叶, 2nd S5 Qingdao Regional Open)",
  "legend": "UNL-197",
  "champion": "UNL-079",
  "main": [
+  {
+   "id": "VEN-058",
+   "name": "Patched Porobot",
+   "count": 3
+  },
   {
    "id": "OGN-103",
    "name": "Ravenbloom Student",
@@ -14,19 +19,14 @@
    "count": 3
   },
   {
-   "id": "OGN-185",
-   "name": "Traveling Merchant",
-   "count": 2
-  },
-  {
    "id": "SFD-140",
    "name": "Fizz, Trickster",
-   "count": 1
+   "count": 2
   },
   {
    "id": "UNL-150",
    "name": "Vex, Apathetic",
-   "count": 3
+   "count": 1
   },
   {
    "id": "UNL-080",
@@ -36,16 +36,21 @@
   {
    "id": "RAD-060",
    "name": "The Empyrean",
-   "count": 2
+   "count": 3
   },
   {
-   "id": "UNL-078",
-   "name": "Sprite Fountain",
-   "count": 3
+   "id": "OGN-179",
+   "name": "Acceptable Losses",
+   "count": 2
   },
   {
    "id": "OGN-169",
    "name": "Gust",
+   "count": 2
+  },
+  {
+   "id": "OGN-104",
+   "name": "Retreat",
    "count": 2
   },
   {
@@ -54,24 +59,14 @@
    "count": 3
   },
   {
-   "id": "UNL-131",
-   "name": "Abandon",
-   "count": 1
-  },
-  {
-   "id": "RAD-101",
-   "name": "An Offer You Can't Refuse",
-   "count": 1
-  },
-  {
    "id": "OGS-011",
    "name": "Flash",
-   "count": 1
+   "count": 2
   },
   {
    "id": "SFD-136",
    "name": "Hard Bargain",
-   "count": 1
+   "count": 2
   },
   {
    "id": "OGN-173",
@@ -79,24 +74,19 @@
    "count": 3
   },
   {
-   "id": "OGN-093",
-   "name": "Smoke Screen",
+   "id": "RAD-098",
+   "name": "Siren's Song",
    "count": 1
-  },
-  {
-   "id": "UNL-063",
-   "name": "Eclipse",
-   "count": 2
   },
   {
    "id": "UNL-198",
    "name": "Moonfall",
-   "count": 3
+   "count": 2
   },
   {
    "id": "UNL-128",
    "name": "Star-Crossed",
-   "count": 1
+   "count": 2
   }
  ],
  "runes": {
@@ -105,24 +95,36 @@
  },
  "battlefields": [
   "UNL-205",
-  "SFD-217",
-  "OGN-289"
+  "UNL-214",
+  "VEN-164"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-diana-scorn-of-the-moon-367146",
-  "player": "Matteo Scian",
-  "placement": 16,
-  "tournament": "Budapest Showdown - Main event",
-  "players": 545,
-  "date": "2026-11-28",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-lu-zhan-qing-dao-376033",
+  "player": "TK.Gambit.叶",
+  "placement": 2,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
   "set": "Radiance",
   "sideboard": [
    [
-    "Gust",
+    "Acceptable Losses",
     1
    ],
    [
-    "Retreat",
+    "Bellows Breath",
+    1
+   ],
+   [
+    "Decree of Insight",
+    1
+   ],
+   [
+    "Existential Dread",
+    1
+   ],
+   [
+    "Gust",
     1
    ],
    [
@@ -130,15 +132,7 @@
     1
    ],
    [
-    "An Offer You Can't Refuse",
-    2
-   ],
-   [
-    "Rebuke",
-    1
-   ],
-   [
-    "Fizz, Trickster",
+    "Moonfall",
     1
    ],
    [
@@ -146,11 +140,11 @@
     1
    ],
    [
-    "The Empyrean",
+    "Vex, Apathetic",
     1
    ],
    [
-    "Baron Nashor",
+    "Angler Beast",
     1
    ]
   ]

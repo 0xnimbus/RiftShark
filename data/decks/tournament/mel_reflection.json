@@ -1,0 +1,163 @@
+{
+ "name": "Soul's Reflection (华蓝-Tokin, 13th S5 Qingdao Regional Open)",
+ "legend": "VEN-151",
+ "champion": "VEN-110",
+ "main": [
+  {
+   "id": "RAD-107",
+   "name": "Bedeviling Stranger",
+   "count": 1
+  },
+  {
+   "id": "OGN-199",
+   "name": "Tideturner",
+   "count": 3
+  },
+  {
+   "id": "OGN-185",
+   "name": "Traveling Merchant",
+   "count": 3
+  },
+  {
+   "id": "SFD-149",
+   "name": "Ezreal, Prodigy",
+   "count": 1
+  },
+  {
+   "id": "SFD-140",
+   "name": "Fizz, Trickster",
+   "count": 2
+  },
+  {
+   "id": "UNL-150",
+   "name": "Vex, Apathetic",
+   "count": 1
+  },
+  {
+   "id": "UNL-080",
+   "name": "Hwei, Brooding Painter",
+   "count": 2
+  },
+  {
+   "id": "OGN-116",
+   "name": "Thousand-Tailed Watcher",
+   "count": 2
+  },
+  {
+   "id": "OGN-196",
+   "name": "Soulgorger",
+   "count": 2
+  },
+  {
+   "id": "RAD-060",
+   "name": "The Empyrean",
+   "count": 3
+  },
+  {
+   "id": "SFD-080",
+   "name": "Bellows Breath",
+   "count": 2
+  },
+  {
+   "id": "OGN-169",
+   "name": "Gust",
+   "count": 2
+  },
+  {
+   "id": "VEN-152",
+   "name": "Rebuttal",
+   "count": 3
+  },
+  {
+   "id": "UNL-142",
+   "name": "Heedless Resurrection",
+   "count": 1
+  },
+  {
+   "id": "OGN-173",
+   "name": "Ride the Wind",
+   "count": 2
+  },
+  {
+   "id": "VEN-066",
+   "name": "Temporal Breach",
+   "count": 3
+  },
+  {
+   "id": "UNL-063",
+   "name": "Eclipse",
+   "count": 1
+  },
+  {
+   "id": "UNL-128",
+   "name": "Star-Crossed",
+   "count": 1
+  },
+  {
+   "id": "SFD-070",
+   "name": "Wages of Pain",
+   "count": 2
+  },
+  {
+   "id": "UNL-073",
+   "name": "Deadly Flourish",
+   "count": 2
+  }
+ ],
+ "runes": {
+  "chaos": 6,
+  "mind": 6
+ },
+ "battlefields": [
+  "SFD-212",
+  "RAD-166",
+  "OGN-298"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-niu-zhuan-qian-kun-376045",
+  "player": "华蓝-Tokin",
+  "placement": 13,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Bellows Breath",
+    1
+   ],
+   [
+    "Abandon",
+    1
+   ],
+   [
+    "An Offer You Can't Refuse",
+    2
+   ],
+   [
+    "Star-Crossed",
+    1
+   ],
+   [
+    "Deadly Flourish",
+    1
+   ],
+   [
+    "Vex, Apathetic",
+    1
+   ],
+   [
+    "Unchecked Power",
+    1
+   ],
+   [
+    "Dr. Mundo, Expert",
+    1
+   ],
+   [
+    "Time Warp",
+    1
+   ]
+  ]
+ }
+}

@@ -229,6 +229,8 @@ class Choose(Instr):
         if callable(sel) and not isinstance(sel, Sel):
             sel = list(sel(game, ctx) or [])          # an explicit list computed now (e.g. "two of them")
         cands = game.choice_candidates(ctx, sel, targeted=self.targeted)
+        if self.targeted and isinstance(sel, Sel):
+            cands = game._tomb_filter(ctx, cands)        # Sandswept Tomb (FlowMixin._tomb_filter)
         if isinstance(sel, Sel) and sel.other:
             # "another unit": not one already chosen by this spell/ability (nor its source)
             picked = ctx.vars.get("__picked", ())
@@ -987,6 +989,20 @@ class CounterItem(Instr):
         t = val(game, ctx, self.target)
         if t is not None:
             game.do_counter(t, ctx)
+        return None
+
+
+class GainControlItem(Instr):
+    """"Gain control of <a chain item>" (Mystic Reversal, Rebuttal); new_choices: "You may make new choices for it."
+    (CR 750-755, Game.gain_control_of_item)."""
+
+    def __init__(self, target, new_choices=False):
+        self.target, self.new_choices = target, new_choices
+
+    def run(self, game, ctx):
+        t = val(game, ctx, self.target)
+        if t is not None:
+            game.gain_control_of_item(t, ctx.controller, new_choices=self.new_choices)
         return None
 
 

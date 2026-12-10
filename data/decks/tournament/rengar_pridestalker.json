@@ -1,0 +1,122 @@
+{
+ "name": "Pridestalker (Ai.L, 9th S5 Qingdao Regional Open)",
+ "legend": "UNL-183",
+ "champion": "UNL-120A",
+ "main": [
+  {
+   "id": "SFD-007",
+   "name": "Gem Jammer",
+   "count": 1
+  },
+  {
+   "id": "UNL-112",
+   "name": "Irresistible Faefolk",
+   "count": 3
+  },
+  {
+   "id": "UNL-003",
+   "name": "Mischievous Marai",
+   "count": 2
+  },
+  {
+   "id": "OGN-136",
+   "name": "Pit Rookie",
+   "count": 3
+  },
+  {
+   "id": "OGN-132",
+   "name": "First Mate",
+   "count": 2
+  },
+  {
+   "id": "UNL-021",
+   "name": "Grim Apothecary",
+   "count": 3
+  },
+  {
+   "id": "UNL-097",
+   "name": "Kinkou Initiate",
+   "count": 3
+  },
+  {
+   "id": "UNL-114",
+   "name": "Nidalee, Cat Form",
+   "count": 2
+  },
+  {
+   "id": "OGN-039",
+   "name": "Kai'Sa, Survivor",
+   "count": 3
+  },
+  {
+   "id": "OGN-012",
+   "name": "Noxus Hopeful",
+   "count": 3
+  },
+  {
+   "id": "RAD-081",
+   "name": "Elnuk Herd",
+   "count": 3
+  },
+  {
+   "id": "SFD-021",
+   "name": "Ferrous Forerunner",
+   "count": 3
+  },
+  {
+   "id": "SFD-097",
+   "name": "Punch First",
+   "count": 3
+  },
+  {
+   "id": "UNL-184",
+   "name": "Thrill of the Hunt",
+   "count": 3
+  },
+  {
+   "id": "VEN-083",
+   "name": "Rampage",
+   "count": 2
+  }
+ ],
+ "runes": {
+  "body": 8,
+  "fury": 4
+ },
+ "battlefields": [
+  "RAD-159",
+  "UNL-210",
+  "SFD-217"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-da-gou-jiao-376041",
+  "player": "Ai.L",
+  "placement": 9,
+  "tournament": "S5 Qingdao Regional Open",
+  "players": 1240,
+  "date": "2026-12-06",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Decree of Strength",
+    3
+   ],
+   [
+    "Bilgewater Tracker",
+    1
+   ],
+   [
+    "Noxus Saboteur",
+    2
+   ],
+   [
+    "Rampage",
+    1
+   ],
+   [
+    "Stalwart Goatherd",
+    3
+   ]
+  ]
+ }
+}
