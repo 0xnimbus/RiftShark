@@ -257,19 +257,18 @@ def rhasa(defn):
                            label="[1] less per card in your trash", source_text=defn.text)]
 
 
-def _play_unit_from_trash(label):
-    # Only units that can be played (Power still paid, "can't play" locks) are legal picks: the play is mandatory, so
-    # picking an unplayable unit would let the player skip it while a playable one is there (CR 055, 420.3).
-    units = lambda g, c: [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit
-                          and g.can_limited_play(c.controller, u, c, ignore="energy")]
-    return [O.ChooseFromList(units, out="__ut", up_to=True, label=label), O.Do(_unwrap("__ut")),
-            O.If(Ref("__ut"), [O.PlayCard(Ref("__ut"), ignore="energy")])]
-
-
 @script("Soulgorger")
 def soulgorger(defn):
     # When you play me, you may play a unit from your trash, ignoring its Energy cost.
-    return [Triggered("play_self", _play_unit_from_trash("play a unit from your trash"), label=defn.name, source_text=defn.text)]
+    # The unit is in a public zone and named in the text, so it is a target (CR 355.10.a): "you may" and the unit are
+    # decided as the trigger is finalized (CR 383.3.a), like Fizz, Trickster. Only units that can be played are picks.
+    units = Sel("unit", zone="trash", pred=lambda g, c, u: g.objects[u].owner == c.controller
+                and g.can_limited_play(c.controller, u, c, ignore="energy"))
+    return [Triggered("play_self", [
+        O.If(lambda g, c: bool(units.candidates(g, c)), [O.May([
+            O.Choose(units, out="__ut", label="play a unit from your trash"),
+            O.PlayCard(Ref("__ut"), ignore="energy")], label="play a unit from your trash")])],
+        label=defn.name, source_text=defn.text)]
 
 
 @script("The Harrowing")
