@@ -63,7 +63,7 @@ def _zone_ok(az, z):
     return az == z
 
 
-_MOD_LAYER = {"type": 1, "tag": 1, "keyword": 2, "ability": 2, "might": 3, "base_might": 3}
+_MOD_LAYER = {"type": 1, "tag": 1, "keyword": 2, "ability": 2, "might": 3, "base_might": 1}   # base Might: trait layer (CR 143.2.a)
 
 
 def _layer_stamp(t):

@@ -617,6 +617,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   triple-empowered Kayle now leaves her at two. Checked OK (Fiora list): Kayle can still activate Empower at three (does
   nothing, Radiance patch notes), Packed Amphitheater reads the champion supertype, Poppy, Paragon's condition is
   intervening, Sacrifice's Mighty kill cost, Riposte, Rengar. Smoke unchanged; rules_audit (40 random + 20 greedy) clean.
+  2026-12-10 10:20: "Its base Might becomes 5 this turn" (Dragon Form in the Rek'Sai list, Herald of the Emperor) only
+  raised Might to 5: a bigger unit stayed big. Base Might is a trait set before the arithmetic layer (CR 143.2.a, its own
+  example): the auto-script now uses `SetMight(base=True)` and `base_might` mods/statics apply in layer 1, so an 8 [M]
+  unit drops to 5 and +[M] effects given earlier or later this turn still add on top. Checked OK: Lulu, Piltovan Guidebot
+  already set base Might. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
