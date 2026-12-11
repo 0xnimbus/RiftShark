@@ -4179,3 +4179,38 @@ def test_tail_cloaked_matriarch_chooses_its_trash_unit_as_a_target(db):
     settle(g)
     assert g.objects[skulk].zone == "board" and g.objects[skulk].location == ("base", 0)
     assert g.objects[big].zone == "trash"
+
+
+@pytest.mark.parametrize("name", ["Spectral Matron", "Miss Fortune, Captain", "Jayce, Brilliant Inventor",
+                                  "Dark Child, Starter"])
+def test_public_objects_named_in_triggers_are_targets(db, name):
+    """CR 355.10: a public object named in a trigger's text is a target unless a listed exception applies. These picked
+    it untargeted (no Deflect tax, no "when you choose" triggers, no hidden restriction): Spectral Matron's unit in
+    your trash (355.10.a), Miss Fortune, Captain's and Jayce, Brilliant Inventor's "something else that's exhausted",
+    Dark Child, Starter's "up to 2 runes" (like Gentle Gemdragon)."""
+    for ab in _card(db, name).abilities:
+        if type(ab).__name__ != "Triggered":
+            continue
+        picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
+        assert picks and all(i.targeted for i in picks), name
+        assert not any(type(i).__name__ in ("Choose", "ChooseFromList") for i in ab.code), name
+
+
+def test_spectral_matron_offers_only_small_playable_units(db):
+    """Spectral Matron ("When you play me, you may play a unit costing no more than [3] and no more than [A] from your
+    trash, ignoring its cost"): the unit is a target chosen with the may; a bigger unit is no pick, and with no pick the
+    may isn't offered."""
+    ab = next(a for a in _card(db, "Spectral Matron").abilities if type(a).__name__ == "Triggered")
+    sel = next(i for i in ab.target_code if type(i).__name__ == "Choose").sel
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    for u in list(g.players[0].trash):
+        g.players[0].trash.remove(u)
+    sm = put(g, db, 0, "Spectral Matron", ("base", 0))
+    big = put(g, db, 0, "Kai'Sa, Survivor", ("base", 0))
+    g._to_zone(g.objects[big], "trash")
+    g.restruct()
+    assert sel.candidates(g, Context(0, sm)) == []
+    skulk = put(g, db, 0, "Shipyard Skulker", ("base", 0))
+    g._to_zone(g.objects[skulk], "trash")
+    g.restruct()
+    assert sel.candidates(g, Context(0, sm)) == [skulk]

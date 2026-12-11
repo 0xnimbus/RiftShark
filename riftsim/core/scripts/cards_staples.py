@@ -1033,7 +1033,7 @@ def jayce_brilliant(defn):
     sel_any = Sel("card", pred=lambda g, c, u: g.objects[u].zone == "board" and u != c.source and g.objects[u].exhausted
                   and g.objects[u].controller == c.controller)
     eff = [O.If(lambda g, c: bool(sel_any.candidates(g, c)),
-                [O.May([O.Choose(sel_any, out="t", targeted=False), O.Ready(Ref("t"))], label="ready something exhausted")])]
+                [O.May([O.Choose(sel_any, out="t"), O.Ready(Ref("t"))], label="ready something exhausted")])]
     return {"abilities": [Triggered("play_self", list(eff), label=defn.name, source_text=defn.text),
                           Triggered(first_gear, list(eff), label=defn.name, source_text=defn.text)], "replace": True}
 
@@ -1722,7 +1722,7 @@ def elnuk_herd(defn):
 def dark_child_starter(defn):
     # At the end of your turn, ready up to 2 runes. (errata, Origins; your own runes: you can only ready what you control)
     return {"abilities": [Triggered("end_turn", [
-        O.Choose(Sel("rune", side="friendly", exhausted=True), out="__r", n=2, up_to=True, targeted=False),
+        O.Choose(Sel("rune", side="friendly", exhausted=True), out="__r", n=2, up_to=True),
         O.Ready(Ref("__r"))], label=defn.name, source_text=defn.text)], "replace": True}
 
 

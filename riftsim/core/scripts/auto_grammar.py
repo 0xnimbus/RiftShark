@@ -535,8 +535,12 @@ def parse_sentence(s, state):
     if m:
         sel, _, _, _ = parse_sel(m.group(1) + " from your trash")
         n = int(m.group(2))
-        sel.pred = lambda g, c, u, n=n: (g.objects[u].defn.energy or 0) <= n
-        return [O.Choose(sel, out="__pc", targeted=False), O.PlayCard(Ref("__pc"), ignore="all")]
+        pmax = 1 if "no more than [a]" in sl else 99
+        # a card in the trash named in the text is a target (CR 355.10.a); only cards that can be played are picks
+        sel.pred = lambda g, c, u, n=n, pmax=pmax, q=sel.pred: (q is None or q(g, c, u)) \
+            and (g.objects[u].defn.energy or 0) <= n and (g.objects[u].defn.power or 0) <= pmax \
+            and g.can_limited_play(c.controller, u, c, ignore="all")
+        return [O.Choose(sel, out="__pc"), O.PlayCard(Ref("__pc"), ignore="all")]
     m = re.match(r"the next unit you play this turn enters ready$", sl)
     if m:
         return [O.DelayedPassive("enter_ready", {}, uses=1)]
