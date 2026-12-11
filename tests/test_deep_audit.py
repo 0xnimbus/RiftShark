@@ -4242,3 +4242,36 @@ def test_last_rites_chooses_its_trash_unit_as_a_target(db):
     sel = abs_[0].target_code[0].may.body[0].sel
     cands = sel.candidates(g, Context(0, holder))
     assert skulk in cands and big not in cands
+
+
+def test_heedless_resurrection_chooses_its_trash_unit_as_a_target(db):
+    """Heedless Resurrection (Mel list: "As an additional cost to play this, kill a friendly unit. Play a unit from your
+    trash that costs no more Energy and no more Power than the killed unit, ignoring its cost.") picked the unit
+    untargeted as it resolved. A card in the trash named in the text is a target (CR 355.10.a), chosen as the spell is
+    played; targets come before costs (CR 355), so the killed unit is no pick, only a unit that leaves a legal pick can
+    be killed, and with no legal pick the spell can't be played."""
+    eff = next(a for a in _card(db, "Heedless Resurrection").abilities if type(a).__name__ == "SpellEffect")
+    assert any(type(i).__name__ == "Choose" and i.targeted for i in eff.target_code)
+    assert not any(type(i).__name__ in ("Choose", "ChooseFromList") for i in eff.code)
+    g, hr = _spell_setup(db, "kennen_tempest", "Heedless Resurrection")
+    for u in list(g.players[0].trash):
+        g.players[0].trash.remove(u)
+    for u in [u for u in g.objects if g.objects[u].zone == "board" and g.objects[u].controller == 0
+              and g.objects[u].base_defn().is_unit]:
+        g._to_zone(g.objects[u], "trash")
+    for u in list(g.players[0].trash):
+        g.players[0].trash.remove(u)
+        g.objects[u].zone = "gone"
+    small = put(g, db, 0, "Shipyard Skulker", ("base", 0))       # [3]
+    big = put(g, db, 0, "Kai'Sa, Survivor", ("base", 0))          # [4]
+    g._to_zone(g.objects[big], "trash")
+    g.restruct()
+    g.dirty, g.pending = True, None
+    assert not any(o[0] == "play" and o[1] == hr for o in g.run().options)   # Kai'Sa costs more than the Skulker
+    other = put(g, db, 0, "Shipyard Skulker", ("base", 0))
+    g._to_zone(g.objects[other], "trash")
+    g.restruct()
+    g.dirty, g.pending = True, None
+    g.choose(next(o for o in g.run().options if o[0] == "play" and o[1] == hr))
+    _drive(g)                                    # kill: only the Skulker; target: the other Skulker, not Kai'Sa
+    assert g.objects[small].zone == "trash" and g.objects[other].zone == "board" and g.objects[big].zone == "trash"
