@@ -634,6 +634,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   the unit untargeted as the trigger resolved; it is a target (CR 355.10.a), so the may and the unit are now decided as
   the trigger is finalized, like Fizz (only playable units are picks). Smoke unchanged; rules_audit (40 random + 2x20
   greedy) clean.
+  2026-12-11 00:20: "When you empower something else, empower me" (Soul's Reflection, the Mel list legend; Matriarch of
+  War) read the empowered object's controller as "you": an enemy Sanction ("Empower a unit") on your unit empowered your
+  legend, and your Sanction on an enemy unit didn't. It now reads who empowered (the event's `by`, `_by_me`), like the
+  other "When you stun/buff/empower" triggers. Checked OK: Mel, Defiant Soul's Empower cost and banish target,
+  Soul's Reflection's "Disempower me" cost, Pridestalker. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

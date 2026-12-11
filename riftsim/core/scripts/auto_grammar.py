@@ -1359,7 +1359,7 @@ TRIGGER_PATTERNS = [
      and ev.get("player") == g.objects[s].controller) or (ev.get("kind") == "ready" and ev.get("uid") == s)),
     (r"when a buffed friendly unit dies", lambda g, s, ev: ev.get("kind") == "die" and ev.get("player") == g.objects[s].controller and ev.get("buffed")),
     (r"when another non-recruit unit you control dies", lambda g, s, ev: ev.get("kind") == "die" and ev.get("player") == g.objects[s].controller and ev.get("uid") != s and "Recruit" not in g.objects[ev["uid"]].defn.tags),
-    (r"when you empower something else", lambda g, s, ev: ev.get("kind") == "empower" and ev.get("player") == g.objects[s].controller and ev.get("uid") != s),
+    (r"when you empower something else", lambda g, s, ev: ev.get("kind") == "empower" and _by_me(g, s, ev) and ev.get("uid") != s),
     (r"when my might becomes (\d+) or more", "mighty_self"),
     (r"when you use an activated ability of a gear", lambda g, s, ev: ev.get("kind") == "activate" and ev.get("player") == g.objects[s].controller and ev.get("gear")),
     (r"when i'?m played and when i conquer", lambda g, s, ev: (ev.get("kind") == "play" and ev.get("uid") == s) or (ev.get("kind") == "conquer" and s in ev.get("units", ()))),
