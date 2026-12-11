@@ -844,22 +844,43 @@ def sacrifice(defn):
 def heedless_resurrection(defn):
     # [Reaction]  As an additional cost to play this, kill a friendly unit.  Play a unit from your trash that costs no
     # more Energy and no more Power than the killed unit, ignoring its cost.
-    friendly = Sel("unit", side="friendly")
+    # The unit in the trash is in a public zone and named in the text, so it is a target (CR 355.10.a), chosen as the
+    # spell is played: the play is mandatory, so the spell needs one. Targets are chosen before costs are paid (CR 355),
+    # so the killed unit itself can't be the pick, and only a friendly unit that leaves a legal pick can be killed.
+    def cost_of(g, u):
+        d = g.objects[u].base_defn()
+        return d.energy or 0, d.power or 0
+
+    def fits(g, c, u, ke, kp):
+        e, pw = cost_of(g, u)
+        return g.objects[u].owner == c.controller and e <= ke and pw <= kp \
+            and g.can_limited_play(c.controller, u, c, ignore="all")
+
+    def trash_units(g, c):
+        return [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit]
+
+    def enables(g, c, k):
+        ke, kp = cost_of(g, k)
+        return any(fits(g, c, u, ke, kp) for u in trash_units(g, c))
+
+    friendly = Sel("unit", side="friendly", pred=enables)
 
     def remember(g, c, u):
         if u in g.objects:
-            d = g.objects[u].base_defn()
-            c.vars["__ke"], c.vars["__kp"] = d.energy or 0, d.power or 0
+            c.vars["__ke"], c.vars["__kp"] = cost_of(g, u)
 
-    def units(g, c):
-        return [u for u in g.players[c.controller].trash if g.objects[u].base_defn().is_unit
-                and u != c.vars.get("__k")
-                and (g.objects[u].base_defn().energy or 0) <= c.vars.get("__ke", -1)
-                and (g.objects[u].base_defn().power or 0) <= c.vars.get("__kp", -1)
-                and g.can_limited_play(c.controller, u, c, ignore="all")]
+    def pick(g, c, u):
+        if u == c.vars.get("__k") or not g.objects[u].base_defn().is_unit:
+            return False
+        if "__ke" in c.vars:
+            return fits(g, c, u, c.vars["__ke"], c.vars["__kp"])
+        # before the cost is chosen (can it be played?): some friendly unit could be killed for it
+        return any(fits(g, c, u, *cost_of(g, k)) for k in friendly.candidates(g, c))
+
+    units = Sel("unit", zone="trash", pred=pick)
     return [PlayPermission("additional_cost", value=(friendly, _kill_cost(friendly, remember=remember), True),
                            label="kill a friendly unit", source_text=defn.text),
-            SpellEffect([O.ChooseFromList(units, out="__hr", label="play a unit from your trash"),
+            SpellEffect([O.Choose(units, out="__hr", label="play a unit from your trash"),
                          O.If(Ref("__hr"), [O.PlayCard(Ref("__hr"), ignore="all")])], label=defn.name, source_text=defn.text)]
 
 
