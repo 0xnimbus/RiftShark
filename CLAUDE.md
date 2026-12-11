@@ -652,6 +652,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   else that's exhausted", Dark Child, Starter's "up to 2 runes". None is in an active list. Open: Forge of the Future's
   "Recycle up to 4 cards from trashes" still picks on resolution (a targeted up-to-4 pick over a whole trash would list
   too many combinations). Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  15:20: Last Rites (equipped unit: "When I conquer or hold, you may play a unit from your trash. (You still pay its
+  costs.)") picked the unit untargeted as the trigger resolved and offered units it couldn't pay for; the unit is a target
+  (CR 355.10.a), now decided with the may as the trigger is finalized, only playable units are picks (like Soulgorger).
+  Not in an active list. Checked OK (Rengar, Mel lists): Pridestalker triggers once per Mech token from Ferrous
+  Forerunner, Black Rose Sanctum (non-token, controller), Rengar's errata Ambush to enemy battlefields, Forbidding Waste,
+  Seat of Power. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
