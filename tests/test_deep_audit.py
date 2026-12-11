@@ -4214,3 +4214,31 @@ def test_spectral_matron_offers_only_small_playable_units(db):
     g._to_zone(g.objects[skulk], "trash")
     g.restruct()
     assert sel.candidates(g, Context(0, sm)) == [skulk]
+
+
+def test_last_rites_chooses_its_trash_unit_as_a_target(db):
+    """Last Rites (equipped unit: "When I conquer or hold, you may play a unit from your trash. (You still pay its
+    costs.)") picked the unit untargeted as the trigger resolved, and offered units whose cost couldn't be paid. A card
+    in the trash named in the text is a target (CR 355.10.a), decided with the "you may" as the trigger is finalized
+    (CR 383.3.a); only units that can be played are picks."""
+    card = _card(db, "Last Rites")
+    abs_ = [a for a in card.effect_abilities if type(a).__name__ == "Triggered"]
+    assert len(abs_) == 2
+    for ab in abs_:
+        picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
+        assert not picks or all(i.targeted for i in picks)
+        assert not any(type(i).__name__ in ("Choose", "ChooseFromList") for i in ab.code)
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    for u in list(g.players[0].trash):
+        g.players[0].trash.remove(u)
+    holder = put(g, db, 0, "Shipyard Skulker", ("base", 0))
+    skulk = put(g, db, 0, "Shipyard Skulker", ("base", 0))
+    big = put(g, db, 0, "Kai'Sa, Survivor", ("base", 0))
+    for u in (skulk, big):
+        g._to_zone(g.objects[u], "trash")
+    for r in g.players[0].runes[3:]:          # [3]: the Skulker, not Kai'Sa ([4])
+        g.objects[r].exhausted = True
+    g.restruct()
+    sel = abs_[0].target_code[0].may.body[0].sel
+    cands = sel.candidates(g, Context(0, holder))
+    assert skulk in cands and big not in cands

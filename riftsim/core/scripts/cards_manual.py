@@ -356,10 +356,16 @@ def _your_trash(kind):
 def last_rites(defn):
     # [Equip] — [Chaos], Recycle 2 cards from your trash (the cost comes from keyword_abilities)
     # effect: When I conquer or hold, you may play a unit from your trash. (You still pay its costs.)
+    # The unit is in a public zone and named in the text, so it is a target (CR 355.10.a): "you may" and the unit are
+    # decided as the trigger is finalized (CR 383.3.a), like Soulgorger. Only units that can be played (costs paid,
+    # "can't play" locks) are picks.
+    units = Sel("unit", zone="trash", pred=lambda g, c, u: g.objects[u].owner == c.controller
+                and g.can_limited_play(c.controller, u, c))
+
     def play_from_trash():
-        return [O.Choose(_your_trash("unit"), out="__lr", targeted=False, allow_none=True,
-                         label="play a unit from your trash (you pay its costs)"),
-                O.If(Ref("__lr"), [O.PlayCard(Ref("__lr"))])]
+        return [O.If(lambda g, c: bool(units.candidates(g, c)), [O.May([
+            O.Choose(units, out="__lr", label="play a unit from your trash (you pay its costs)"),
+            O.PlayCard(Ref("__lr"))], label="play a unit from your trash")])]
     return {"effect_abilities": [Triggered(ev, play_from_trash(), label=f"Last Rites ({ev.split('_')[0]})",
                                            source_text=defn.effect_text)
                                  for ev in ("conquer_self", "hold_self")],
