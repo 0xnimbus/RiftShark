@@ -477,3 +477,15 @@ def test_sandswept_tomb_needs_a_friendly_unit_there(db, qd_decks):
     assert ("play", rtw) not in d.options
     assert g.any_less_variants(2, ["chaos", "mind"], 1) == [(2, ["chaos"]), (2, ["mind"])]
     assert g.any_less_variants(2, [], 1) == [(2, [])]
+
+
+def test_effect_play_needs_a_target(db, qd_decks):
+    # Fizz, Trickster can't replay Siren's Song with no enemy unit that moved this turn (CR 355.6); the shard crash
+    from riftsim.core.vm import Context
+    g = main_phase(db, qd_decks)
+    ss = _to_hand(g, db, 0, "Siren's Song")
+    g._to_zone(g.objects[ss], "trash")
+    g.restruct()
+    assert not g.can_limited_play(0, ss, Context(0, None), ignore="energy")
+    assert not g.limited_play(0, ss, Context(0, None), ignore="energy")
+    assert g.objects[ss].zone == "trash"

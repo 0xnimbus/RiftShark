@@ -2640,6 +2640,10 @@ class FlowMixin:
         if kind == "unit" and loc is not None and loc[0] == "bf" \
                 and loc in {self.objects[src].place for src, v in self.rules("cant_play_here")}:
             return False
+        # CR 355.6: a spell that needs a target can't be played without one, also when an effect plays it (Fizz,
+        # Trickster replaying Siren's Song with no enemy unit that moved this turn)
+        if kind == "spell" and not self._spell_has_targets(p, uid, o.zone, cost=(e, list(pw), payment.purpose_of_card(self, uid))):
+            return False
         return True
 
     def limited_play(self, p, uid, ctx, ignore=None, alt_cost=None, loc=None):
@@ -2669,6 +2673,10 @@ class FlowMixin:
             return False
         if kind == "unit" and loc is not None and loc[0] == "bf" \
                 and loc in {self.objects[src].place for src, v in self.rules("cant_play_here")}:
+            return False
+        # CR 355.6: a spell that needs a target can't be played without one, also when an effect plays it (Fizz,
+        # Trickster replaying Siren's Song with no enemy unit that moved this turn)
+        if kind == "spell" and not self._spell_has_targets(p, uid, o.zone, cost=(e, list(pw), payment.purpose_of_card(self, uid))):
             return False
         kind = "spell" if "spell" in d.types else ("unit" if "unit" in d.types else "gear")
         if loc is None and kind != "spell":

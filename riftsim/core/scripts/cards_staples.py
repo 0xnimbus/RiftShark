@@ -790,8 +790,9 @@ def fizz_trickster(defn):
                 it.ctx.vars["__recycle_after"] = True
     # The spell is in a public zone and named in the text, so it is a target (CR 355.10.a): "you may" and the spell are
     # decided as the trigger is finalized (CR 383.3.a).
+    # Only spells that can be played now are picks (a spell with no legal target can't be played, CR 355.6 / 420.3).
     spell = Sel("spell", zone="trash", pred=lambda g, c, u: g.objects[u].owner == c.controller
-                and (g.objects[u].base_defn().energy or 0) <= 3)
+                and (g.objects[u].base_defn().energy or 0) <= 3 and g.can_limited_play(c.controller, u, c, ignore="energy"))
     return {"abilities": [Triggered("play_self", [
         O.If(lambda g, c: bool(spell.candidates(g, c)), [O.May([
             O.Choose(spell, out="__fz", label="play a spell from your trash"),
