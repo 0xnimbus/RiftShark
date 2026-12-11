@@ -224,7 +224,7 @@ def miss_fortune_captain(defn):
                  and bool({"unit", "gear", "rune", "legend"} & set(g.chars(u).types)))
     return [Triggered("move_self", [
         O.If(lambda g, c: bool(others.candidates(g, c)), [
-            O.May([O.Choose(others, out="__r", targeted=False), O.Ready(Ref("__r"))],
+            O.May([O.Choose(others, out="__r"), O.Ready(Ref("__r"))],
                   label="ready something else that's exhausted")])],
         filt=lambda g, s, ev: _moves_this_turn(g, s) == 1, label=defn.name, source_text=defn.text)]
 

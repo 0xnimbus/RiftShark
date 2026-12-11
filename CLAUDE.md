@@ -645,6 +645,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   finalized, like Soulgorger (only playable units are picks). Still untargeted: Last Rites (not in an active list).
   Checked OK: Showstopper, Sett, Siren's Song ("moved this turn"), Flash, Ripper's Bay, Abandoned Hall. Smoke unchanged;
   rules_audit (40 random + 2x20 greedy) clean.
+  10:20: a scan of the remaining `targeted=False` choices (CR 355.10: a public object named in the text is a target unless
+  an exception applies) found four more picked untargeted, though already at finalize: Spectral Matron's unit in your
+  trash (auto "play a unit costing no more than [N] [and no more than [A]] from your trash": the [A] limit was also
+  dropped, and only playable units are picks now), Miss Fortune, Captain's and Jayce, Brilliant Inventor's "something
+  else that's exhausted", Dark Child, Starter's "up to 2 runes". None is in an active list. Open: Forge of the Future's
+  "Recycle up to 4 cards from trashes" still picks on resolution (a targeted up-to-4 pick over a whole trash would list
+  too many combinations). Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
