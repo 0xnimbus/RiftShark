@@ -1842,17 +1842,19 @@ def tail_cloaked_matriarch(defn):
     # [Empower] [2][Chaos]  (keyword, kept)
     # When I become [Empowered], you may choose a unit in your trash with Energy cost no more than [3] and Power cost
     # no more than [A]. Play it to your base, ignoring its cost.
-    def small_units(g, c):
-        out = []
-        for u in g.players[c.controller].trash:
-            d = g.objects[u].base_defn()
-            if d.is_unit and (d.energy or 0) <= 3 and (d.power or 0) <= 1:
-                out.append(u)
-        return out
+    # The unit is in a public zone and named in the text, so it is a target (CR 355.10.a): "you may" and the unit are
+    # decided as the trigger is finalized (CR 383.3.a), like Soulgorger. Only units that can be played are picks.
+    def small(g, c, u):
+        o = g.objects[u]
+        d = o.base_defn()
+        return (o.owner == c.controller and d.is_unit and (d.energy or 0) <= 3 and (d.power or 0) <= 1
+                and g.can_limited_play(c.controller, u, c, ignore="all", loc=("base", c.controller)))
+    units = Sel("unit", zone="trash", pred=small)
     return _keep([Triggered("empowered_self", [
-        O.May([O.Choose(small_units, out="__tm", targeted=False),
-               O.PlayCard(Ref("__tm"), ignore="all", loc=lambda g, c: ("base", c.controller))],
-              label="choose a unit in your trash and play it to your base, ignoring its cost")],
+        O.If(lambda g, c: bool(units.candidates(g, c)), [O.May([
+            O.Choose(units, out="__tm", label="play a unit from your trash"),
+            O.PlayCard(Ref("__tm"), ignore="all", loc=lambda g, c: ("base", c.controller))],
+            label="choose a unit in your trash and play it to your base, ignoring its cost")])],
         label=defn.name, source_text=defn.text)])
 
 

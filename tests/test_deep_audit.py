@@ -4150,3 +4150,32 @@ def test_when_you_empower_something_else_needs_your_empower(db):
     assert g.objects[mat].empowered == 0
     empower(0, theirs)                   # I empower an enemy unit: "you empower something else"
     assert g.objects[mat].empowered == 1
+
+
+def test_tail_cloaked_matriarch_chooses_its_trash_unit_as_a_target(db):
+    """Tail-Cloaked Matriarch (Kennen list: "When I become [Empowered], you may choose a unit in your trash with Energy
+    cost no more than [3] and Power cost no more than [A]. Play it to your base, ignoring its cost.") picked the unit
+    untargeted. A card in the trash named in the text is a target (CR 355.10.a), chosen with the "you may" as the
+    trigger is finalized (CR 383.3.a); a bigger unit is no pick."""
+    from riftsim.core import ops
+    from riftsim.core.vm import Ref
+    ab = next(a for a in _card(db, "Tail-Cloaked Matriarch").abilities if type(a).__name__ == "Triggered")
+    picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
+    assert picks and all(i.targeted for i in picks)
+    assert not any(type(i).__name__ in ("Choose", "ChooseFromList") for i in ab.code)
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    for u in list(g.players[0].trash):
+        g.players[0].trash.remove(u)
+    tm = put(g, db, 0, "Tail-Cloaked Matriarch", ("base", 0))
+    skulk = put(g, db, 0, "Shipyard Skulker", ("base", 0))
+    big = put(g, db, 0, "Kai'Sa, Survivor", ("base", 0))
+    for u in (skulk, big):
+        g._to_zone(g.objects[u], "trash")
+    g.restruct()
+    assert ab.target_code[0].may.body[0].sel.candidates(g, Context(0, tm)) == [skulk]
+    c = Context(0, tm)
+    c.vars["t"] = tm
+    ops.Empower(Ref("t")).run(g, c)
+    settle(g)
+    assert g.objects[skulk].zone == "board" and g.objects[skulk].location == ("base", 0)
+    assert g.objects[big].zone == "trash"

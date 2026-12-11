@@ -639,6 +639,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   legend, and your Sanction on an enemy unit didn't. It now reads who empowered (the event's `by`, `_by_me`), like the
   other "When you stun/buff/empower" triggers. Checked OK: Mel, Defiant Soul's Empower cost and banish target,
   Soul's Reflection's "Disempower me" cost, Pridestalker. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  05:20: Tail-Cloaked Matriarch (Kennen list: "When I become [Empowered], you may choose a unit in your trash with Energy
+  cost no more than [3] and Power cost no more than [A]. Play it to your base, ignoring its cost") picked the unit
+  untargeted; a trash card named in the text is a target (CR 355.10.a), now chosen with the may as the trigger is
+  finalized, like Soulgorger (only playable units are picks). Still untargeted: Last Rites (not in an active list).
+  Checked OK: Showstopper, Sett, Siren's Song ("moved this turn"), Flash, Ripper's Bay, Abandoned Hall. Smoke unchanged;
+  rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
