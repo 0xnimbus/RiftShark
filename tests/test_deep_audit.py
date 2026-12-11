@@ -4127,3 +4127,26 @@ def test_soulgorger_chooses_its_trash_unit_as_a_target(db):
     g.choose(next(o for o in g.run().options if o[0] == "play" and o[1] == sg))
     _drive(g)
     assert g.objects[skulk].zone == "board"
+
+
+def test_when_you_empower_something_else_needs_your_empower(db):
+    """Soul's Reflection (Mel list legend) and Matriarch of War: "When you empower something else, empower me." The
+    trigger read the empowered object's controller as "you", so an enemy Sanction ("Empower a unit") on your unit
+    empowered them, and your Sanction on an enemy unit didn't. "You" is the player who empowers (the event's `by`)."""
+    from riftsim.core import ops
+    from riftsim.core.vm import Ref
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    mat = put(g, db, 0, "Matriarch of War", ("base", 0))
+    mine = put(g, db, 0, "Kayle, Justified", ("base", 0))
+    theirs = put(g, db, 1, "Kayle, Justified", ("base", 1))
+
+    def empower(by, uid):
+        c = Context(by, None)
+        c.vars["t"] = uid
+        ops.Empower(Ref("t")).run(g, c)
+        settle(g)
+
+    empower(1, mine)                     # the opponent empowers my unit: not "you empower"
+    assert g.objects[mat].empowered == 0
+    empower(0, theirs)                   # I empower an enemy unit: "you empower something else"
+    assert g.objects[mat].empowered == 1
