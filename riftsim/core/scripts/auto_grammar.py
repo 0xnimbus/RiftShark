@@ -669,7 +669,8 @@ def parse_sentence(s, state):
         return _each_player_kills("unit")
     m = re.match(r"(?:its|their) owner channels (\w+) runes? exhausted$", sl)
     if m:
-        return [O.Channel(parse_amount(m.group(1)), exhausted=True, player=O.owner_of(Ref("t")))]
+        # "its owner" of an illegal target is unavailable information: the instruction is ignored (CR 359.3.e.12)
+        return [O.If(_t_legal, [O.Channel(parse_amount(m.group(1)), exhausted=True, player=O.owner_of(Ref("t")))])]
     m = re.match(r"its base might becomes (\d+) this turn$", sl)
     if m:       # a trait-altering effect (CR 143.2.a example): lowers a bigger unit too, other +/- [M] still apply
         return [O.SetMight(Ref("t"), int(m.group(1)), base=True)]
@@ -690,7 +691,7 @@ def parse_sentence(s, state):
         return [O.ActivateTriggers(sel, m.group(1))]
     m = re.match(r"(?:its|their) controller (?:draws|draw) (\w+)$", sl)
     if m:
-        return [O.Draw(parse_amount(m.group(1)), player=O.controller_of(Ref("t")))]
+        return [O.If(_t_legal, [O.Draw(parse_amount(m.group(1)), player=O.controller_of(Ref("t")))])]   # CR 359.3.e.12
     m = re.match(r"gain control of (?:a spell|it)$", sl)
     if m:
         raise ParseError("gain control of spell")
@@ -824,7 +825,7 @@ def parse_sentence(s, state):
         return [O.Draw(parse_amount(m.group(1)), player="opponent")]
     m = re.match(r"(?:its|their) controller draws (\w+)$", sl)
     if m:
-        return [O.Draw(parse_amount(m.group(1)), player=O.controller_of(Ref("t")))]
+        return [O.If(_t_legal, [O.Draw(parse_amount(m.group(1)), player=O.controller_of(Ref("t")))])]   # CR 359.3.e.12
     m = re.match(r"(?:each player|all players) draws? (\w+)$", sl)
     if m:
         return [O.Draw(parse_amount(m.group(1))), O.Draw(parse_amount(m.group(1)), player="opponent")]
@@ -1582,6 +1583,11 @@ def _exile_loc(ev):
     # played to a battlefield they control still enters ready.
     return ev.get("play_loc") or ev.get("loc")
 
+
+
+def _t_legal(g, c):
+    """The item's target "t" is still legal (None once _Recheck dropped it, CR 359.3.e)."""
+    return c.vars.get("t") is not None
 
 def parse_static(line):
     bl = line.strip().lower().rstrip(".")

@@ -671,6 +671,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   moved off her battlefield) was still hit (CR 355.6, 359.3.e). `targeting.stamp_explicit` now stamps each top-level
   targeted public Choose and prepends `_Recheck` (Triggered, Activated, SpellEffect); a test sweeps every card. Smoke
   unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
+  05:20: "Its controller draws 2" (Hidden Blade in the Azir/Diana/Viktor lists, Detonate) and "Its owner channels 1 rune
+  exhausted" (Retreat) read nobody when the target had become illegal, and `ops._player` fell back to the caster, who
+  drew 2 / channelled. Information about an illegal target is unavailable, so the instruction is ignored (CR
+  359.3.e.12): auto_grammar wraps them in `If(_t_legal)`. A scan of resolution code finds no other targeted public
+  choice left there (only Twisted Fate, Gambler, on purpose). Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
