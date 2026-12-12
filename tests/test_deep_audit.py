@@ -1395,7 +1395,8 @@ def test_its_controller_is_the_controller_it_had_when_it_left_the_board(db):
     g.objects[u].temp["__lk_controller"] = 0
     c = Context(0, None)
     c.vars["t"] = u
-    assert instrs[0].player(g, c) == 1
+    ch = instrs[0].then[0] if type(instrs[0]).__name__ == "If" else instrs[0]     # wrapped: ignored if "t" is illegal
+    assert ch.player(g, c) == 1
 
 
 def test_the_awaken_phase_readying_triggers_when_i_become_ready(db):
@@ -4329,3 +4330,32 @@ def test_janna_savior_leaves_an_enemy_unit_that_moved_away(db):
     for ins in ab.code:
         assert ins.run(g, c) is None
     assert g.objects[foe].location == ("bf", 1)
+
+
+@pytest.mark.parametrize("name", ["Hidden Blade", "Retreat", "Detonate"])
+def test_its_owner_or_controller_of_an_illegal_target_is_ignored(db, name):
+    """Hidden Blade ("Kill a unit at a battlefield. Its controller draws 2."), Detonate (gear) and Retreat ("Return a
+    friendly unit to its owner's hand. Its owner channels 1 rune exhausted."): when the target became illegal before the
+    spell resolved, "its controller/owner" read nobody and the draw/channel fell back to the caster. Information about
+    an illegal target is unavailable, so the instruction is ignored (CR 359.3.e.12)."""
+    eff = next(a for a in _card(db, name).abilities if type(a).__name__ == "SpellEffect")
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    kind = "Long Sword" if name == "Detonate" else "Shipyard Skulker"
+    side = 0 if name == "Retreat" else 1
+    tgt = put(g, db, side, kind, ("bf", 0) if name == "Hidden Blade" else ("base", side))
+    c = Context(0, None)
+    for ins in eff.target_code:
+        d = ins.run(g, c)
+        assert d is None
+    assert c.vars.get("t") == tgt
+    g._to_zone(g.objects[tgt], "hand")                  # it leaves in response: a new object (CR 359.3.e.4)
+    g.restruct()
+    hands = [len(ps.hand) for ps in g.players]
+    runes = [len(ps.runes) for ps in g.players]
+    pc = 0
+    while pc < len(eff.code):                           # jumps return the next pc; nothing here asks a decision
+        r = eff.code[pc].run(g, c)
+        assert r is None or isinstance(r, int)
+        pc = r if isinstance(r, int) else pc + 1
+    assert [len(ps.hand) for ps in g.players] == hands
+    assert [len(ps.runes) for ps in g.players] == runes
