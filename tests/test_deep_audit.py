@@ -4359,3 +4359,42 @@ def test_its_owner_or_controller_of_an_illegal_target_is_ignored(db, name):
         pc = r if isinstance(r, int) else pc + 1
     assert [len(ps.hand) for ps in g.players] == hands
     assert [len(ps.runes) for ps in g.players] == runes
+
+
+def test_moonfall_battlefield_is_a_target_rechecked_on_resolution(db):
+    """Moonfall ("Choose a battlefield where you have units. You may move up to one enemy unit to that battlefield. Then
+    give enemy units there -2 [M] this turn."): the battlefield is a target (CR 170.7). When your units there left in
+    response, the enemy unit was still moved there and given -2; the battlefield is illegal, so both are ignored
+    (CR 359.3.e.2, 359.3.e.5)."""
+    eff = next(a for a in _card(db, "Moonfall").abilities if type(a).__name__ == "SpellEffect")
+    assert eff.target_code[0].targeted
+
+    def run(leave):
+        g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+        _clear_bfs(g, db)
+        mine = put(g, db, 0, "Shipyard Skulker", ("bf", 0))
+        there = put(g, db, 1, "Shipyard Skulker", ("bf", 0))
+        away = put(g, db, 1, "Shipyard Skulker", ("bf", 1))
+        c = Context(0, None)
+        for ins in eff.target_code:
+            d = ins.run(g, c)
+            if d is not None:
+                c.vars[d.out] = ("bf", 0) if d.kind == "choose_location" else \
+                    ((away,) if d.kind == "choose_many" else away)
+        assert c.vars["loc"] == ("bf", 0) and c.vars["__mv"] in (away, (away,))
+        if leave:
+            g.objects[mine].location = ("base", 0)        # your only unit there leaves in response
+            g.restruct()
+        pc = 0
+        while pc < len(eff.code):
+            r = eff.code[pc].run(g, c)
+            assert r is None or isinstance(r, int)
+            pc = r if isinstance(r, int) else pc + 1
+        return g, there, away
+
+    g, there, away = run(False)
+    assert g.objects[away].location == ("bf", 0)
+    assert g.chars(there).might == g.objects[there].defn.might - 2
+    g, there, away = run(True)
+    assert g.objects[away].location == ("bf", 1)
+    assert g.chars(there).might == g.objects[there].defn.might
