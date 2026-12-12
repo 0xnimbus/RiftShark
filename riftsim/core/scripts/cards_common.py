@@ -1471,10 +1471,13 @@ def moonfall(defn):
     where = lambda g, c, l: bool(g.units_at(l, c.controller))
     foes_there = lambda g, c: [u for u in g.units_at(c.vars["loc"]) if _enemy(g, c, u)]
     elsewhere = Sel("unit", side="enemy", pred=lambda g, c, u: g.objects[u].location != c.vars.get("loc"))
-    return [SpellEffect([O.ChooseLocation(out="loc", pred=where),
+    # the battlefield is a target (CR 170.7): if you no longer have units there as the spell resolves, it is illegal and
+    # the instructions about it ("to that battlefield", "there") are ignored (CR 359.3.e.2, 359.3.e.5)
+    legal = lambda g, c: c.vars.get("loc") is not None and where(g, c, c.vars["loc"])
+    return [SpellEffect([O.ChooseLocation(out="loc", pred=where, targeted=True),
                          O.Choose(elsewhere, out="__mv", n=1, up_to=True),
-                         O.Move(lambda g, c: list(c.vars.get("__mv") or ()), Ref("loc")),
-                         O.GiveMight(foes_there, -2)], label=defn.name, source_text=defn.text)]
+                         O.If(legal, [O.Move(lambda g, c: list(c.vars.get("__mv") or ()), Ref("loc")),
+                                      O.GiveMight(foes_there, -2)])], label=defn.name, source_text=defn.text)]
 
 
 @script("Rally for War")
@@ -1482,7 +1485,10 @@ def rally_for_war(defn):
     # Choose an occupied enemy battlefield. Play three 1 [M] Recruit unit tokens there.
     occ = lambda g, c, l: g.battlefields[l[1]].controller is not None and not g.is_friendly(g.battlefields[l[1]].controller, c.controller) \
         and bool(g.units_at(l))
-    return [SpellEffect([O.ChooseLocation(out="loc", pred=occ), O.PlayToken("Recruit", loc=Ref("loc"), count=3)],
+    # a targeted battlefield (CR 170.7): no longer occupied or enemy as it resolves, it is illegal (CR 359.3.e.2)
+    legal = lambda g, c: c.vars.get("loc") is not None and occ(g, c, c.vars["loc"])
+    return [SpellEffect([O.ChooseLocation(out="loc", pred=occ, targeted=True),
+                         O.If(legal, [O.PlayToken("Recruit", loc=Ref("loc"), count=3)])],
                         label=defn.name, source_text=defn.text)]
 
 

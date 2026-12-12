@@ -676,6 +676,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   drew 2 / channelled. Information about an illegal target is unavailable, so the instruction is ignored (CR
   359.3.e.12): auto_grammar wraps them in `If(_t_legal)`. A scan of resolution code finds no other targeted public
   choice left there (only Twisted Fate, Gambler, on purpose). Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  10:20: Moonfall (Diana list: "Choose a battlefield where you have units. You may move up to one enemy unit to that
+  battlefield. Then give enemy units there -2 [M] this turn") chose the battlefield untargeted and never rechecked it:
+  with your units gone from it in response, the enemy unit was still moved there and given -2. The battlefield is a
+  target (CR 170.7), illegal on resolution once you have no units there, so those instructions are ignored (359.3.e.2,
+  359.3.e.5). Rally for War ("Choose an occupied enemy battlefield") gets the same check. Smoke unchanged; rules_audit
+  (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
