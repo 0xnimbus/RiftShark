@@ -4275,3 +4275,57 @@ def test_heedless_resurrection_chooses_its_trash_unit_as_a_target(db):
     g.choose(next(o for o in g.run().options if o[0] == "play" and o[1] == hr))
     _drive(g)                                    # kill: only the Skulker; target: the other Skulker, not Kai'Sa
     assert g.objects[small].zone == "trash" and g.objects[other].zone == "board" and g.objects[big].zone == "trash"
+
+
+def test_explicit_finalize_choices_are_registered_targets(db):
+    """Abilities scripted with explicit finalize code (`targets=`: Equip, Janna, Savior, Mordekaiser, Dominating, Elnuk
+    Herd, Alpha Strike ...) chose their targets without registering them, so Deflect wasn't charged, "when you choose"
+    triggers didn't fire (Irelia, Fervent equipped with Long Sword) and an illegal target was still hit on resolution
+    (CR 355.6, 359.3.e). Every targeted public choice in finalize code is now stamped and rechecked."""
+    seen = set()
+    for c in db:
+        if c.name in seen:
+            continue
+        seen.add(c.name)
+        for ab in list(c.abilities) + list(getattr(c, "effect_abilities", None) or []):
+            tc = list(getattr(ab, "target_code", None) or [])
+            outs = {i.out for i in tc if type(i).__name__ == "Choose" and i.targeted
+                    and getattr(i.sel, "zone", None) in ("board", "chain", "trash", "any")}
+            stamped = {i.out for i in tc if type(i).__name__ == "_Stamp"}
+            assert outs <= stamped, (c.name, outs - stamped)
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    for r in list(g.players[0].rune_deck)[:6]:
+        g.players[0].rune_deck.remove(r)
+        g.players[0].runes.append(r)
+        g.objects[r].zone = "board"
+    _ready_runes(g, 0)
+    ir = put(g, db, 0, "Irelia, Fervent", ("base", 0))
+    sw = put(g, db, 0, "Long Sword", ("base", 0))
+    g.dirty, g.pending = True, None
+    g.choose(next(o for o in g.run().options if o[0] == "activate" and o[1] == sw))
+    _drive(g, pick=lambda d: ir if d.kind == "choose" and ir in d.options else None)
+    assert g.objects[sw].attached_to == ir
+    assert g.chars(ir).might == 4 + 2 + 1          # Long Sword +2, Irelia's "When you choose me" +1
+
+
+def test_janna_savior_leaves_an_enemy_unit_that_moved_away(db):
+    """Janna, Savior ("... then move up to one enemy unit from here to its base"): the enemy unit chosen as the trigger
+    went on the chain was still moved when it had left Janna's battlefield before the trigger resolved (CR 359.3.e.2)."""
+    from riftsim.core import ops
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    _clear_bfs(g, db)
+    janna = put(g, db, 0, "Janna, Savior", ("bf", 0))
+    foe = put(g, db, 1, "Shipyard Skulker", ("bf", 0))
+    ab = next(a for a in _card(db, "Janna, Savior").abilities if type(a).__name__ == "Triggered")
+    c = Context(0, janna, here=("bf", 0))
+    c.vars["self"] = janna
+    for ins in ab.target_code:                         # "up to one": pick the enemy unit
+        d = ins.run(g, c)
+        if d is not None:
+            c.vars[d.out] = ((foe,) if d.kind == "choose_many" else foe)
+    assert c.vars.get("t") in (foe, (foe,))
+    g.objects[foe].location = ("bf", 1)                # it moves away in response
+    g.restruct()
+    for ins in ab.code:
+        assert ins.run(g, c) is None
+    assert g.objects[foe].location == ("bf", 1)

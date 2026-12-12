@@ -15,7 +15,7 @@ Trigger conditions
 from __future__ import annotations
 
 from .vm import compile_effect, Context as _Context
-from .targeting import split_choices, split_trigger
+from .targeting import split_choices, split_trigger, stamp_explicit
 
 
 def _ev_is(ev, kind):
@@ -283,6 +283,9 @@ class Triggered(Ability):
         if targets is None:
             targets, effect = split_trigger(effect)      # choices are made as the trigger is finalized (CR 355, 383.3)
             self.targets, self.effect = targets or None, effect
+        else:
+            targets, effect = stamp_explicit(targets, effect)
+            self.targets, self.effect = targets, effect
         self.code = compile_effect(effect)
         self.target_code = compile_effect(targets)
         self.store = store or {}       # event field -> ctx var name to copy when triggering
@@ -367,6 +370,9 @@ class Activated(Ability):
         if targets is None and not is_add:
             targets, effect = split_choices(effect)      # choices are made as the ability is activated (CR 355)
             self.targets, self.effect = targets or None, effect
+        elif targets is not None:
+            targets, effect = stamp_explicit(targets, effect)
+            self.targets, self.effect = targets, effect
         self.code = compile_effect(effect)
         self.target_code = compile_effect(targets)
         self.is_equip, self.is_empower = is_equip, is_empower
