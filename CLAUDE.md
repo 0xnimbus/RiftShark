@@ -664,6 +664,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   unit). Only a friendly unit that leaves a legal pick can be killed, and with none the spell can't be played. Checked
   OK (Rengar, Mel lists): Riposte with its spell gone gives +0 (CR 359.3.e.12), Grim Apothecary, Gem Jammer, Bilgewater
   Tracker, Hunters' Circle, Mask of Foresight. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-12 00:20: abilities scripted with explicit finalize code (`targets=`: every Equip, Janna, Savior, Mordekaiser,
+  Dominating, Elnuk Herd, Rogue Assassin, Riven, Deserter, Shady Spectacles, Alpha Strike and ~80 more) chose targets
+  without `_Stamp`, so they were never registered: no Deflect tax, no "when you choose" triggers (Irelia, Fervent
+  equipped with Long Sword got no +1), no "target" events for Not So Fast, and a target that left (Janna's enemy unit
+  moved off her battlefield) was still hit (CR 355.6, 359.3.e). `targeting.stamp_explicit` now stamps each top-level
+  targeted public Choose and prepends `_Recheck` (Triggered, Activated, SpellEffect); a test sweeps every card. Smoke
+  unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

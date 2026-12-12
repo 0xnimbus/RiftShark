@@ -111,6 +111,32 @@ def split_choices(tree):
     return hoisted, ([_Recheck(checks)] if checks else []) + groups + rest
 
 
+def stamp_explicit(targets, effect):
+    """Abilities scripted with explicit finalize code (`targets=`) get the same bookkeeping as split ones: each
+    top-level targeted Choose over a public zone is followed by `_Stamp` (registers the target: Deflect, "when you
+    choose" triggers, CR 355.6; records entry stamps) and the resolution code starts with `_Recheck` (CR 359.3.e)."""
+    items = _items(targets)
+    if not items:
+        return targets, effect
+    out, outs = [], []
+    for i, ins in enumerate(items):
+        out.append(ins)
+        if isinstance(ins, O.Choose) and isinstance(ins.sel, Sel) and ins.sel.zone in PUBLIC_ZONES \
+                and not getattr(ins, "at_resolution", False) and ins.out not in outs:
+            nxt = items[i + 1] if i + 1 < len(items) else None
+            if not (isinstance(nxt, _Stamp) and nxt.out == ins.out):
+                out.append(_Stamp(ins.out, ins.sel, ins.targeted))
+            outs.append(ins.out)
+    if not outs:
+        return targets, effect
+    rest = _items(effect)
+    have = {o for r in rest[:1] if isinstance(r, _Recheck) for o in r.outs}
+    need = [o for o in outs if o not in have]
+    if need:
+        rest = [_Recheck(need)] + rest
+    return out, rest
+
+
 class _Stamp(Instr):
     def __init__(self, out, sel, targeted):
         self.out, self.sel, self.targeted = out, sel, targeted
