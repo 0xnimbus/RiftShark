@@ -122,3 +122,33 @@ def test_opponent_turn_lets_the_waiting_player_respond(db, decks):
         to_turn_end(h, p, GreedyPolicy(1, samples=1))
         opponent_turn(h, p, GreedyPolicy(2, samples=1), respond=Spy())
     assert asked and all(a in (0, 1) for a in asked)
+
+
+def test_hand_inference_rebuilds_options_and_weighs_hands(db, decks):
+    """learn/infer.py: a record rebuilt with the opponent's real hand offers exactly the options they had; any other
+    hand gives a finite log-likelihood; copies of the game carry no observers; picked seeds are a subset."""
+    from riftsim.core.learn.infer import HandInference
+    from riftsim.core.learn.policy_net import PolicyNet
+    pn = PolicyNet.load(str(ROOT / "models/policy_g14.json"))
+    g = Game(db, decks, seed=5, log=False)
+    pols = [GreedyPolicy(1, samples=1), GreedyPolicy(2, samples=1)]
+    inf = HandInference(pn)
+    inf.attach(g)
+    assert "observers" not in g.clone().__dict__
+    for _ in range(150):
+        d = g.run()
+        if d is None:
+            break
+        g.choose(pols[d.player].choose(g, d))
+    assert inf.records
+    for snap, q, choice, hand, _ in inf.records:
+        s = inf._with_hand(snap, q, list(hand))
+        assert set(s.legal_actions(q)) == set(snap.pending.options)
+    me = g.pending.player if g.pending is not None else 0
+    rng = random.Random(3)
+    recs = inf.usable(g, me)
+    for _ in range(3):
+        h = determinize(g, me, rng).players[1 - me].hand
+        assert inf.log_likelihood(recs, 1 - me, h) > -1e9
+    seeds = inf.pick_seeds(g, me, random.Random(4), 3, determinize)
+    assert len(seeds) == 3 and len(set(seeds)) == 3

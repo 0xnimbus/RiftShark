@@ -145,7 +145,7 @@ class LearnedGreedy(GreedyPolicy):
     look, so a game costs a few times a plain one instead of a hundred times."""
 
     def __init__(self, net, seed=0, samples=3, deep=False, margin=0.04, deep_samples=2, react=False, window=None,
-                 hold=False, hold_k=3, pnet=None, pk=3, blend=None, pstrong=0, crn=False, adapt=0, adapt_gap=15.0, holdup=0.0, **kw):
+                 hold=False, hold_k=3, pnet=None, pk=3, blend=None, pstrong=0, crn=False, adapt=0, adapt_gap=15.0, holdup=0.0, infer=0.0, infer_mult=2, **kw):
         super().__init__(seed, samples=samples, **kw)
         self.net = net
         # window ('learned:REF:rw', 'rwl' with the learned AI as the opponent): an action decision in the opponent's
@@ -188,6 +188,12 @@ class LearnedGreedy(GreedyPolicy):
                              PrunedLearned(net, pn, pstrong, seed=seed + 617)]
             else:
                 self.pnet = [PolicyNetPlayer(pn, seed=seed + 613), PolicyNetPlayer(pn, seed=seed + 617)]
+        # infer ('inf=A[:infmN]'): the deep search's determinisations are picked from N x as many by how likely the
+        # opponent's observed choices are with each sampled hand (learn/infer.py; public information only)
+        self.infer = None
+        if infer and pnet:
+            from .infer import HandInference
+            self.infer = HandInference(pn, alpha=infer, mult=infer_mult)
         self.helper = GreedyPolicy(seed + 991, samples=1)
         # react=True ('learned-r'): in the lookahead the opponent may answer during our turn (to_turn_end opp)
         # react="learned" ('learned-rl'): the opponent's answers come from the one-sample learned AI instead
@@ -204,6 +210,8 @@ class LearnedGreedy(GreedyPolicy):
         self.recorder = None
 
     def evaluate(self, game, d, opts):
+        if self.infer is not None:
+            self.infer.attach(game)
         vals = []
         window = (self.window is not None and d.kind == "action" and game.turn_player != d.player
                   and any(isinstance(x, tuple) and x[0] not in ("pass", "end_turn") for x in opts))
@@ -243,7 +251,10 @@ class LearnedGreedy(GreedyPolicy):
                 me, them = self.pnet
                 if self.adapt:
                     return self._adaptive_deep(game, d, opts, vals, cand, mine, me, them)
-                seeds = [self.rng.random() for _ in range(self.deep_samples)]
+                if self.infer is not None:
+                    seeds = self.infer.pick_seeds(game, d.player, self.rng, self.deep_samples, determinize)
+                else:
+                    seeds = [self.rng.random() for _ in range(self.deep_samples)]
                 for i in cand:
                     v = 0.0
                     for j in range(self.deep_samples):
@@ -408,6 +419,10 @@ def make_learned(kind, arg, seed=0):
                 kw["adapt"] = int(f[1:])
             elif f.startswith("g") and f[1:].replace(".", "", 1).isdigit():
                 kw["adapt_gap"] = float(f[1:])
+            elif f.startswith("inf="):
+                kw["infer"] = float(f[4:])
+            elif f.startswith("infm") and f[4:].isdigit():
+                kw["infer_mult"] = int(f[4:])
             elif f == "crn":
                 kw["crn"] = True
             elif f.startswith("hu="):

@@ -559,6 +559,10 @@ class FlowMixin:
             raise RuntimeError("no pending decision")
         if choice not in d.options:
             raise ValueError(f"illegal choice {choice!r} for {d}")
+        obs = self.__dict__.get("observers")
+        if obs:                    # search AIs reading the opponent's play (learn/infer.py); never set on copies
+            for f in obs:
+                f(self, d, choice)
         self.decision_count += 1
         self.history.append(choice)
         handler = d.info.get("handler")
