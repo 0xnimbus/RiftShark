@@ -435,6 +435,7 @@ class Game(flow.FlowMixin):
             self._apply_mod(c, m)
         if o.zone == "board" and c.might is not None:
             c.might += o.buffs + self._buff_bonus(o)
+        c.actual_might = c.might
         return c
 
     def _apply_mod(self, c, m):
@@ -486,6 +487,7 @@ class Game(flow.FlowMixin):
             for m in o.mods:
                 if m.duration == "permanent":
                     self._apply_mod(c, m)
+            c.actual_might = c.might
             if c.might is not None and c.might < 0:
                 c.might = 0
             return c
@@ -525,7 +527,8 @@ class Game(flow.FlowMixin):
                     c.might += c.kw("shield")
             elif o.designation == "defender":
                 c.might += c.kw("shield")
-            if c.might < 0:
+            c.actual_might = c.might      # CR 143.2.c: below 0 it is treated as 0 when referenced, but increases and
+            if c.might < 0:               # decreases are calculated from the actual value (143.2.c.1)
                 c.might = 0
         return c
 

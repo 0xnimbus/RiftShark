@@ -23,7 +23,7 @@ class Mod:
 
 class Chars:
     """Characteristics of an object after layers are applied."""
-    __slots__ = ("name", "types", "supertype", "tags", "keywords", "might", "abilities", "domains", "energy", "power", "defn")
+    __slots__ = ("name", "types", "supertype", "tags", "keywords", "might", "actual_might", "abilities", "domains", "energy", "power", "defn")
 
     def __init__(self, defn):
         self.defn = defn
@@ -33,6 +33,7 @@ class Chars:
         self.tags = set(defn.tags)
         self.keywords = dict(defn.keywords)
         self.might = defn.might
+        self.actual_might = defn.might     # CR 143.2.c.1: Might before a negative value is treated as 0
         self.abilities = list(defn.abilities)
         self.domains = tuple(defn.domains)
         self.energy = defn.energy
