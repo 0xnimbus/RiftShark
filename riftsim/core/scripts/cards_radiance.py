@@ -479,7 +479,7 @@ def deathgrip(defn):
             c.vars["__killed"] = g.objects[u].zone != "board"
     return [SpellEffect([
         O.Choose(Sel("unit", side="friendly"), out="__k"),
-        O.Choose(Sel("unit", side="friendly", pred=lambda g, c, u: u != c.vars.get("__k")), out="t"),
+        O.Choose(Sel("unit", side="friendly", other=True), out="t"),      # "another": both targets needed (CR 355.8)
         O.Do(kill_and_note, label="kill a friendly unit"),
         O.If(lambda g, c: c.vars.get("__killed"), [O.GiveMight(Ref("t"), lambda g, c: c.vars["__m"])]),
         O.Draw(1),

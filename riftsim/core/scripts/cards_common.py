@@ -405,7 +405,7 @@ def trusty_ramhound(defn):
 @script("Convergent Mutation")
 def convergent_mutation(defn):
     # [Reaction]  Choose a friendly unit. This turn, increase its Might to the Might of another friendly unit.
-    other = Sel("unit", side="friendly", pred=lambda g, c, u: u != c.vars.get("t"))
+    other = Sel("unit", side="friendly", other=True)        # "another": both targets needed (CR 355.8)
     return [SpellEffect([O.Choose(Sel("unit", side="friendly"), out="t"), O.Choose(other, out="__o"),
                          O.SetMight(Ref("t"), lambda g, c: g.chars(c.vars["__o"]).might if c.vars.get("__o") in g.objects else 0)],
                         label=defn.name, source_text=defn.text)]
