@@ -1,0 +1,200 @@
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["azir_emperor.json", "azir_emperor.json"]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1010000]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["sett_the_boss.json", "sett_the_boss.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["sett_the_boss.json", "sett_the_boss.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["rengar_pridestalker.json", "rengar_pridestalker.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["rengar_pridestalker.json", "rengar_pridestalker.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["diana_scorn.json", "diana_scorn.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["diana_scorn.json", "diana_scorn.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1020004]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1020004]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["evelynn_agony.json", "evelynn_agony.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["evelynn_agony.json", "evelynn_agony.json"]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1021001]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1021001]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["evelynn_agony.json", "evelynn_agony.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["evelynn_agony.json", "evelynn_agony.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["akali_rogue.json", "akali_rogue.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["akali_rogue.json", "akali_rogue.json"]}
+{"timeout": true, "args": ["irelia_blade_dancer.json", "irelia_blade_dancer.json", 1022000]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["irelia_blade_dancer.json", "irelia_blade_dancer.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"timeout": true, "args": ["nasus_curator.json", "nasus_curator.json", 1023000]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"timeout": true, "args": ["irelia_blade_dancer.json", "irelia_blade_dancer.json", 1023001]}
+{"timeout": true, "args": ["irelia_blade_dancer.json", "irelia_blade_dancer.json", 1023001]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["akali_rogue.json", "akali_rogue.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["akali_rogue.json", "akali_rogue.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["evelynn_agony.json", "evelynn_agony.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["evelynn_agony.json", "evelynn_agony.json"]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1024000]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1024000]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["kaisa_void.json", "kaisa_void.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["kaisa_void.json", "kaisa_void.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1024003]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1024003]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["kaisa_void.json", "kaisa_void.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["kaisa_void.json", "kaisa_void.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["rengar_pridestalker.json", "rengar_pridestalker.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["rengar_pridestalker.json", "rengar_pridestalker.json"]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1025003]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1025003]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1026000]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1026000]}
+{"timeout": true, "args": ["riven_exile.json", "riven_exile.json", 1026001]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["riven_exile.json", "riven_exile.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["kennen_tempest.json", "kennen_tempest.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["kennen_tempest.json", "kennen_tempest.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["kaisa_void.json", "kaisa_void.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["kaisa_void.json", "kaisa_void.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["evelynn_agony.json", "evelynn_agony.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["evelynn_agony.json", "evelynn_agony.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["diana_scorn.json", "diana_scorn.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["diana_scorn.json", "diana_scorn.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["kennen_tempest.json", "kennen_tempest.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["kennen_tempest.json", "kennen_tempest.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["kaisa_void.json", "kaisa_void.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["kaisa_void.json", "kaisa_void.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1028002]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1028002]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1029002]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1029002]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["azir_emperor.json", "azir_emperor.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["azir_emperor.json", "azir_emperor.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["diana_scorn.json", "diana_scorn.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["diana_scorn.json", "diana_scorn.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["sett_the_boss.json", "sett_the_boss.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["sett_the_boss.json", "sett_the_boss.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["riven_exile.json", "riven_exile.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["riven_exile.json", "riven_exile.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["riven_exile.json", "riven_exile.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["riven_exile.json", "riven_exile.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["riven_exile.json", "riven_exile.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["riven_exile.json", "riven_exile.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["sett_the_boss.json", "sett_the_boss.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["sett_the_boss.json", "sett_the_boss.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["viktor_herald.json", "viktor_herald.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1015002]}
+{"timeout": true, "args": ["lillia_bloom.json", "lillia_bloom.json", 1015002]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["master_yi_wuju.json", "master_yi_wuju.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["rengar_pridestalker.json", "rengar_pridestalker.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["rengar_pridestalker.json", "rengar_pridestalker.json"]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1016000]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1016000]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1016001]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1016001]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["reksai_void_burrower.json", "reksai_void_burrower.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["akali_rogue.json", "akali_rogue.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["akali_rogue.json", "akali_rogue.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1017002]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1017002]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["azir_emperor.json", "azir_emperor.json"]}
+{"timeout": true, "args": ["azir_emperor.json", "azir_emperor.json", 1017004]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["mel_reflection.json", "mel_reflection.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 1, "decks": ["akali_rogue.json", "akali_rogue.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["akali_rogue.json", "akali_rogue.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["diana_scorn.json", "diana_scorn.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 0, "decks": ["diana_scorn.json", "diana_scorn.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["fiora_duelist.json", "fiora_duelist.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["ornn_forge.json", "ornn_forge.json"]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["nasus_curator.json", "nasus_curator.json"]}
+{"timeout": true, "args": ["nasus_curator.json", "nasus_curator.json", 1019003]}
+{"timeout": true, "args": ["nasus_curator.json", "nasus_curator.json", 1019003]}
+{"specs": ["learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14", "search-v3"], "winner": 0, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
+{"specs": ["search-v3", "learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6:inf=1:hm=hand_g14"], "winner": 1, "decks": ["vex_gloomist.json", "vex_gloomist.json"]}
