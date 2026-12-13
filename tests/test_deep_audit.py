@@ -4423,3 +4423,27 @@ def test_a_unit_and_another_unit_needs_two_units(db, name):
 
     assert not offered(False)
     assert offered(True)
+
+
+@pytest.mark.parametrize("name", ["Back to Back", "Bonds of Strength"])
+def test_two_targets_need_two_candidates(db, name):
+    """Back to Back ("Give two friendly units each +2 [M] this turn") and Bonds of Strength ("Give two friendly units each +1 [M]") were
+    offered with a single unit on the board: legality only asked for one candidate. Every target must be chosen to play
+    the spell (CR 355.8)."""
+    from test_targeting import give
+
+    def offered(two):
+        g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+        _clear_bfs(g, db)
+        for o in list(g.objects.values()):
+            if o.zone == "board" and o.defn.is_unit:
+                g._to_zone(o, "trash")
+        mine = put(g, db, 0, "Shipyard Skulker", ("bf", 0))
+        if two:
+            put(g, db, 0, "Shipyard Skulker", ("bf", 1), exclude=(mine,))
+        card = give(g, 0, name, db)
+        d = g.run()
+        return any(isinstance(o, tuple) and card in o for o in d.options)
+
+    assert not offered(False)
+    assert offered(True)

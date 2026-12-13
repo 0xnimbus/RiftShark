@@ -2398,8 +2398,8 @@ class FlowMixin:
                 if n == 0:
                     continue        # an instruction that doesn't apply (Skyward Strike's [Level 6] Stun below level 6)
                 cands = self.choice_candidates(ctx, ins.sel, targeted=ins.targeted)
-                if not cands:
-                    return False
+                if not cands or (isinstance(n, int) and len(cands) < n):
+                    return False        # "two friendly units" needs two of them (CR 355.8)
                 if isinstance(ins.sel, Sel):
                     reqs.append((list(cands), n if isinstance(n, int) else 1, bool(ins.sel.other)))
         if any(other for _, _, other in reqs):
