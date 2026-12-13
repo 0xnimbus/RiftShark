@@ -691,6 +691,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   units") was offered with one candidate, since legality only asked for a non-empty candidate list. `_targets_possible`
   now needs n candidates for an exact-n choice (CR 355.8). None is in an active list. Smoke unchanged; rules_audit
   (40 random + 2x20 greedy) clean.
+  10:20: a unit below 0 [M] (Eclipse's -4 on a 2 [M] unit) is treated as 0 when referenced, but increases and decreases
+  are calculated from its actual Might (CR 143.2.c.1). Switcheroo (Riven list) swapped the clamped 0, so a -2 unit
+  swapped with a 4 [M] unit ended at 2 and the other at 0 (now 4 and -2), and "increase its Might to N" (Convergent
+  Mutation) added N from 0. `Chars.actual_might` keeps the value before the clamp; `ops.SetMight` and the swap read it.
+  Smoke unchanged; rules_audit (40 random + 2x20 greedy + 6 expert) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

@@ -772,7 +772,7 @@ def parse_sentence(s, state):
             a, b = c.vars.get("__a"), c.vars.get("__b")
             if a is None or b is None or a == b:
                 return
-            ma, mb = g.chars(a).might or 0, g.chars(b).might or 0
+            ma, mb = g.chars(a).actual_might or 0, g.chars(b).actual_might or 0     # actual Mights (CR 143.2.c.1)
             g.add_mod(a, "might", mb - ma, "turn", c.source)
             g.add_mod(b, "might", ma - mb, "turn", c.source)
         partner = lambda g, c, u: any(v != u and g.objects[v].location == g.objects[u].location

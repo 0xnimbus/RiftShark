@@ -1058,7 +1058,7 @@ class SetMight(Instr):
             if self.base:
                 game.add_mod(u, "base_might", v, duration=self.duration, source=ctx.source)
             else:
-                cur = game.chars(u).might or 0
+                cur = game.chars(u).actual_might or 0      # CR 143.2.c.1: from the actual (maybe negative) Might
                 if v > cur:
                     game.add_mod(u, "might", v - cur, duration=self.duration, source=ctx.source)
         return None

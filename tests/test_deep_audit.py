@@ -4447,3 +4447,30 @@ def test_two_targets_need_two_candidates(db, name):
 
     assert not offered(False)
     assert offered(True)
+
+
+def test_negative_might_is_used_as_is_by_swap_and_increase_to(db):
+    """A unit given -4 [M] (Eclipse) at 2 [M] is -2 [M]: treated as 0 when referenced, but effects that calculate
+    increases and decreases use the actual value (CR 143.2.c.1). Switcheroo swapped the clamped 0, so the other unit
+    ended at 0 and the -2 unit at 2 instead of the other's Might; "increase its Might to N" (Convergent Mutation)
+    added N instead of N + 2."""
+    g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+    a = put(g, db, 0, "Shipyard Skulker", ("bf", 0))
+    b = put(g, db, 1, "Shipyard Skulker", ("bf", 0), exclude=(a,))
+    ma = g.chars(a).might
+    g.add_mod(a, "might", -(ma + 2), "turn", None)
+    assert g.chars(a).might == 0 and g.chars(a).actual_might == -2
+    g.add_mod(b, "might", 4 - g.chars(b).might, "turn", None)          # b is 4 [M]
+    sw = next(c for c in db if c.name == "Switcheroo")
+    do = next(i for i in sw.abilities[-1].code if type(i).__name__ == "Do")
+    ctx = Context(0, None)
+    ctx.vars.update(__a=a, __b=b)
+    do.fn(g, ctx)
+    assert g.chars(a).might == 4
+    assert g.chars(b).actual_might == -2 and g.chars(b).might == 0
+    cm = next(c for c in db if c.name == "Convergent Mutation")
+    sm = next(i for i in cm.abilities[-1].code if type(i).__name__ == "SetMight")
+    ctx = Context(1, None)
+    ctx.vars.update(t=b, __o=a)
+    sm.run(g, ctx)
+    assert g.chars(b).might == 4                                       # -2 increased to 4 (was +4 from the clamped 0: 2)
