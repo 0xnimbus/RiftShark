@@ -152,3 +152,23 @@ def test_hand_inference_rebuilds_options_and_weighs_hands(db, decks):
         assert inf.log_likelihood(recs, 1 - me, h) > -1e9
     seeds = inf.pick_seeds(g, me, random.Random(4), 3, determinize)
     assert len(seeds) == 3 and len(set(seeds)) == 3
+
+
+def test_hand_model_features_and_seed_pick(db, decks):
+    """learn/infer.py hand model: features cover every unseen card id with a finite base rate, and seed picking with
+    the model returns distinct seeds."""
+    from riftsim.core.learn.infer import HAND_FEATURES, HandInference, HandModel, hand_features
+    g = Game(db, decks, seed=7, log=False)
+    pols = [GreedyPolicy(1, samples=1), GreedyPolicy(2, samples=1)]
+    inf = HandInference(None, hand_model=HandModel({"w": [0.0] * len(HAND_FEATURES), "b": 0.0}))
+    inf.attach(g)
+    for _ in range(120):
+        d = g.run()
+        if d is None:
+            break
+        g.choose(pols[d.player].choose(g, d))
+    me = g.pending.player if g.pending is not None else 0
+    feats = hand_features(inf, g, me)
+    assert feats and all(len(x) == len(HAND_FEATURES) and abs(x[0]) < 20 for x, _ in feats.values())
+    seeds = inf.pick_seeds(g, me, random.Random(4), 3, determinize)
+    assert len(seeds) == 3 and len(set(seeds)) == 3

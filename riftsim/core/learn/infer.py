@@ -25,8 +25,9 @@ _PUBLIC_GONE = ("board", "trash", "chain", "banish", "banished", "gone", "champi
 
 
 class HandInference:
-    def __init__(self, pnet, alpha=1.0, mult=2, max_records=6):
+    def __init__(self, pnet, alpha=1.0, mult=2, max_records=6, hand_model=None):
         self.pnet = pnet
+        self.hand_model = hand_model
         self.alpha = alpha
         self.mult = max(1, mult)
         self.max_records = max_records
@@ -150,9 +151,22 @@ class HandInference:
         self.calls += 1
         q = 1 - me
         lls = []
-        for sd in seeds:
-            g = determinize(game, me, random.Random(sd))
-            lls.append(self.log_likelihood(recs, q, g.players[q].hand))
+        if self.hand_model is not None:
+            feats = hand_features(self, game, me)
+            pr = self.hand_model.probs(feats)
+            for sd in seeds:
+                g = determinize(game, me, random.Random(sd))
+                ids = {g.objects[u].base_defn().id for u in g.players[q].hand if not g.knows(me, u)}
+                ll = 0.0
+                for cid, p in pr.items():
+                    base = 1 / (1 + math.exp(-feats[cid][0][0]))
+                    # likelihood ratio against the uniform deal, which the sampling already follows
+                    ll += math.log(p / base) if cid in ids else math.log((1 - p) / (1 - base))
+                lls.append(self.alpha * ll)
+        else:
+            for sd in seeds:
+                g = determinize(game, me, random.Random(sd))
+                lls.append(self.log_likelihood(recs, q, g.players[q].hand))
         top = max(lls)
         keys = []
         for sd, ll in zip(seeds, lls):
@@ -161,3 +175,102 @@ class HandInference:
             keys.append((math.log(u) / w if w > 0 else -math.inf, sd))
         keys.sort(reverse=True)
         return [sd for _, sd in keys[:k]]
+
+
+# ---------------------------------------------------------------- learned hand model ('hm=REF')
+HAND_FEATURES = ("base", "energy", "power", "unit", "spell", "gear", "reaction", "action", "hidden",
+                 "avail_end", "avail_pass", "avail_other", "react_pass", "unit_end", "recs", "hand_frac")
+
+
+def _logit(p):
+    p = min(max(p, 1e-4), 1 - 1e-4)
+    return math.log(p / (1 - p))
+
+
+def hand_features(inf, game, me):
+    """Per card id in the opponent's unseen pool (what `me` can't see): {id: (features, representative uid)}.
+    Public information only: the pool, the opponent's hidden hand size, and for each usable record whether a copy
+    of the card would have been playable there (rebuilt with it in hand) and what they did instead."""
+    q = 1 - me
+    ps = game.players[q]
+    hidden_hand = [u for u in ps.hand if not game.knows(me, u)]
+    fd = [u for bf in game.battlefields for u in bf.facedown.values()
+          if game.objects[u].controller == q and not game.knows(me, u)]
+    pool = hidden_hand + list(ps.deck) + fd
+    h, n = len(hidden_hand), len(pool)
+    if not h or not n:
+        return {}
+    groups = {}
+    for u in pool:
+        groups.setdefault(game.objects[u].base_defn().id, []).append(u)
+    recs = inf.usable(game, me)
+    out = {}
+    for cid, us in groups.items():
+        k = len(us)
+        miss = 1.0
+        for i in range(h):
+            miss *= max(0.0, (n - k - i)) / (n - i)
+        d = game.objects[us[0]].base_defn()
+        kw = d.keywords or {}
+        f = dict.fromkeys(HAND_FEATURES, 0.0)
+        f["base"] = _logit(1 - miss)
+        f["energy"] = (d.energy or 0) / 5.0
+        f["power"] = float(d.power or 0)
+        f["unit"], f["spell"], f["gear"] = float(d.type == "unit"), float(d.type == "spell"), float(bool(d.is_gear))
+        f["reaction"], f["action"], f["hidden"] = (float("reaction" in kw), float("action" in kw),
+                                                   float("hidden" in kw))
+        f["recs"] = len(recs) / 4.0
+        f["hand_frac"] = h / 8.0
+        rep = next((u for u in us if game.objects[u].zone == "deck"), us[0])
+        for snap, choice, left in recs:
+            av = _playable_with(inf, snap, q, rep, left)
+            if not av:
+                continue
+            own = snap.turn_player == q
+            if choice == ("end_turn",):
+                f["avail_end"] += 1
+                f["unit_end"] += f["unit"]
+            elif choice == ("pass",):
+                f["avail_pass"] += 1
+                f["react_pass"] += f["reaction"] + f["action"]
+            elif not (isinstance(choice, tuple) and len(choice) > 1 and choice[1] == rep):
+                f["avail_other"] += 1 if own else 0.5
+        out[cid] = ([f[x] for x in HAND_FEATURES], rep)
+    return out
+
+
+def _playable_with(inf, snap, q, u, left):
+    """Would card u have had a play/hide action at this record had it been in q's hand (in place of a hidden card)?"""
+    old = list(snap.players[q].hand)
+    if u in old:
+        hand = old
+    else:
+        swap = [v for v in old if v not in left]
+        if not swap:
+            return False
+        hand = [x for x in old if x != swap[-1]] + [u]
+    s = inf._with_hand(snap, q, hand)
+    if s is None:
+        return False
+    return any(isinstance(a, tuple) and len(a) > 1 and a[0] in ("play", "hide") and a[1] == u
+               for a in s.legal_actions(q))
+
+
+class HandModel:
+    """Logistic P(a copy of this card is in the opponent's hidden hand | hand_features)."""
+
+    def __init__(self, d):
+        self.w, self.b = d["w"], d["b"]
+
+    @classmethod
+    def load(cls, path):
+        import json
+        with open(path) as f:
+            return cls(json.load(f))
+
+    def probs(self, feats):
+        out = {}
+        for cid, (x, _) in feats.items():
+            z = self.b + sum(a * b for a, b in zip(self.w, x))
+            out[cid] = 1 / (1 + math.exp(-max(-30, min(30, z))))
+        return out
