@@ -682,6 +682,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   target (CR 170.7), illegal on resolution once you have no units there, so those instructions are ignored (359.3.e.2,
   359.3.e.5). Rally for War ("Choose an occupied enemy battlefield") gets the same check. Smoke unchanged; rules_audit
   (40 random + 2x20 greedy) clean.
+  2026-12-13 00:20: "a unit ... and another unit" (Defiant Dance in the Irelia list: "Give a unit +2 [M] this turn
+  and another unit -2 [M] this turn"; Deathgrip's errata in the Azir list; Convergent Mutation) was offered with a single unit on the board:
+  `flow._targets_possible` checked each choice on its own. Every target must be chosen (CR 355.8), so the "another"
+  choices now need distinct picks together (`flow._distinct_picks_possible`); Deathgrip and Convergent Mutation use
+  `Sel(other=True)` instead of a pred on the first pick. Smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

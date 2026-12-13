@@ -27,6 +27,26 @@ def _depends_on_choice(ins):
     return w.startswith("loc:")
 
 
+def _distinct_picks_possible(reqs, limit=4000):
+    """Can each (candidates, n, other) choice pick n candidates in order, an `other` one avoiding every earlier pick?"""
+    import itertools
+    budget = [limit]
+
+    def go(i, picked):
+        if i == len(reqs):
+            return True
+        budget[0] -= 1
+        if budget[0] < 0:
+            return True          # too many combinations to search: don't refuse a play on a guess
+        cands, n, other = reqs[i]
+        pool = [u for u in cands if u not in picked] if other else cands
+        if len(pool) < n:
+            return False
+        return any(go(i + 1, picked | set(combo)) for combo in itertools.combinations(pool, n))
+
+    return go(0, frozenset())
+
+
 def showoff_requirement(text):
     """Parse the object of '[Show Off] X.' (CR 832.1.b) into predicate(game, uid) -> bool, or None if unknown."""
     import re
@@ -2367,16 +2387,25 @@ class FlowMixin:
             items = targets
         else:
             items = code or []
+        reqs = []
         for ins in items:
             if isinstance(ins, ChooseMode):
                 if not any(self._targets_possible(ctx, body if isinstance(body, list) else [body], None)
                            for _, body in ins.modes):
                     return False
             elif isinstance(ins, Choose) and not ins.up_to and not ins.allow_none and not _depends_on_choice(ins):
-                if callable(ins.n) and ins.n(self, ctx) == 0:
+                n = ins.n(self, ctx) if callable(ins.n) else ins.n
+                if n == 0:
                     continue        # an instruction that doesn't apply (Skyward Strike's [Level 6] Stun below level 6)
-                if not self.choice_candidates(ctx, ins.sel, targeted=ins.targeted):
+                cands = self.choice_candidates(ctx, ins.sel, targeted=ins.targeted)
+                if not cands:
                     return False
+                if isinstance(ins.sel, Sel):
+                    reqs.append((list(cands), n if isinstance(n, int) else 1, bool(ins.sel.other)))
+        if any(other for _, _, other in reqs):
+            # "a unit ... and another unit" (Defiant Dance, Deathgrip): the "another" choice can't repeat an earlier
+            # pick, so all of them must be choosable together (CR 355.8)
+            return _distinct_picks_possible(reqs)
         return True
 
     def _can_activate(self, p, uid, idx, ab):

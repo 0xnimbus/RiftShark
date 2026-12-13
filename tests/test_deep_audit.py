@@ -4398,3 +4398,28 @@ def test_moonfall_battlefield_is_a_target_rechecked_on_resolution(db):
     g, there, away = run(True)
     assert g.objects[away].location == ("bf", 1)
     assert g.chars(there).might == g.objects[there].defn.might
+
+
+@pytest.mark.parametrize("name", ["Defiant Dance", "Deathgrip", "Convergent Mutation"])
+def test_a_unit_and_another_unit_needs_two_units(db, name):
+    """Defiant Dance ("Give a unit +2 [M] this turn and another unit -2 [M] this turn"), Deathgrip (errata: "Kill a
+    friendly unit. If you do, give +[M] equal to its Might to another friendly unit") and Convergent Mutation: each
+    choice was checked for legality on its own, so with a single unit on the board the spell was offered though its
+    "another unit" target can't be chosen. Every target must be chosen to play it (CR 355.8)."""
+    from test_targeting import give
+
+    def offered(two):
+        g = main_phase(db, [_deck(db, "kaisa_void"), _deck(db, "riven_exile")])
+        _clear_bfs(g, db)
+        for o in list(g.objects.values()):
+            if o.zone == "board" and o.defn.is_unit:
+                g._to_zone(o, "trash")
+        mine = put(g, db, 0, "Shipyard Skulker", ("bf", 0))
+        if two:
+            put(g, db, 0, "Shipyard Skulker", ("bf", 1), exclude=(mine,))
+        card = give(g, 0, name, db)
+        d = g.run()
+        return any(isinstance(o, tuple) and card in o for o in d.options)
+
+    assert not offered(False)
+    assert offered(True)
