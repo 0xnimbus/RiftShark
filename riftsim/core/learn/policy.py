@@ -145,7 +145,8 @@ class LearnedGreedy(GreedyPolicy):
     look, so a game costs a few times a plain one instead of a hundred times."""
 
     def __init__(self, net, seed=0, samples=3, deep=False, margin=0.04, deep_samples=2, react=False, window=None,
-                 hold=False, hold_k=3, pnet=None, pk=3, blend=None, pstrong=0, crn=False, adapt=0, adapt_gap=15.0, holdup=0.0, infer=0.0, infer_mult=2, hand_model=None, mulligan_threshold=5, **kw):
+                 hold=False, hold_k=3, pnet=None, pk=3, blend=None, pstrong=0, crn=False, adapt=0, adapt_gap=15.0, holdup=0.0, infer=0.0, infer_mult=2, hand_model=None, mulligan_threshold=5, hidden_bonus=0.0, **kw):
+        self.hidden_bonus = hidden_bonus
         super().__init__(seed, samples=samples, **kw)
         # mul=N|none ('mul=4'): the mulligan sets aside up to two cards costing N or more (energy + power); none keeps
         self.mulligan_threshold = mulligan_threshold
@@ -213,6 +214,15 @@ class LearnedGreedy(GreedyPolicy):
         # probability) per searched candidate, to train a one-turn judge on the two-turn search's values
         self.recorder = None
 
+    def _judge(self, g, p):
+        v = self.net.predict(g, p)
+        if self.hidden_bonus and not g.over:
+            # fd=X: each card p has hidden facedown is worth X win probability (CR 811.1.b: paid [A] now, playable
+            # later at Reaction speed ignoring its base cost); the one-turn judge stops before that value shows
+            v += self.hidden_bonus * sum(1 for bf in g.battlefields for u in bf.facedown.values()
+                                         if g.objects[u].controller == p)
+        return v
+
     def evaluate(self, game, d, opts):
         if self.infer is not None:
             self.infer.attach(game)
@@ -234,7 +244,7 @@ class LearnedGreedy(GreedyPolicy):
                     opponent_turn(g, d.player, self.window, respond=self.helper)
                 else:
                     to_turn_end(g, d.player, self.helper, opp=self.opp_react)
-                v += self.net.predict(g, d.player)
+                v += self._judge(g, d.player)
                 if self.holdup and not window and not g.over and g.turn_player != d.player \
                         and _reaction_ready(g, d.player):
                     v += self.holdup
@@ -273,7 +283,7 @@ class LearnedGreedy(GreedyPolicy):
                             to_turn_end(g, d.player, self.helper, opp=them)
                         if not g.over:
                             opponent_turn(g, d.player, them, respond=me)
-                        v += self.net.predict(g, d.player)
+                        v += self._judge(g, d.player)
                     dv = 1000.0 * (v / self.deep_samples - 0.5)
                     if rec is not None and rec[i]:
                         self.recorder.append((rec[i], v / self.deep_samples, self.p_calls, i))
@@ -296,7 +306,7 @@ class LearnedGreedy(GreedyPolicy):
                     to_turn_end(g, d.player, self.helper)
                     if not g.over:
                         opponent_turn(g, d.player, self.hold_opp, respond=self.helper)
-                    v += self.net.predict(g, d.player)
+                    v += self._judge(g, d.player)
                 vals[i] = 1e6 + 1000.0 * (v / self.deep_samples - 0.5)
             return vals
         if self.deep and d.kind == "action" and len(opts) >= 2:
@@ -314,7 +324,7 @@ class LearnedGreedy(GreedyPolicy):
                         to_turn_end(g, d.player, self.helper, opp=self.opp_react)
                         if not g.over:
                             opponent_turn(g, d.player, self.opp)
-                        v += self.net.predict(g, d.player)
+                        v += self._judge(g, d.player)
                     deep[i] = v
                 win = a if deep[a] >= deep[b] else b
                 vals[win] = vals[a] + 1.0
@@ -430,6 +440,8 @@ def make_learned(kind, arg, seed=0):
                 kw["hand_model"] = hm if (hm.endswith(".json") or os.path.sep in hm) else os.path.join(M.MODELS_DIR, hm + ".json")
             elif f.startswith("infm") and f[4:].isdigit():
                 kw["infer_mult"] = int(f[4:])
+            elif f.startswith("fd="):
+                kw["hidden_bonus"] = float(f[3:])
             elif f.startswith("mul="):
                 kw["mulligan_threshold"] = None if f[4:] == "none" else int(f[4:])
             elif f == "crn":
