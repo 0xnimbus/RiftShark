@@ -105,11 +105,14 @@ def prune_options(opts, cap, rng):
     return keep + [o for o in moves if o in chosen]
 
 
-def mulligan_choice(game, d):
+def mulligan_choice(game, d, threshold=5):
     """Mulligan heuristic shared by the built-in AIs (CR 117): set aside the costliest cards (energy + power
-    of 5 or more), up to two, keeping the cheapest early plays. Ties go to the card with the higher cost."""
+    of `threshold` (default 5) or more), up to two, keeping the cheapest early plays. Ties go to the card with the
+    higher cost. threshold None keeps the hand."""
+    if threshold is None:
+        return next((o for o in d.options if len(o) == 0), d.options[0])
     hand = sorted({u for o in d.options for u in o}, key=lambda u: -(game.objects[u].defn.energy + game.objects[u].defn.power))
-    out = tuple(u for u in hand if game.objects[u].defn.energy + game.objects[u].defn.power >= 5)[:2]
+    out = tuple(u for u in hand if game.objects[u].defn.energy + game.objects[u].defn.power >= threshold)[:2]
     for o in d.options:
         if set(o) == set(out) and len(o) == len(out):
             return o
@@ -200,7 +203,9 @@ class GreedyPolicy(Policy):
     def choose(self, game, d):
         opts = ai_options(d, game)
         if d.kind == "mulligan":
-            return mulligan_choice(game, d) if self.temperature < 8 else self.rng.choice(opts)
+            if self.temperature >= 8:
+                return self.rng.choice(opts)
+            return mulligan_choice(game, d, getattr(self, "mulligan_threshold", 5))
         if len(opts) == 1:
             return opts[0]
         if self.miss_reactions and d.kind == "action" and ("pass",) in opts and game.chain \

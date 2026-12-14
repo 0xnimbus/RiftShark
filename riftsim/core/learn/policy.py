@@ -145,8 +145,10 @@ class LearnedGreedy(GreedyPolicy):
     look, so a game costs a few times a plain one instead of a hundred times."""
 
     def __init__(self, net, seed=0, samples=3, deep=False, margin=0.04, deep_samples=2, react=False, window=None,
-                 hold=False, hold_k=3, pnet=None, pk=3, blend=None, pstrong=0, crn=False, adapt=0, adapt_gap=15.0, holdup=0.0, infer=0.0, infer_mult=2, hand_model=None, **kw):
+                 hold=False, hold_k=3, pnet=None, pk=3, blend=None, pstrong=0, crn=False, adapt=0, adapt_gap=15.0, holdup=0.0, infer=0.0, infer_mult=2, hand_model=None, mulligan_threshold=5, **kw):
         super().__init__(seed, samples=samples, **kw)
+        # mul=N|none ('mul=4'): the mulligan sets aside up to two cards costing N or more (energy + power); none keeps
+        self.mulligan_threshold = mulligan_threshold
         self.net = net
         # window ('learned:REF:rw', 'rwl' with the learned AI as the opponent): an action decision in the opponent's
         # turn (a reaction window) is not judged as if the opponent then ends its turn at once; the opponent plays the
@@ -428,6 +430,8 @@ def make_learned(kind, arg, seed=0):
                 kw["hand_model"] = hm if (hm.endswith(".json") or os.path.sep in hm) else os.path.join(M.MODELS_DIR, hm + ".json")
             elif f.startswith("infm") and f[4:].isdigit():
                 kw["infer_mult"] = int(f[4:])
+            elif f.startswith("mul="):
+                kw["mulligan_threshold"] = None if f[4:] == "none" else int(f[4:])
             elif f == "crn":
                 kw["crn"] = True
             elif f.startswith("hu="):
