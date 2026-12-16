@@ -700,6 +700,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   swapped with a 4 [M] unit ended at 2 and the other at 0 (now 4 and -2), and "increase its Might to N" (Convergent
   Mutation) added N from 0. `Chars.actual_might` keeps the value before the clamp; `ops.SetMight` and the swap read it.
   Smoke unchanged; rules_audit (40 random + 2x20 greedy + 6 expert) clean.
+  2026-12-16 20:20: "As an additional cost to play me, kill a friendly unit or gear" (Shimmering Swimmer in the new
+  Rek'Sai list; auto Cruel Patron, Zaun Punk, Dune Devourer, Ekko, Ingenious ...) picked its unit as a targeted Choose;
+  a cost doesn't target anything (CR 355.10.c, its own example), so no hidden-battlefield restriction, Deflect, Sandswept
+  Tomb or "when you choose" rules apply. `auto_grammar._untargeted_cost`; a test sweeps every card's additional costs.
+  Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
