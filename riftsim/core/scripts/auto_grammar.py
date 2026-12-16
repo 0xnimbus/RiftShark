@@ -2059,12 +2059,12 @@ def _script_line(defn, line, cond=None):
         return [Replacement("enter_ready", lambda g, s, ev: ev.get("uid") != s and ev.get("player") == g.objects[s].controller, lambda g, s, ev: dict(ev, ready=True), label=line)]
     m = re.match(r"as an additional cost to play (?:me|this), (.+?)\.?$", bl)
     if m:
-        ins = parse_sentence(m.group(1), {"tcount": 0})
+        ins = _untargeted_cost(parse_sentence(m.group(1), {"tcount": 0}))
         req = next((i.sel for i in ins if isinstance(i, O.Choose)), None)
         return [PlayPermission("additional_cost", value=(req, ins, True), label=line)]
     m = re.match(r"(?:as you play (?:me|this), )?you may (.+?) as an additional cost(?: to play (?:me|this))?\.(?: if you do, (.+?)\.?)?$", bl)
     if m:
-        ins = parse_sentence(m.group(1), {"tcount": 0})
+        ins = _untargeted_cost(parse_sentence(m.group(1), {"tcount": 0}))
         extra = m.group(2)
         if extra and re.match(r"(?:i cost|reduce my cost by) \[(\d+)\]", extra):
             n = int(re.match(r"(?:i cost|reduce my cost by) \[(\d+)\]", extra).group(1))
@@ -2173,3 +2173,12 @@ def script_card(defn):
     if errors:
         defn.keywords["_unparsed"] = errors
     return abilities, effect_abilities, complete
+
+
+def _untargeted_cost(ins):
+    """Picks made to pay a cost ("kill a friendly unit as an additional cost") are not targets (CR 355.10: costs are an
+    exception): no hidden-battlefield restriction, Deflect, Sandswept Tomb or "when you choose" triggers."""
+    for i in ins:
+        if isinstance(i, O.Choose):
+            i.targeted = False
+    return ins

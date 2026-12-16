@@ -4474,3 +4474,19 @@ def test_negative_might_is_used_as_is_by_swap_and_increase_to(db):
     ctx.vars.update(t=b, __o=a)
     sm.run(g, ctx)
     assert g.chars(b).might == 4                                       # -2 increased to 4 (was +4 from the clamped 0: 2)
+
+
+def test_additional_cost_picks_are_not_targets(db):
+    """"As an additional cost to play me, kill a friendly unit" doesn't target anything (CR 355.10.c, its own example):
+    the auto-scripter built the pick as a targeted Choose (Shimmering Swimmer in the Rek'Sai list, Cruel Patron, Zaun
+    Punk, Dune Devourer ...), so it took the hidden-battlefield restriction and the other target rules. Sweep every
+    card's additional costs."""
+    from riftsim.core.abilities import PlayPermission
+    from riftsim.core import ops as O
+    bad = []
+    for c in db:
+        for ab in c.abilities:
+            if isinstance(ab, PlayPermission) and ab.perm == "additional_cost":
+                ins = (ab.value or (None, [], None))[1] or []
+                bad += [c.name for i in ins if isinstance(i, O.Choose) and i.targeted]
+    assert not bad, bad
