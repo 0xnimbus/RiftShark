@@ -78,6 +78,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   ignored via ctx `__new_choices`, "target" events fire again), Sandswept Tomb (`_tomb_less`: [A] less per Tomb whose
   battlefield holds a chosen friendly unit, payer picks the symbol; legality via `_tomb_less_possible`, and a spell only
   affordable that way limits its last targeted choice, `_tomb_filter`).
+  2026-12-16 (Chrome was offline Dec 14-15): Brazil Showdown (711, 2026-12-12) replaced Diana (1st) and Rek'Sai (2nd) and
+  added Mordekaiser (mordekaiser_revenant, 2nd); North American Regional Championships (390, 2026-12-13) replaced Sett
+  (2nd) and added Draven (draven_executioner, 15th). 21 active decks, spec tools/deckspecs/radiance_2026-12-16_brazil_narc.json.
+  Every card was already scripted. The NA RC side events (762, 703) had no better placements.
 - `data/decks/tournament/`: (pre-ban history) 12 decks (Rek'Sai added 2026-11-06 13:15; Sett added 2026-11-11 from Nation Clash Saturday, which now has individual ranks; specs in tools/deckspecs/radiance_2026-11.json). Top Radiance lists (Riven 1st CoolStuffCon Orlando $25k; Kai'Sa 3rd Convergence IV) from
   riftdecks.com qualifying events (3 relevance stars, 256+ players). Derrick wants these refreshed daily and every
   relevant legend covered eventually; Kai'Sa vs Riven is the matchup he cares about now.

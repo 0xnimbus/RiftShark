@@ -1,0 +1,762 @@
+{
+ "diana_scorn": {
+  "player": "Romani#15051",
+  "placement": 1,
+  "tournament": "Brazil Showdown (São Paulo, Brazil)",
+  "players": 711,
+  "date": "2026-12-12",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-diana-scorn-of-the-moon-385606",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Diana, Scorn of the Moon"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Diana, Lunari"
+    ]
+   ],
+   "UNIT": [
+    [
+     2,
+     "Patched Porobot"
+    ],
+    [
+     3,
+     "Ravenbloom Student"
+    ],
+    [
+     3,
+     "Tideturner"
+    ],
+    [
+     1,
+     "Fizz, Trickster"
+    ],
+    [
+     3,
+     "Vex, Apathetic"
+    ],
+    [
+     3,
+     "Hwei, Brooding Painter"
+    ],
+    [
+     3,
+     "The Empyrean"
+    ]
+   ],
+   "SPELL": [
+    [
+     1,
+     "Acceptable Losses"
+    ],
+    [
+     2,
+     "Gust"
+    ],
+    [
+     2,
+     "Retreat"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     1,
+     "Flash"
+    ],
+    [
+     2,
+     "Hard Bargain"
+    ],
+    [
+     3,
+     "Ride the Wind"
+    ],
+    [
+     1,
+     "Eclipse"
+    ],
+    [
+     3,
+     "Moonfall"
+    ],
+    [
+     2,
+     "Star-Crossed"
+    ],
+    [
+     1,
+     "Singularity"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Abandoned Hall"
+    ],
+    [
+     1,
+     "Ripper's Bay"
+    ],
+    [
+     1,
+     "Targon's Peak"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Chaos Rune"
+    ],
+    [
+     5,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Acceptable Losses"
+   ],
+   [
+    2,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Gust"
+   ],
+   [
+    1,
+    "Abandon"
+   ],
+   [
+    1,
+    "Switcheroo"
+   ],
+   [
+    1,
+    "Fizz, Trickster"
+   ],
+   [
+    1,
+    "Star-Crossed"
+   ],
+   [
+    1,
+    "Baron Nashor"
+   ]
+  ]
+ },
+ "reksai_void_burrower": {
+  "player": "MONSTRO#3089",
+  "placement": 2,
+  "tournament": "Brazil Showdown (São Paulo, Brazil)",
+  "players": 711,
+  "date": "2026-12-12",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-reksai-void-burrower-385652",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Reksai, Void Burrower"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Rek'Sai, Breacher"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Carrion Dredger"
+    ],
+    [
+     3,
+     "Inferna"
+    ],
+    [
+     1,
+     "Lingering Animus"
+    ],
+    [
+     3,
+     "Bilgewater Tracker"
+    ],
+    [
+     3,
+     "Faithful Manufactor"
+    ],
+    [
+     2,
+     "Rengar, Pouncing"
+    ],
+    [
+     3,
+     "Shimmering Swimmer"
+    ],
+    [
+     3,
+     "Noxus Hopeful"
+    ],
+    [
+     3,
+     "Undertitan"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Concert Poster"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Cleave"
+    ],
+    [
+     3,
+     "Cull the Weak"
+    ],
+    [
+     3,
+     "Falling Star"
+    ],
+    [
+     2,
+     "Void Rush"
+    ],
+    [
+     2,
+     "Imperial Decree"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Forbidding Waste"
+    ],
+    [
+     1,
+     "Hunters' Circle"
+    ],
+    [
+     1,
+     "The Candlelit Sanctum"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Fury Rune"
+    ],
+    [
+     5,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Brittle Steel"
+   ],
+   [
+    2,
+    "Decree of Unity"
+   ],
+   [
+    2,
+    "Ashe, Focused"
+   ],
+   [
+    1,
+    "Imperial Decree"
+   ],
+   [
+    1,
+    "Thermo Beam"
+   ],
+   [
+    2,
+    "Ferrous Forerunner"
+   ]
+  ]
+ },
+ "mordekaiser_revenant": {
+  "player": "RDR CyberDreigon#Dreig",
+  "placement": 2,
+  "tournament": "Brazil Showdown (São Paulo, Brazil)",
+  "players": 711,
+  "date": "2026-12-12",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-mordekaiser-iron-revenant-385607",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Mordekaiser, Iron Revenant"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Mordekaiser, Dominating"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Carrion Dredger"
+    ],
+    [
+     3,
+     "Gem Jammer"
+    ],
+    [
+     3,
+     "Honest Broker"
+    ],
+    [
+     2,
+     "Kennen, Keeper of Balance"
+    ],
+    [
+     3,
+     "Pyke, Dockside Butcher"
+    ],
+    [
+     1,
+     "Shen, Kinkou"
+    ],
+    [
+     3,
+     "Jhin, Murderous Artist"
+    ],
+    [
+     3,
+     "Kai'Sa, Survivor"
+    ],
+    [
+     1,
+     "Rengar, Unseen"
+    ],
+    [
+     2,
+     "Vi, Peacekeeper"
+    ],
+    [
+     3,
+     "Ferrous Forerunner"
+    ],
+    [
+     1,
+     "Harnessed Dragon"
+    ]
+   ],
+   "GEAR": [
+    [
+     2,
+     "Long Sword"
+    ],
+    [
+     2,
+     "Blighted Battleaxe"
+    ]
+   ],
+   "SPELL": [
+    [
+     1,
+     "Deathgrip"
+    ],
+    [
+     1,
+     "Hidden Blade"
+    ],
+    [
+     3,
+     "Realm of Death"
+    ],
+    [
+     1,
+     "Salvage"
+    ],
+    [
+     1,
+     "Perfect Execution"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Minefield"
+    ],
+    [
+     1,
+     "Ruined Monastery"
+    ],
+    [
+     1,
+     "Zaun Warrens"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Fury Rune"
+    ],
+    [
+     5,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Unity"
+   ],
+   [
+    2,
+    "Falling Star"
+   ],
+   [
+    2,
+    "Salvage"
+   ],
+   [
+    2,
+    "Safety Inspector"
+   ],
+   [
+    1,
+    "Mordekaiser, Twice Slain"
+   ],
+   [
+    1,
+    "Harnessed Dragon"
+   ]
+  ]
+ },
+ "sett_the_boss": {
+  "player": "100T Collin K",
+  "placement": 2,
+  "tournament": "Riftbound North American Regional Championships",
+  "players": 390,
+  "date": "2026-12-13",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-sett-the-boss-382574",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Sett, The Boss"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Sett, Kingpin"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Irresistible Faefolk"
+    ],
+    [
+     3,
+     "Pit Rookie"
+    ],
+    [
+     3,
+     "Trifarian Captain"
+    ],
+    [
+     3,
+     "First Mate"
+    ],
+    [
+     2,
+     "Kayle, Justified"
+    ],
+    [
+     1,
+     "Kinkou Initiate"
+    ],
+    [
+     1,
+     "Nidalee, Cat Form"
+    ],
+    [
+     3,
+     "Fiora, Victorious"
+    ],
+    [
+     2,
+     "Rengar, Trophy Hunter"
+    ],
+    [
+     2,
+     "Vi, Peacekeeper"
+    ],
+    [
+     2,
+     "Ruin Runner"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Pillaged Armory"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Punch First"
+    ],
+    [
+     3,
+     "Showstopper"
+    ],
+    [
+     3,
+     "Call to Glory"
+    ],
+    [
+     2,
+     "Rampage"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Amateur Recital"
+    ],
+    [
+     1,
+     "Monastery of Hirana"
+    ],
+    [
+     1,
+     "Valley of Idols"
+    ]
+   ],
+   "RUNES": [
+    [
+     6,
+     "Body Rune"
+    ],
+    [
+     6,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    3,
+    "Decree of Strength"
+   ],
+   [
+    2,
+    "Repulse"
+   ],
+   [
+    1,
+    "Rampage"
+   ],
+   [
+    2,
+    "Stalwart Goatherd"
+   ],
+   [
+    1,
+    "Vi, Peacekeeper"
+   ],
+   [
+    1,
+    "Mordekaiser, Dominating"
+   ]
+  ]
+ },
+ "draven_executioner": {
+  "player": "Aikado#Awoo",
+  "placement": 15,
+  "tournament": "Riftbound North American Regional Championships",
+  "players": 390,
+  "date": "2026-12-13",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-draven-glorious-executioner-382451",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Draven, Glorious Executioner"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Draven, Showboat"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Bedeviling Stranger"
+    ],
+    [
+     2,
+     "Evelynn, Entrancing"
+    ],
+    [
+     1,
+     "Teemo, Scout"
+    ],
+    [
+     3,
+     "Tideturner"
+    ],
+    [
+     1,
+     "Pyke, Returned"
+    ],
+    [
+     3,
+     "Reckless Innovator"
+    ],
+    [
+     1,
+     "Rek'Sai, Breacher"
+    ],
+    [
+     3,
+     "Kai'Sa, Survivor"
+    ],
+    [
+     3,
+     "Vex, Apathetic"
+    ],
+    [
+     3,
+     "Ferrous Forerunner"
+    ]
+   ],
+   "GEAR": [
+    [
+     3,
+     "Spinning Axe"
+    ],
+    [
+     1,
+     "Edge of Night"
+    ]
+   ],
+   "SPELL": [
+    [
+     2,
+     "Cleave"
+    ],
+    [
+     2,
+     "Gust"
+    ],
+    [
+     2,
+     "Falling Star"
+    ],
+    [
+     1,
+     "Flash"
+    ],
+    [
+     1,
+     "Hard Bargain"
+    ],
+    [
+     1,
+     "Rebuke"
+    ],
+    [
+     2,
+     "Switcheroo"
+    ],
+    [
+     1,
+     "Star-Crossed"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Amateur Recital"
+    ],
+    [
+     1,
+     "Packed Amphitheater"
+    ],
+    [
+     1,
+     "Zaun Warrens"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Chaos Rune"
+    ],
+    [
+     5,
+     "Fury Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    1,
+    "Abandon"
+   ],
+   [
+    1,
+    "Against the Odds"
+   ],
+   [
+    1,
+    "An Offer You Can't Refuse"
+   ],
+   [
+    1,
+    "Rebuke"
+   ],
+   [
+    1,
+    "Star-Crossed"
+   ],
+   [
+    1,
+    "Jhin, Murderous Artist"
+   ],
+   [
+    2,
+    "Kha'Zix, Mutating Horror"
+   ],
+   [
+    1,
+    "Thermo Beam"
+   ],
+   [
+    1,
+    "Beast Below"
+   ]
+  ]
+ }
+}

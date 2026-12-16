@@ -1,12 +1,12 @@
 {
- "name": "Scorn of the Moon (TK.Gambit.叶, 2nd S5 Qingdao Regional Open)",
+ "name": "Scorn of the Moon (Romani#15051, 1st Brazil Showdown (São Paulo, Brazil))",
  "legend": "UNL-197",
  "champion": "UNL-079",
  "main": [
   {
    "id": "VEN-058",
    "name": "Patched Porobot",
-   "count": 3
+   "count": 2
   },
   {
    "id": "OGN-103",
@@ -21,12 +21,12 @@
   {
    "id": "SFD-140",
    "name": "Fizz, Trickster",
-   "count": 2
+   "count": 1
   },
   {
    "id": "UNL-150",
    "name": "Vex, Apathetic",
-   "count": 1
+   "count": 3
   },
   {
    "id": "UNL-080",
@@ -41,7 +41,7 @@
   {
    "id": "OGN-179",
    "name": "Acceptable Losses",
-   "count": 2
+   "count": 1
   },
   {
    "id": "OGN-169",
@@ -61,7 +61,7 @@
   {
    "id": "OGS-011",
    "name": "Flash",
-   "count": 2
+   "count": 1
   },
   {
    "id": "SFD-136",
@@ -74,54 +74,51 @@
    "count": 3
   },
   {
-   "id": "RAD-098",
-   "name": "Siren's Song",
+   "id": "UNL-063",
+   "name": "Eclipse",
    "count": 1
   },
   {
    "id": "UNL-198",
    "name": "Moonfall",
-   "count": 2
+   "count": 3
   },
   {
    "id": "UNL-128",
    "name": "Star-Crossed",
    "count": 2
+  },
+  {
+   "id": "OGN-105",
+   "name": "Singularity",
+   "count": 1
   }
  ],
  "runes": {
-  "chaos": 6,
-  "mind": 6
+  "chaos": 7,
+  "mind": 5
  },
  "battlefields": [
   "UNL-205",
   "UNL-214",
-  "VEN-164"
+  "OGN-289"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-lu-zhan-qing-dao-376033",
-  "player": "TK.Gambit.叶",
-  "placement": 2,
-  "tournament": "S5 Qingdao Regional Open",
-  "players": 1240,
-  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-diana-scorn-of-the-moon-385606",
+  "player": "Romani#15051",
+  "placement": 1,
+  "tournament": "Brazil Showdown (São Paulo, Brazil)",
+  "players": 711,
+  "date": "2026-12-12",
   "set": "Radiance",
   "sideboard": [
    [
     "Acceptable Losses",
-    1
-   ],
-   [
-    "Bellows Breath",
-    1
+    2
    ],
    [
     "Decree of Insight",
-    1
-   ],
-   [
-    "Existential Dread",
-    1
+    2
    ],
    [
     "Gust",
@@ -132,7 +129,11 @@
     1
    ],
    [
-    "Moonfall",
+    "Switcheroo",
+    1
+   ],
+   [
+    "Fizz, Trickster",
     1
    ],
    [
@@ -140,11 +141,7 @@
     1
    ],
    [
-    "Vex, Apathetic",
-    1
-   ],
-   [
-    "Angler Beast",
+    "Baron Nashor",
     1
    ]
   ]

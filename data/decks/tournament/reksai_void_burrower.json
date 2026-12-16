@@ -1,5 +1,5 @@
 {
- "name": "Void Burrower (Tomas Rodrigues, 16th Convergence V)",
+ "name": "Void Burrower (MONSTRO#3089, 2nd Brazil Showdown (São Paulo, Brazil))",
  "legend": "SFD-243",
  "champion": "SFD-029",
  "main": [
@@ -7,11 +7,6 @@
    "id": "UNL-153",
    "name": "Carrion Dredger",
    "count": 3
-  },
-  {
-   "id": "UNL-225",
-   "name": "Daring Poro",
-   "count": 1
   },
   {
    "id": "UNL-002",
@@ -24,29 +19,24 @@
    "count": 1
   },
   {
-   "id": "VEN-128",
-   "name": "Noxian Emissary",
-   "count": 1
-  },
-  {
    "id": "RAD-003",
    "name": "Bilgewater Tracker",
-   "count": 2
+   "count": 3
   },
   {
    "id": "OGN-211",
    "name": "Faithful Manufactor",
-   "count": 2
-  },
-  {
-   "id": "RAD-119",
-   "name": "Hunting Dog",
    "count": 3
   },
   {
    "id": "SFD-025",
    "name": "Rengar, Pouncing",
-   "count": 1
+   "count": 2
+  },
+  {
+   "id": "RAD-014",
+   "name": "Shimmering Swimmer",
+   "count": 3
   },
   {
    "id": "OGN-012",
@@ -61,17 +51,7 @@
   {
    "id": "RAD-116",
    "name": "Concert Poster",
-   "count": 1
-  },
-  {
-   "id": "SFD-022",
-   "name": "Long Sword",
-   "count": 1
-  },
-  {
-   "id": "SFD-003",
-   "name": "Blood Rush",
-   "count": 2
+   "count": 3
   },
   {
    "id": "OGN-004",
@@ -89,14 +69,14 @@
    "count": 3
   },
   {
-   "id": "VEN-116",
-   "name": "Dragon Form",
-   "count": 1
+   "id": "SFD-188",
+   "name": "Void Rush",
+   "count": 2
   },
   {
    "id": "OGN-221",
    "name": "Imperial Decree",
-   "count": 3
+   "count": 2
   }
  ],
  "runes": {
@@ -104,21 +84,21 @@
   "order": 5
  },
  "battlefields": [
-  "RAD-159",
   "UNL-210",
+  "RAD-163",
   "OGN-291"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-reksai-void-burrower-377546",
-  "player": "Tomas Rodrigues",
-  "placement": 16,
-  "tournament": "Convergence V",
-  "players": 269,
-  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-reksai-void-burrower-385652",
+  "player": "MONSTRO#3089",
+  "placement": 2,
+  "tournament": "Brazil Showdown (São Paulo, Brazil)",
+  "players": 711,
+  "date": "2026-12-12",
   "set": "Radiance",
   "sideboard": [
    [
-    "Decree of Rage",
+    "Brittle Steel",
     2
    ],
    [
@@ -126,20 +106,20 @@
     2
    ],
    [
-    "Salvage",
-    1
-   ],
-   [
-    "Grim Apothecary",
+    "Ashe, Focused",
     2
    ],
    [
-    "Pyke, Dockside Butcher",
-    2
+    "Imperial Decree",
+    1
    ],
    [
-    "Shimmering Swimmer",
+    "Thermo Beam",
     1
+   ],
+   [
+    "Ferrous Forerunner",
+    2
    ]
   ]
  }

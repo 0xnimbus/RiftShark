@@ -1,0 +1,163 @@
+{
+ "name": "Draven, Glorious Executioner (Aikado#Awoo, 15th Riftbound North American Regional Championships)",
+ "legend": "OPP-185",
+ "champion": "OGN-028",
+ "main": [
+  {
+   "id": "RAD-107",
+   "name": "Bedeviling Stranger",
+   "count": 3
+  },
+  {
+   "id": "UNL-141",
+   "name": "Evelynn, Entrancing",
+   "count": 2
+  },
+  {
+   "id": "OGN-197",
+   "name": "Teemo, Scout",
+   "count": 1
+  },
+  {
+   "id": "OGN-199",
+   "name": "Tideturner",
+   "count": 3
+  },
+  {
+   "id": "UNL-145",
+   "name": "Pyke, Returned",
+   "count": 1
+  },
+  {
+   "id": "RAD-105",
+   "name": "Reckless Innovator",
+   "count": 3
+  },
+  {
+   "id": "SFD-029",
+   "name": "Rek'Sai, Breacher",
+   "count": 1
+  },
+  {
+   "id": "OGN-039",
+   "name": "Kai'Sa, Survivor",
+   "count": 3
+  },
+  {
+   "id": "UNL-150",
+   "name": "Vex, Apathetic",
+   "count": 3
+  },
+  {
+   "id": "SFD-021",
+   "name": "Ferrous Forerunner",
+   "count": 3
+  },
+  {
+   "id": "SFD-186",
+   "name": "Spinning Axe",
+   "count": 3
+  },
+  {
+   "id": "SFD-139",
+   "name": "Edge of Night",
+   "count": 1
+  },
+  {
+   "id": "OGN-004",
+   "name": "Cleave",
+   "count": 2
+  },
+  {
+   "id": "OGN-169",
+   "name": "Gust",
+   "count": 2
+  },
+  {
+   "id": "OGN-029",
+   "name": "Falling Star",
+   "count": 2
+  },
+  {
+   "id": "OGS-011",
+   "name": "Flash",
+   "count": 1
+  },
+  {
+   "id": "SFD-136",
+   "name": "Hard Bargain",
+   "count": 1
+  },
+  {
+   "id": "OGN-172",
+   "name": "Rebuke",
+   "count": 1
+  },
+  {
+   "id": "SFD-145",
+   "name": "Switcheroo",
+   "count": 2
+  },
+  {
+   "id": "UNL-128",
+   "name": "Star-Crossed",
+   "count": 1
+  }
+ ],
+ "runes": {
+  "chaos": 7,
+  "fury": 5
+ },
+ "battlefields": [
+  "UNL-207",
+  "RAD-164",
+  "OGN-298"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-draven-glorious-executioner-382451",
+  "player": "Aikado#Awoo",
+  "placement": 15,
+  "tournament": "Riftbound North American Regional Championships",
+  "players": 390,
+  "date": "2026-12-13",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Abandon",
+    1
+   ],
+   [
+    "Against the Odds",
+    1
+   ],
+   [
+    "An Offer You Can't Refuse",
+    1
+   ],
+   [
+    "Rebuke",
+    1
+   ],
+   [
+    "Star-Crossed",
+    1
+   ],
+   [
+    "Jhin, Murderous Artist",
+    1
+   ],
+   [
+    "Kha'Zix, Mutating Horror",
+    2
+   ],
+   [
+    "Thermo Beam",
+    1
+   ],
+   [
+    "Beast Below",
+    1
+   ]
+  ]
+ }
+}

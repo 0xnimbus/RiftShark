@@ -1,0 +1,146 @@
+{
+ "name": "Iron Revenant (RDR CyberDreigon#Dreig, 2nd Brazil Showdown (São Paulo, Brazil))",
+ "legend": "RAD-143",
+ "champion": "RAD-137",
+ "main": [
+  {
+   "id": "UNL-153",
+   "name": "Carrion Dredger",
+   "count": 3
+  },
+  {
+   "id": "SFD-007",
+   "name": "Gem Jammer",
+   "count": 3
+  },
+  {
+   "id": "SFD-155",
+   "name": "Honest Broker",
+   "count": 3
+  },
+  {
+   "id": "VEN-135",
+   "name": "Kennen, Keeper of Balance",
+   "count": 2
+  },
+  {
+   "id": "UNL-028",
+   "name": "Pyke, Dockside Butcher",
+   "count": 3
+  },
+  {
+   "id": "OGN-241",
+   "name": "Shen, Kinkou",
+   "count": 1
+  },
+  {
+   "id": "UNL-022",
+   "name": "Jhin, Murderous Artist",
+   "count": 3
+  },
+  {
+   "id": "OGN-039",
+   "name": "Kai'Sa, Survivor",
+   "count": 3
+  },
+  {
+   "id": "UNL-024A",
+   "name": "Rengar, Unseen",
+   "count": 1
+  },
+  {
+   "id": "UNL-176",
+   "name": "Vi, Peacekeeper",
+   "count": 2
+  },
+  {
+   "id": "SFD-021",
+   "name": "Ferrous Forerunner",
+   "count": 3
+  },
+  {
+   "id": "OGN-234",
+   "name": "Harnessed Dragon",
+   "count": 1
+  },
+  {
+   "id": "SFD-022",
+   "name": "Long Sword",
+   "count": 2
+  },
+  {
+   "id": "UNL-019",
+   "name": "Blighted Battleaxe",
+   "count": 2
+  },
+  {
+   "id": "SFD-163",
+   "name": "Deathgrip",
+   "count": 1
+  },
+  {
+   "id": "OGN-213",
+   "name": "Hidden Blade",
+   "count": 1
+  },
+  {
+   "id": "RAD-144",
+   "name": "Realm of Death",
+   "count": 3
+  },
+  {
+   "id": "OGN-224",
+   "name": "Salvage",
+   "count": 1
+  },
+  {
+   "id": "VEN-012",
+   "name": "Perfect Execution",
+   "count": 1
+  }
+ ],
+ "runes": {
+  "fury": 7,
+  "order": 5
+ },
+ "battlefields": [
+  "SFD-212",
+  "RAD-166",
+  "OGN-298"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-mordekaiser-iron-revenant-385607",
+  "player": "RDR CyberDreigon#Dreig",
+  "placement": 2,
+  "tournament": "Brazil Showdown (São Paulo, Brazil)",
+  "players": 711,
+  "date": "2026-12-12",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Decree of Unity",
+    2
+   ],
+   [
+    "Falling Star",
+    2
+   ],
+   [
+    "Salvage",
+    2
+   ],
+   [
+    "Safety Inspector",
+    2
+   ],
+   [
+    "Mordekaiser, Twice Slain",
+    1
+   ],
+   [
+    "Harnessed Dragon",
+    1
+   ]
+  ]
+ }
+}

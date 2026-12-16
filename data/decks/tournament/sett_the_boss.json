@@ -1,7 +1,7 @@
 {
- "name": "Sett, The Boss (琴岚, 65th S5 Qingdao Regional Open)",
+ "name": "Sett, The Boss (100T Collin K, 2nd Riftbound North American Regional Championships)",
  "legend": "OPP-269",
- "champion": "VEN-SP4",
+ "champion": "OGN-240",
  "main": [
   {
    "id": "UNL-112",
@@ -24,8 +24,18 @@
    "count": 3
   },
   {
+   "id": "VEN-185",
+   "name": "Kayle, Justified",
+   "count": 2
+  },
+  {
    "id": "UNL-097",
    "name": "Kinkou Initiate",
+   "count": 1
+  },
+  {
+   "id": "UNL-114",
+   "name": "Nidalee, Cat Form",
    "count": 1
   },
   {
@@ -54,19 +64,9 @@
    "count": 3
   },
   {
-   "id": "UNL-158",
-   "name": "Shepherd's Heirloom",
-   "count": 2
-  },
-  {
    "id": "SFD-097",
    "name": "Punch First",
    "count": 3
-  },
-  {
-   "id": "OGN-156",
-   "name": "Sabotage",
-   "count": 1
   },
   {
    "id": "OGN-270",
@@ -76,62 +76,54 @@
   {
    "id": "OGN-207",
    "name": "Call to Glory",
-   "count": 2
+   "count": 3
   },
   {
    "id": "VEN-083",
    "name": "Rampage",
-   "count": 3
+   "count": 2
   }
  ],
  "runes": {
-  "body": 7,
-  "order": 5
+  "body": 6,
+  "order": 6
  },
  "battlefields": [
+  "UNL-207",
   "OGN-282",
-  "SFD-218",
   "UNL-218"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-5-2-5-376099",
-  "player": "琴岚",
-  "placement": 65,
-  "tournament": "S5 Qingdao Regional Open",
-  "players": 1240,
-  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-sett-the-boss-382574",
+  "player": "100T Collin K",
+  "placement": 2,
+  "tournament": "Riftbound North American Regional Championships",
+  "players": 390,
+  "date": "2026-12-13",
   "set": "Radiance",
   "sideboard": [
    [
     "Decree of Strength",
-    1
+    3
    ],
    [
     "Repulse",
     2
    ],
    [
-    "Sabotage",
-    1
-   ],
-   [
-    "Decree of Unity",
-    1
-   ],
-   [
-    "Portable Portal",
-    1
-   ],
-   [
-    "Salvage",
-    2
-   ],
-   [
-    "Sett, Kingpin",
+    "Rampage",
     1
    ],
    [
     "Stalwart Goatherd",
+    2
+   ],
+   [
+    "Vi, Peacekeeper",
+    1
+   ],
+   [
+    "Mordekaiser, Dominating",
     1
    ]
   ]
