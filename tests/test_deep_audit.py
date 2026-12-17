@@ -4517,3 +4517,18 @@ def test_ais_see_iron_revenant_add(db):
     d = g.run()
     assert [s for s in payment.add_sources(g, 0) if s[0] == ks]
     assert not [o for o in ai_options(d, g) if o[0] == "activate" and o[1] == ks]
+
+
+def test_points_changes_refresh_statics(db):
+    """Draven, Showboat (Draven list champion: "My Might is increased by your points.") kept his old Might after a
+    point was scored or lost: gaining and losing points didn't bump the state version, so the cached characteristics
+    stayed until something else changed (CR 478: continuous effects always apply to the current state)."""
+    g = _fresh(db)
+    d = put(g, db, 0, "Draven, Showboat", ("base", 0))
+    base = g.chars(d).might
+    g.gain_points(0, 2)
+    assert g.chars(d).might == base + 2
+    g.lose_points(0, 1)
+    assert g.chars(d).might == base + 1
+    g.gain_points(1, 3)
+    assert g.chars(d).might == base + 1

@@ -710,6 +710,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   drops Reaction Add abilities as payment sources, but payment plans skip custom-cost Adds (2026-12-07), so it was in
   neither. Only `payment.is_auto_add_source` abilities are filtered now; gen 14 activates it ~4 times a game. AI
   behaviour changes only in games with Iron Revenant; smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-17 05:20: Draven, Showboat (new Draven list champion: "My Might is increased by your points.") kept his old
+  Might after a point was gained or lost: `gain_points`/`lose_points` didn't bump `Game.version`, so cached chars stayed
+  until something else changed the state (also Poppy, Paragon's near-victory check). Both bump now. Smoke unchanged;
+  rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
