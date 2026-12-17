@@ -2299,6 +2299,7 @@ class Game(flow.FlowMixin):
             if ev is None:
                 continue
             ps.points += 1
+            self.bump()                      # statics read points (Draven, Showboat; Poppy, Paragon)
             self.log("points", player=p, points=ps.points, reason=reason)
             self.emit("gain_points", player=p, reason=reason, ctx=ctx)
         self.dirty = True
@@ -2308,6 +2309,7 @@ class Game(flow.FlowMixin):
         lost = min(n, ps.points)
         ps.points -= lost
         if lost:
+            self.bump()
             self.log("points", player=p, points=ps.points, reason="lose")
             self.emit("lose_points", player=p, amount=lost, ctx=ctx)
 
