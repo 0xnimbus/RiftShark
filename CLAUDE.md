@@ -705,6 +705,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   a cost doesn't target anything (CR 355.10.c, its own example), so no hidden-battlefield restriction, Deflect, Sandswept
   Tomb or "when you choose" rules apply. `auto_grammar._untargeted_cost`; a test sweeps every card's additional costs.
   Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-17 00:20: Iron Revenant (the new Mordekaiser list's legend: "[Reaction][>] Banish a unit or gear from your
+  trash, [T]: [Add] [A]. Spend this Power only to play units or gear") was never used by any AI: `policies.ai_options`
+  drops Reaction Add abilities as payment sources, but payment plans skip custom-cost Adds (2026-12-07), so it was in
+  neither. Only `payment.is_auto_add_source` abilities are filtered now; gen 14 activates it ~4 times a game. AI
+  behaviour changes only in games with Iron Revenant; smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

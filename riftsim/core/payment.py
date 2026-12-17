@@ -93,6 +93,19 @@ def add_sources(game, p):
     return out
 
 
+def is_auto_add_source(ab):
+    """An Add ability that payment plans use on their own: Reaction speed, exhaust only, a single Add. Others
+    (Iron Revenant's "Banish a unit or gear from your trash, [T]: [Add] [A]") are only activated as floats."""
+    if not (isinstance(ab, Activated) and ab.is_add and ab.timing == "reaction"):
+        return False
+    c = ab.cost
+    if c.get("energy") or c.get("power") or not c.get("exhaust"):
+        return False
+    if any(c.get(k) for k in ("banish_self", "spend_buff", "xp", "discard", "sacrifice", "recycle", "custom")):
+        return False
+    return len(ab.code) == 1 and isinstance(ab.code[0], Add)
+
+
 def _add_candidates(game):
     """Board objects' (non-rune) abilities that could be add sources, by their fixed properties: (uid, obj, index,
     ability, Add instruction). Cached like the trigger index (per structure unless layers add abilities)."""
@@ -107,17 +120,9 @@ def _add_candidates(game):
         if not game._printed_abilities_only(o):
             layered = True
         for i, ab in enumerate(game.abilities(u)):
-            if not (isinstance(ab, Activated) and ab.is_add and ab.timing == "reaction"):
+            if not is_auto_add_source(ab):
                 continue
-            c = ab.cost
-            if c.get("energy") or c.get("power") or not c.get("exhaust"):
-                continue
-            if any(c.get(k) for k in ("banish_self", "spend_buff", "xp", "discard", "sacrifice", "recycle", "custom")):
-                continue
-            code = [ins for ins in ab.code]
-            if len(code) != 1 or not isinstance(code[0], Add):
-                continue
-            out.append((u, o, i, ab, code[0]))
+            out.append((u, o, i, ab, ab.code[0]))
     game._addsrc_cache = (game.version, None if layered else game.struct, out)
     return out
 

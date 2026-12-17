@@ -4490,3 +4490,30 @@ def test_additional_cost_picks_are_not_targets(db):
                 ins = (ab.value or (None, [], None))[1] or []
                 bad += [c.name for i in ins if isinstance(i, O.Choose) and i.targeted]
     assert not bad, bad
+
+
+def test_ais_see_iron_revenant_add(db):
+    """Iron Revenant (Mordekaiser list legend: "[Reaction][>] Banish a unit or gear from your trash, [T]: [Add] [A].
+    Spend this Power only to play units or gear.") is not a payment source (its cost banishes), so activating it is
+    the only way to use it; the AIs' option filter dropped every Reaction Add ability as a payment source, so the
+    legend was never used. Only Add abilities that payment plans use on their own are left out now."""
+    from riftsim.core import payment
+    from riftsim.core.policies import ai_options
+    g, _ = _spell_setup(db, "kaisa_void", "Invigorating Bloom")
+    rev = put(g, db, 0, "Iron Revenant", ("base", 0))
+    g.objects[rev].exhausted = False
+    dead = put(g, db, 0, "Noxus Hopeful", ("base", 0))
+    g._to_zone(g.objects[dead], "trash")
+    g.restruct()
+    g.dirty, g.pending = True, None
+    d = g.run()
+    acts = [o for o in d.options if o[0] == "activate" and o[1] == rev]
+    assert acts and all(o in ai_options(d, g) for o in acts)
+    # automatic payment sources (Kai'Sa, Daughter of the Void's "[T]: [Add] [A]") stay out of the AIs' options
+    ks = put(g, db, 0, "Kai'Sa, Daughter of the Void", ("base", 0))
+    g.objects[ks].exhausted = False
+    g.restruct()
+    g.dirty, g.pending = True, None
+    d = g.run()
+    assert [s for s in payment.add_sources(g, 0) if s[0] == ks]
+    assert not [o for o in ai_options(d, g) if o[0] == "activate" and o[1] == ks]

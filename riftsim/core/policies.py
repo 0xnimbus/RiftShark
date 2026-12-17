@@ -54,7 +54,10 @@ def _is_payment_source(game, o):
         ab = game.abilities(o[1])[o[2]]
     except (KeyError, IndexError):
         return False
-    return bool(getattr(ab, "is_add", False)) and ab.timing == "reaction"
+    # Only abilities that payment plans already use count; an Add whose cost the plans can't pay (Iron Revenant
+    # banishes from the trash) is the only way to use it, so the AIs must see it.
+    from .payment import is_auto_add_source
+    return is_auto_add_source(ab)
 
 
 def _is_repeat_equip(game, o):
