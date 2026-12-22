@@ -23,6 +23,9 @@ on:
       mirror:
         description: "Both AIs play the same deck (--mirror)"
         default: "true"
+      game_limit:
+        description: "Seconds per game before it is dropped as a timeout"
+        default: "6000"
 permissions:
   contents: write
 jobs:
@@ -49,7 +52,7 @@ jobs:
       - run: pip install numpy
       - name: Gate
         env:
-          RIFTSHARK_GAME_LIMIT: "6000"
+          RIFTSHARK_GAME_LIMIT: ${{ inputs.game_limit }}
         run: |
           mkdir -p out
           python tools/train_loop.py gate "${{ inputs.cand }}" "${{ inputs.best }}" --games ${{ inputs.games_per_shard }} \
