@@ -269,7 +269,7 @@ class Triggered(Ability):
     `controller`: 'self' (source controller) | 'owner' | 'turn' ."""
     kind = "triggered"
     __slots__ = ("event", "filt", "targets", "effect", "optional", "once_per_turn", "code", "target_code",
-                 "store", "controller", "uses_chain", "priority")
+                 "store", "controller", "uses_chain", "priority", "adds")
 
     def __init__(self, event, effect=None, targets=None, filt=None, optional=False, once_per_turn=False, zone="board",
                  cond=None, label="", source_text="", store=None, controller="self", keyword=None, intervening=None):
@@ -288,6 +288,8 @@ class Triggered(Ability):
             self.targets, self.effect = targets, effect
         self.code = compile_effect(effect)
         self.target_code = compile_effect(targets)
+        # CR 430.2: a triggered ability that Adds resources finalizes and resolves immediately (no priority window)
+        self.adds = any(type(i).__name__ == "Add" for i in (self.code or ()))
         self.store = store or {}       # event field -> ctx var name to copy when triggering
         self.controller = controller
         self.uses_chain = True

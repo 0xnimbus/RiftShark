@@ -714,6 +714,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   Might after a point was gained or lost: `gain_points`/`lose_points` didn't bump `Game.version`, so cached chars stayed
   until something else changed the state (also Poppy, Paragon's near-victory check). Both bump now. Smoke unchanged;
   rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-22 05:20: triggered abilities that Add resources (Jhin, Murderous Artist in the Mordekaiser list: "When I move,
+  [Add] [1][A]"; Sneaky Zeebles, Gutter Guardian, Akali, Brash) went on the chain like any trigger, so players got
+  priority before the resources arrived; CR 430.2 finalizes and resolves them immediately with no priority (430.2.a).
+  `Triggered.adds` marks the item `resolves_now`/`is_add`. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
