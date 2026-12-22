@@ -4532,3 +4532,20 @@ def test_points_changes_refresh_statics(db):
     assert g.chars(d).might == base + 1
     g.gain_points(1, 3)
     assert g.chars(d).might == base + 1
+
+
+def test_triggered_add_resolves_immediately(db):
+    """CR 430.2: triggered abilities that Add resources finalize immediately and resolve as soon as they are
+    finalized; no player gets priority in between (430.2.a). Jhin, Murderous Artist ("When I move, [Add] [1][A]")
+    went on the chain like any other trigger, so both players could respond before the Energy and Power arrived."""
+    g = _fresh(db)
+    j = put(g, db, 0, "Jhin, Murderous Artist", ("base", 0))
+    g.objects[j].defn = next(c for c in db if c.name == "Jhin, Murderous Artist")
+    g.objects[j].exhausted = False
+    g.restruct()
+    ps = g.players[0]
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "move" and o[1] == (j,)))
+    d = g.run()
+    assert not g.chain
+    assert ps.energy == 1 and list(ps.power) == ["any"]

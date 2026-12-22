@@ -1270,6 +1270,8 @@ class Game(flow.FlowMixin):
         self._stamp_trigger_objects(ctx, ev)
         item = ChainItem(self.next_item_id, "trigger", ctrl, uid, ab, ctx, label=ab.label or ab.source_text[:40] or ab.event,
                          code=ab.code, target_code=ab.target_code)
+        if getattr(ab, "adds", False):
+            item.resolves_now = item.is_add = True      # CR 430.2: Add abilities resolve as soon as they are finalized
         self.next_item_id += 1
         item.stamp = self.tick()
         self.chain.append(item)
