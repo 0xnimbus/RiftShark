@@ -474,12 +474,16 @@ def beast_below(defn):
 @script("Glasc Mixologist")
 def glasc_mixologist(defn):
     # [Deathknell] — You may play a unit with cost no more than [3] and no more than [A] from your trash, ignoring its cost.
-    def units(g, c):
-        return [u for u in g.players[c.controller].trash if u != c.source and g.objects[u].base_defn().is_unit
-                and (g.objects[u].base_defn().energy or 0) <= 3 and (g.objects[u].base_defn().power or 0) <= 1]
-    return [Triggered("die_self", [O.ChooseFromList(units, out="__gm", up_to=True, label="play a unit from your trash"),
-                                   O.Do(_unwrap("__gm")), O.If(Ref("__gm"), [O.PlayCard(Ref("__gm"), ignore="all")])],
-                      label="Deathknell", source_text=defn.text, keyword="deathknell")]
+    # The unit is in a public zone and named in the text, so it is a target (CR 355.10.a): "you may" and the unit are
+    # decided as the trigger is finalized (CR 383.3.a), like Soulgorger. Only units that can be played are picks.
+    units = Sel("unit", zone="trash", pred=lambda g, c, u: g.objects[u].owner == c.controller and u != c.source
+                and (g.objects[u].base_defn().energy or 0) <= 3 and (g.objects[u].base_defn().power or 0) <= 1
+                and g.can_limited_play(c.controller, u, c, ignore="all"))
+    return [Triggered("die_self", [
+        O.If(lambda g, c: bool(units.candidates(g, c)), [O.May([
+            O.Choose(units, out="__gm", label="play a unit from your trash"),
+            O.PlayCard(Ref("__gm"), ignore="all")], label="play a unit from your trash")])],
+        label="Deathknell", source_text=defn.text, keyword="deathknell")]
 
 
 @script("Rally the Troops")

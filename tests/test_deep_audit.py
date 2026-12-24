@@ -4584,3 +4584,38 @@ def test_mirror_image_copies_its_target_in_a_reflexive_trigger(db):
         t = toks[0]
         assert not g.objects[t].exhausted
         assert (g.chars(t).name == "Undertitan") == (not bounce)
+
+
+def test_glasc_mixologist_chooses_its_trash_unit_as_a_target(db):
+    """Glasc Mixologist (LeBlanc list: "[Deathknell] You may play a unit with cost no more than [3] and no more than
+    [A] from your trash, ignoring its cost") picked the unit untargeted as the trigger resolved and offered units that
+    couldn't be played. The unit is a target (CR 355.10.a), decided with the may as the trigger is finalized (CR
+    383.3.a), like Soulgorger; only playable units within the cost limits are picks."""
+    ab = next(a for a in _card(db, "Glasc Mixologist").abilities if type(a).__name__ == "Triggered")
+    picks = [i for i in (ab.target_code or []) if type(i).__name__ == "Choose"]
+    assert picks and all(i.targeted for i in picks)
+    assert not any(type(i).__name__ in ("Choose", "ChooseFromList") for i in ab.code)
+    g = _fresh(db)
+    for u in list(g.players[0].trash):
+        g.players[0].trash.remove(u)
+    gm = put(g, db, 0, "Glasc Mixologist", ("base", 0))
+    small = put(g, db, 0, "Watchful Sentry", ("base", 0), exclude=(gm,))
+    other = put(g, db, 0, "Soaring Scout", ("base", 0), exclude=(gm, small))
+    big = put(g, db, 0, "Undertitan", ("base", 0), exclude=(gm, small, other))
+    for u, name in ((gm, "Glasc Mixologist"), (small, "Watchful Sentry"), (other, "Soaring Scout"), (big, "Undertitan")):
+        g.objects[u].defn = _card(db, name)
+    for u in (small, other, big):
+        g._to_zone(g.objects[u], "trash")
+    g.restruct()
+    seen = []
+
+    def pick(d):
+        if d.kind == "choose" and small in d.options:
+            seen.append((tuple(d.options), bool(g.chain) and not g.chain[-1].finalized))
+            return small
+        return None
+    g.do_kill([gm], Context(1, gm))
+    g.dirty, g.pending = True, None
+    _drive(g, pick=pick)
+    assert seen and big not in seen[0][0] and seen[0][1]     # picked while the trigger goes on the chain
+    assert g.objects[small].zone == "board"

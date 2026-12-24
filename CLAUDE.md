@@ -722,6 +722,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   [Add] [1][A]"; Sneaky Zeebles, Gutter Guardian, Akali, Brash) went on the chain like any trigger, so players got
   priority before the resources arrived; CR 430.2 finalizes and resolves them immediately with no priority (430.2.a).
   `Triggered.adds` marks the item `resolves_now`/`is_add`. Smoke unchanged; rules_audit (40 random + 2x20 greedy) clean.
+  2026-12-24 20:20: Glasc Mixologist (new LeBlanc list: "[Deathknell] You may play a unit with cost no more than [3] and
+  no more than [A] from your trash, ignoring its cost") picked the unit untargeted as the trigger resolved and offered
+  units that couldn't be played; the unit is a target (CR 355.10.a), now decided with the may as the trigger is
+  finalized, only playable units within the limits are picks (like Soulgorger). Smoke unchanged; rules_audit (40
+  random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
