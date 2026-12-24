@@ -426,12 +426,35 @@ def deceiver(defn):
              O.Choose(Sel("card", zone="hand", pred=lambda g, c, u: g.objects[u].owner == c.controller), out="__dd", targeted=False),
              O.Do(lambda g, c: g.do_discard(c.controller, [c.vars["__dd"]], c)),
              O.Do(lambda g, c: g.do_exhaust(c.source, c))]
+    # errata (Unleashed): "... play a ready Reflection unit token there. Then do this: It becomes a copy of another
+    # unit there. Give it [Temporary]." A reflexive trigger (CR 388-389): the unit to copy is a public object named in
+    # the text, so a target (CR 355.10) chosen as the reflexive item is finalized, once the Reflection exists.
     body = [O.PlayToken("Reflection", loc=there, ready=True),
-            O.Choose(other_here, out="__model", targeted=False),
-            O.CopyAs(Ref("token"), Ref("__model")),
-            O.GiveKeyword(Ref("token"), "temporary", True, duration="permanent")]
+            O.If(O.has_var("token"), [O.Reflexive([
+                O.Choose(other_here, out="__model"),
+                O.CopyAs(Ref("token"), Ref("__model")),
+                O.GiveKeyword(Ref("token"), "temporary", True, duration="permanent")], label="it becomes a copy")])]
     return {"abilities": [Triggered(conquer_or_hold, body, targets=costs, label=defn.name, source_text=defn.text)],
             "replace": True}
+
+
+@script("Mirror Image")
+def mirror_image(defn):
+    # errata (Unleashed): "Choose a unit. Play a ready Reflection unit token to your base. Then do this: It becomes a
+    # copy of that unit. Give it [Temporary]." The unit is the spell's target (CR 355.10); "Then do this" is a
+    # reflexive trigger (CR 388-389) that copies the unit's copyable traits as it resolves (CR 479.1.b, its own
+    # Mirror Image example). If the unit is no longer the same object on the board by then, information about it is
+    # unavailable and the copy is skipped (CR 359.3.e.12); the Reflection still gets [Temporary].
+    def model_ok(g, c):
+        m = c.vars.get("t")
+        return isinstance(m, int) and m in g.current_targets(c) and g.objects[m].zone == "board"
+    return [SpellEffect([
+        O.Choose(Sel("unit"), out="t"),
+        O.PlayToken("Reflection", loc="base", ready=True, out="__tok"),
+        O.If(O.has_var("__tok"), [O.Reflexive([
+            O.If(model_ok, [O.CopyAs(Ref("__tok"), Ref("t"))]),
+            O.GiveKeyword(Ref("__tok"), "temporary", True, duration="permanent")], label="it becomes a copy")]),
+    ], label=defn.name, source_text=defn.text)]
 
 
 # ----------------------------------------------------------------------------------------- champion units

@@ -1,0 +1,122 @@
+{
+ "name": "Deceiver (angelfer#afor, 4th Showdown México 2026)",
+ "legend": "UNL-199",
+ "champion": "UNL-172A",
+ "main": [
+  {
+   "id": "SFD-155",
+   "name": "Honest Broker",
+   "count": 3
+  },
+  {
+   "id": "OGN-216",
+   "name": "Soaring Scout",
+   "count": 3
+  },
+  {
+   "id": "OGN-096",
+   "name": "Watchful Sentry",
+   "count": 3
+  },
+  {
+   "id": "UNL-152",
+   "name": "Black Rose Dignitary",
+   "count": 2
+  },
+  {
+   "id": "OGN-236",
+   "name": "Karthus, Eternal",
+   "count": 3
+  },
+  {
+   "id": "SFD-165",
+   "name": "Glasc Mixologist",
+   "count": 3
+  },
+  {
+   "id": "UNL-176",
+   "name": "Vi, Peacekeeper",
+   "count": 2
+  },
+  {
+   "id": "UNL-067",
+   "name": "Ruined Rex",
+   "count": 3
+  },
+  {
+   "id": "UNL-179",
+   "name": "Rift Herald",
+   "count": 2
+  },
+  {
+   "id": "RAD-137",
+   "name": "Mordekaiser, Dominating",
+   "count": 2
+  },
+  {
+   "id": "UNL-173",
+   "name": "Sacrifice",
+   "count": 3
+  },
+  {
+   "id": "OGN-209",
+   "name": "Cull the Weak",
+   "count": 1
+  },
+  {
+   "id": "SFD-163",
+   "name": "Deathgrip",
+   "count": 3
+  },
+  {
+   "id": "OGN-213",
+   "name": "Hidden Blade",
+   "count": 3
+  },
+  {
+   "id": "UNL-200",
+   "name": "Mirror Image",
+   "count": 3
+  }
+ ],
+ "runes": {
+  "mind": 4,
+  "order": 8
+ },
+ "battlefields": [
+  "UNL-207",
+  "UNL-209",
+  "OGN-297"
+ ],
+ "source": {
+  "url": "https://riftdecks.com/riftbound-metagame/deck-leblanc-deceiver-390794",
+  "player": "angelfer#afor",
+  "placement": 4,
+  "tournament": "Showdown México 2026",
+  "players": 519,
+  "date": "2026-12-19",
+  "set": "Radiance",
+  "sideboard": [
+   [
+    "Decree of Insight",
+    2
+   ],
+   [
+    "Cull the Weak",
+    2
+   ],
+   [
+    "Decree of Unity",
+    2
+   ],
+   [
+    "Salvage",
+    2
+   ],
+   [
+    "Safety Inspector",
+    2
+   ]
+  ]
+ }
+}

@@ -1,11 +1,11 @@
 {
- "name": "Pridestalker (Ai.L, 9th S5 Qingdao Regional Open)",
+ "name": "Pridestalker (Storm7#1290, 8th Showdown México 2026)",
  "legend": "UNL-183",
  "champion": "UNL-120A",
  "main": [
   {
-   "id": "SFD-007",
-   "name": "Gem Jammer",
+   "id": "UNL-002",
+   "name": "Inferna",
    "count": 1
   },
   {
@@ -41,7 +41,7 @@
   {
    "id": "UNL-114",
    "name": "Nidalee, Cat Form",
-   "count": 2
+   "count": 1
   },
   {
    "id": "OGN-039",
@@ -64,6 +64,11 @@
    "count": 3
   },
   {
+   "id": "RAD-087",
+   "name": "Portable Portal",
+   "count": 1
+  },
+  {
    "id": "SFD-097",
    "name": "Punch First",
    "count": 3
@@ -71,30 +76,30 @@
   {
    "id": "UNL-184",
    "name": "Thrill of the Hunt",
-   "count": 3
+   "count": 2
   },
   {
    "id": "VEN-083",
    "name": "Rampage",
-   "count": 2
+   "count": 3
   }
  ],
  "runes": {
-  "body": 8,
-  "fury": 4
+  "body": 7,
+  "fury": 5
  },
  "battlefields": [
-  "RAD-159",
-  "UNL-210",
-  "SFD-217"
+  "RAD-163",
+  "SFD-217",
+  "SFD-218"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-da-gou-jiao-376041",
-  "player": "Ai.L",
-  "placement": 9,
-  "tournament": "S5 Qingdao Regional Open",
-  "players": 1240,
-  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-rengar-pridestalker-390822",
+  "player": "Storm7#1290",
+  "placement": 8,
+  "tournament": "Showdown México 2026",
+  "players": 519,
+  "date": "2026-12-19",
   "set": "Radiance",
   "sideboard": [
    [
@@ -102,16 +107,12 @@
     3
    ],
    [
-    "Bilgewater Tracker",
-    1
-   ],
-   [
-    "Noxus Saboteur",
+    "Disposal Order",
     2
    ],
    [
-    "Rampage",
-    1
+    "Bilgewater Tracker",
+    2
    ],
    [
     "Stalwart Goatherd",

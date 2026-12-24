@@ -4549,3 +4549,38 @@ def test_triggered_add_resolves_immediately(db):
     d = g.run()
     assert not g.chain
     assert ps.energy == 1 and list(ps.power) == ["any"]
+
+
+def test_mirror_image_copies_its_target_in_a_reflexive_trigger(db):
+    """Mirror Image (errata: "Choose a unit. Play a ready Reflection unit token to your base. Then do this: It becomes
+    a copy of that unit. Give it [Temporary]."; LeBlanc list): the unit is a target, the copy is a reflexive chain
+    item (CR 388) that copies the unit's copyable traits (CR 479.1.b). If the unit has left the board by then, the
+    copy is skipped (CR 359.3.e.12) and the Reflection still gets [Temporary]."""
+    for bounce in (False, True):
+        g, mi = _spell_setup(db, "viktor_herald", "Mirror Image")
+        foe = put(g, db, 1, "Undertitan", ("bf", 0))
+        g.objects[foe].defn = _card(db, "Undertitan")
+        g.restruct()
+        d = g.run()
+        g.choose(next(o for o in d.options if o[0] == "play" and o[1] == mi))
+        seen = []
+
+        def pick(d):
+            if d.kind == "choose" and foe in d.options:
+                return foe
+            refl = next((it for it in g.chain if it.kind == "reflexive"), None)
+            if refl is not None and not seen and d.kind == "action":
+                seen.append(refl.label)
+                if bounce:
+                    g._to_zone(g.objects[foe], "hand")
+                    g.restruct()
+                    return "rerun"
+            return None
+        _drive(g, pick=pick)
+        assert seen == ["it becomes a copy"]
+        toks = [u for u, o in g.objects.items() if o.zone == "board" and o.controller == 0 and o.location == ("base", 0)
+                and "temporary" in g.chars(u).keywords]
+        assert len(toks) == 1
+        t = toks[0]
+        assert not g.objects[t].exhausted
+        assert (g.chars(t).name == "Undertitan") == (not bounce)

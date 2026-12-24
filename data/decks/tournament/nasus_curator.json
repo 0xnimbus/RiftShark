@@ -1,12 +1,17 @@
 {
- "name": "Curator of the Sands (2AM AlyGu_25, 3rd Convergence V)",
+ "name": "Curator of the Sands (Mudkip#POKMN, 1st Showdown México 2026)",
  "legend": "VEN-145",
  "champion": "VEN-046A",
  "main": [
   {
+   "id": "VEN-043",
+   "name": "Steel Paws",
+   "count": 3
+  },
+  {
    "id": "UNL-221",
    "name": "Lonely Poro",
-   "count": 2
+   "count": 3
   },
   {
    "id": "OGN-103",
@@ -16,11 +21,6 @@
   {
    "id": "UNL-053",
    "name": "Scuttle Crab",
-   "count": 3
-  },
-  {
-   "id": "OGN-075",
-   "name": "Tasty Faefolk",
    "count": 1
   },
   {
@@ -36,7 +36,7 @@
   {
    "id": "SFD-080",
    "name": "Bellows Breath",
-   "count": 2
+   "count": 3
   },
   {
    "id": "OGN-043",
@@ -49,24 +49,14 @@
    "count": 3
   },
   {
-   "id": "OGN-046",
-   "name": "En Garde",
-   "count": 1
-  },
-  {
    "id": "RAD-029",
    "name": "Life from Stone",
-   "count": 1
+   "count": 3
   },
   {
    "id": "OGN-095",
    "name": "Stupefy",
    "count": 3
-  },
-  {
-   "id": "VEN-031",
-   "name": "Twilight Shroud",
-   "count": 1
   },
   {
    "id": "OGN-058",
@@ -76,22 +66,12 @@
   {
    "id": "VEN-066",
    "name": "Temporal Breach",
-   "count": 2
-  },
-  {
-   "id": "UNL-042",
-   "name": "Back Off",
-   "count": 2
+   "count": 3
   },
   {
    "id": "OGN-047",
    "name": "Find Your Center",
    "count": 3
-  },
-  {
-   "id": "OGN-083",
-   "name": "Consult the Past",
-   "count": 1
   },
   {
    "id": "OGN-122",
@@ -100,29 +80,29 @@
   }
  ],
  "runes": {
-  "calm": 6,
-  "mind": 6
+  "calm": 5,
+  "mind": 7
  },
  "battlefields": [
+  "UNL-212",
   "SFD-216",
-  "OGN-287",
-  "OGN-289"
+  "OGN-287"
  ],
  "source": {
-  "url": "https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-377532",
-  "player": "2AM AlyGu_25",
-  "placement": 3,
-  "tournament": "Convergence V",
-  "players": 269,
-  "date": "2026-12-06",
+  "url": "https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-390776",
+  "player": "Mudkip#POKMN",
+  "placement": 1,
+  "tournament": "Showdown México 2026",
+  "players": 519,
+  "date": "2026-12-19",
   "set": "Radiance",
   "sideboard": [
    [
-    "Bellows Breath",
-    1
+    "Charm",
+    2
    ],
    [
-    "Charm",
+    "Crumbling Sands",
     1
    ],
    [
@@ -142,16 +122,12 @@
     1
    ],
    [
+    "Not So Fast",
+    1
+   ],
+   [
     "Tomb-Raider Barbara",
     2
-   ],
-   [
-    "Unchecked Power",
-    1
-   ],
-   [
-    "Vilemaw",
-    1
    ]
   ]
  }

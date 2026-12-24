@@ -1,0 +1,412 @@
+{
+ "nasus_curator": {
+  "player": "Mudkip#POKMN",
+  "placement": 1,
+  "url": "https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-390776",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Nasus, Curator of the Sands"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Nasus, Ascended"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Steel Paws"
+    ],
+    [
+     3,
+     "Lonely Poro"
+    ],
+    [
+     3,
+     "Ravenbloom Student"
+    ],
+    [
+     1,
+     "Scuttle Crab"
+    ],
+    [
+     3,
+     "Thousand-Tailed Watcher"
+    ],
+    [
+     3,
+     "The Empyrean"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Bellows Breath"
+    ],
+    [
+     1,
+     "Charm"
+    ],
+    [
+     3,
+     "Defy"
+    ],
+    [
+     3,
+     "Life from Stone"
+    ],
+    [
+     3,
+     "Stupefy"
+    ],
+    [
+     3,
+     "Discipline"
+    ],
+    [
+     3,
+     "Temporal Breach"
+    ],
+    [
+     3,
+     "Find Your Center"
+    ],
+    [
+     1,
+     "Time Warp"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Frozen Fortress"
+    ],
+    [
+     1,
+     "Rockfall Path"
+    ],
+    [
+     1,
+     "Sigil of the Storm"
+    ]
+   ],
+   "RUNES": [
+    [
+     5,
+     "Calm Rune"
+    ],
+    [
+     7,
+     "Mind Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Charm"
+   ],
+   [
+    1,
+    "Crumbling Sands"
+   ],
+   [
+    1,
+    "Decree of Focus"
+   ],
+   [
+    1,
+    "Decree of Insight"
+   ],
+   [
+    1,
+    "Hush"
+   ],
+   [
+    1,
+    "Twilight Shroud"
+   ],
+   [
+    1,
+    "Not So Fast"
+   ],
+   [
+    2,
+    "Tomb-Raider Barbara"
+   ]
+  ],
+  "tournament": "Showdown México 2026",
+  "players": 519,
+  "date": "2026-12-19"
+ },
+ "leblanc_deceiver": {
+  "player": "angelfer#afor",
+  "placement": 4,
+  "url": "https://riftdecks.com/riftbound-metagame/deck-leblanc-deceiver-390794",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Leblanc, Deceiver"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "LeBlanc, Fragmented"
+    ]
+   ],
+   "UNIT": [
+    [
+     3,
+     "Honest Broker"
+    ],
+    [
+     3,
+     "Soaring Scout"
+    ],
+    [
+     3,
+     "Watchful Sentry"
+    ],
+    [
+     2,
+     "Black Rose Dignitary"
+    ],
+    [
+     3,
+     "Karthus, Eternal"
+    ],
+    [
+     3,
+     "Glasc Mixologist"
+    ],
+    [
+     2,
+     "Vi, Peacekeeper"
+    ],
+    [
+     3,
+     "Ruined Rex"
+    ],
+    [
+     2,
+     "Rift Herald"
+    ],
+    [
+     2,
+     "Mordekaiser, Dominating"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Sacrifice"
+    ],
+    [
+     1,
+     "Cull the Weak"
+    ],
+    [
+     3,
+     "Deathgrip"
+    ],
+    [
+     3,
+     "Hidden Blade"
+    ],
+    [
+     3,
+     "Mirror Image"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Amateur Recital"
+    ],
+    [
+     1,
+     "Dusk Rose Lab"
+    ],
+    [
+     1,
+     "Windswept Hillock"
+    ]
+   ],
+   "RUNES": [
+    [
+     4,
+     "Mind Rune"
+    ],
+    [
+     8,
+     "Order Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    2,
+    "Decree of Insight"
+   ],
+   [
+    2,
+    "Cull the Weak"
+   ],
+   [
+    2,
+    "Decree of Unity"
+   ],
+   [
+    2,
+    "Salvage"
+   ],
+   [
+    2,
+    "Safety Inspector"
+   ]
+  ],
+  "tournament": "Showdown México 2026",
+  "players": 519,
+  "date": "2026-12-19"
+ },
+ "rengar_pridestalker": {
+  "player": "Storm7#1290",
+  "placement": 8,
+  "url": "https://riftdecks.com/riftbound-metagame/deck-rengar-pridestalker-390822",
+  "list": {
+   "LEGEND": [
+    [
+     1,
+     "Rengar, Pridestalker"
+    ]
+   ],
+   "CHAMPION": [
+    [
+     1,
+     "Rengar, Trophy Hunter"
+    ]
+   ],
+   "UNIT": [
+    [
+     1,
+     "Inferna"
+    ],
+    [
+     3,
+     "Irresistible Faefolk"
+    ],
+    [
+     2,
+     "Mischievous Marai"
+    ],
+    [
+     3,
+     "Pit Rookie"
+    ],
+    [
+     2,
+     "First Mate"
+    ],
+    [
+     3,
+     "Grim Apothecary"
+    ],
+    [
+     3,
+     "Kinkou Initiate"
+    ],
+    [
+     1,
+     "Nidalee, Cat Form"
+    ],
+    [
+     3,
+     "Kai'Sa, Survivor"
+    ],
+    [
+     3,
+     "Noxus Hopeful"
+    ],
+    [
+     3,
+     "Elnuk Herd"
+    ],
+    [
+     3,
+     "Ferrous Forerunner"
+    ]
+   ],
+   "GEAR": [
+    [
+     1,
+     "Portable Portal"
+    ]
+   ],
+   "SPELL": [
+    [
+     3,
+     "Punch First"
+    ],
+    [
+     2,
+     "Thrill of the Hunt"
+    ],
+    [
+     3,
+     "Rampage"
+    ]
+   ],
+   "BATTLEFIELDS": [
+    [
+     1,
+     "Hunters' Circle"
+    ],
+    [
+     1,
+     "Seat of Power"
+    ],
+    [
+     1,
+     "Sunken Temple"
+    ]
+   ],
+   "RUNES": [
+    [
+     7,
+     "Body Rune"
+    ],
+    [
+     5,
+     "Fury Rune"
+    ]
+   ]
+  },
+  "sideboard": [
+   [
+    3,
+    "Decree of Strength"
+   ],
+   [
+    2,
+    "Disposal Order"
+   ],
+   [
+    2,
+    "Bilgewater Tracker"
+   ],
+   [
+    3,
+    "Stalwart Goatherd"
+   ]
+  ],
+  "tournament": "Showdown México 2026",
+  "players": 519,
+  "date": "2026-12-19"
+ }
+}
