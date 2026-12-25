@@ -1154,6 +1154,19 @@ class Game(flow.FlowMixin):
                     for src, _v in self.rules("deathknell_twice_here", player=who):   # Detonation Amplifier
                         if o.location is not None and self.objects[src].location == o.location:
                             pend.append((uid, ab, None))
+        if pend and (kind == "hold" or (kind == "score" and ev.get("how") == "hold")) and ev.get("loc") is not None:
+            # Blue Sentinel: "Your hold effects for holding here trigger an additional time." (CR 383.4.d: triggered
+            # abilities whose condition is a hold; only when their controller is the player holding this battlefield)
+            here = [src for src, _v in self.rules("hold_twice_here", player=ev.get("player"))
+                    if self.objects[src].location == ev["loc"]]
+            if here:
+                extra = []
+                for uid, ab, me in pend:
+                    o = self.objects[uid]
+                    who = o.controller if o.controller is not None else o.owner
+                    if who == ev.get("player") and getattr(ab, "controller", "self") == "self":
+                        extra += [(uid, ab, me)] * len(here)
+                pend += extra
         if kind == "leave" and ev.get("uid") in self.objects and self.objects[ev["uid"]].zone != "board":
             # CR 383.2.c.3: "When this leaves the board" is processed just before the object changes zones (it is
             # emitted after the move): look back at its board abilities (Treasure Trove, Runeblade Anvil never fired)
@@ -1315,6 +1328,7 @@ class Game(flow.FlowMixin):
         targets, eff = split_trigger(effect)        # a delayed trigger's own targets are chosen as it goes on the chain
         d = DelayedAbility(self.next_item_id, event, compile_effect(eff), filt, expires, once, ctx.clone(), label, self.turn,
                            target_code=compile_effect(targets) if targets else None)
+        d.adds = any(type(i).__name__ == "Add" for i in eff)      # CR 430.2: resolves as soon as it is finalized
         self.next_item_id += 1
         # CR 124: "it" in a delayed ability is the object chosen when it was created ("Kill it the next time it takes
         # damage", "When it dies this turn", "Disempower it at end of turn"); once that object leaves the board and
@@ -2887,8 +2901,10 @@ class Game(flow.FlowMixin):
         return nf
 
     def _clone_delayed(self, d):
-        return DelayedAbility(d.id, d.event, d.code, d.filt, d.expires, d.once, d.ctx.clone(), d.label, d.created_turn,
-                              target_code=d.target_code)
+        c = DelayedAbility(d.id, d.event, d.code, d.filt, d.expires, d.once, d.ctx.clone(), d.label, d.created_turn,
+                           target_code=d.target_code)
+        c.adds = d.adds
+        return c
 
     def _clone_decision(self, d):
         nd = Decision(d.player, d.kind, d.options, d.out, d.labels, dict(d.info))

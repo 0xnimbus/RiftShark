@@ -737,6 +737,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   (rule `deathknell_twice_here`, next to Karthus, Eternal's `deathknell_twice` in `_collect_triggers`) are hand-scripted
   in cards_staples.py. Checked OK: Karthus dying together with a Deathknell unit still doubles it (CR 383.2.c.3). Not in
   any active list; smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
+  10:20: Blue Sentinel was unscripted: "Your hold effects for holding here trigger an additional time" (rule
+  `hold_twice_here`: triggers on a hold or a hold score whose controller is the player holding its battlefield, CR
+  383.4.d; Hunt counts) and "When I hold, [Add] [A] at the start of your next Main Phase" (a delayed Add, after the pool
+  empties, CR 316.3-316.4). Delayed abilities that Add now resolve as they are finalized like triggered ones (CR 430.2,
+  `DelayedAbility.adds`). Not in any active list; smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

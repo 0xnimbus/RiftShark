@@ -4689,3 +4689,38 @@ def test_detonation_amplifier_kill_to_draw_and_deathknells_here_trigger_twice(db
         g.dirty = True
         _drive(g)
         assert len(g.players[who].hand) - hs[who] == draws, (who, loc)
+
+
+def _hold_to_main(g, db, names):
+    """P0 controls bf 0 with `names` there; run from the Scoring Step to the Main Phase."""
+    us = []
+    for n in names:
+        u = put(g, db, 0, n, ("bf", 0), exclude=tuple(us))
+        g.objects[u].defn = _card(db, n)
+        us.append(u)
+    g.battlefields[0].controller = 0
+    g.restruct()
+    g.phase = "scoring"
+    g.turn_memo.pop("scoring_done", None)
+    g.dirty, g.pending = True, None
+    for _ in range(40):
+        d = g.run()
+        if d is None or (g.phase == "main" and not g.chain and d.kind == "action"):
+            return us
+        g.choose(("pass",) if ("pass",) in d.options else (True if True in d.options else d.options[0]))
+    raise AssertionError("did not reach the Main Phase")
+
+
+def test_blue_sentinel_doubles_hold_effects_and_adds_at_main_phase(db):
+    """Blue Sentinel (was unscripted): "Your hold effects for holding here trigger an additional time" (CR 383.4.d) and
+    "When I hold, [Add] [A] at the start of your next Main Phase" (after the pool empties, CR 316.3-316.4)."""
+    g = _fresh(db)
+    xp0 = g.players[0].xp
+    _hold_to_main(g, db, ["Wuju Apprentice"])
+    hunt = g.players[0].xp - xp0
+    assert hunt > 0 and g.players[0].power == []
+    g = _fresh(db)
+    xp0 = g.players[0].xp
+    _hold_to_main(g, db, ["Wuju Apprentice", "Blue Sentinel"])
+    assert g.players[0].xp - xp0 == 2 * hunt                 # the Hunt hold effect triggers twice
+    assert sorted(g.players[0].power) == ["any", "any"]      # Sentinel's own hold effect twice: 2 delayed [A]
