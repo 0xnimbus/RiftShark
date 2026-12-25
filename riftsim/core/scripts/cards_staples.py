@@ -1995,3 +1995,87 @@ def rift_herald(defn):
                  [O.PlayCard(pick, ignore="energy", loc=lambda g, c: ("base", c.controller))]),
         ], label="Deathknell", source_text=defn.text, keyword="deathknell"),
     ]
+
+
+# ----------------------------------------------------------------------------- Empower cards (2026-12-25)
+def _emp(g, s):
+    return bool(g.objects[s].empowered)
+
+
+@script("Solari Sunhawk")
+def solari_sunhawk(defn):
+    # [Empower] [2]   (keyword)
+    # [Empowered][>] I have +1 [M] and [Deflect 2].
+    return [Static("self", "might", 1, cond=_emp, label="Empowered: +1 [M]", source_text=defn.text),
+            Static("self", "keyword", ("deflect", 2), cond=_emp, label="Empowered: [Deflect 2]", source_text=defn.text)]
+
+
+@script("Rage Amplifier")
+def rage_amplifier(defn):
+    # [Empower] [6][Fury]   (keyword)
+    # Your units have +1 [M]. If I'm [Empowered], they have +2 [M] instead.
+    return [Static(Sel("unit", side="friendly"), "might", lambda g, s, u: 2 if _emp(g, s) else 1,
+                   label="Your units have +1 [M] (+2 if Empowered)", source_text=defn.text)]
+
+
+@script("Aurok General")
+def aurok_general(defn):
+    # [Empower] [3][Order]   (keyword)
+    # [Empowered][>] Your units that are [Empowered] have +2 [M] (including me).
+    return [Static(Sel("unit", side="friendly", empowered=True), "might", 2, cond=_emp,
+                   label="Empowered: your Empowered units have +2 [M]", source_text=defn.text)]
+
+
+@script("Tools of Empire")
+def tools_of_empire(defn):
+    # [Empower] [2]   (keyword)
+    # [T]: Give a unit +2 [M] this turn. If this is [Empowered], give that unit +4 [M] this turn instead.
+    # "If this is Empowered" is checked as the ability resolves.
+    amt = lambda g, c: 4 if c.source in g.objects and g.objects[c.source].empowered else 2
+    return [Activated({"energy": 0, "power": [], "exhaust": True},
+                      [O.Choose(Sel("unit"), out="t"), O.GiveMight(Ref("t"), amt, duration="turn")],
+                      label="[T]: Give a unit +2 [M] this turn (+4 if Empowered)", source_text=defn.text)]
+
+
+@script("Applied Researchers")
+def applied_researchers(defn):
+    # [Empower] [3]   (keyword)
+    # [Empowered][>] Your spells cost [1][A] less, to a minimum of [1].   (same reduction as Vex, Cheerless)
+    def mod(g, src, uid, e, p, player):
+        o = g.objects[src]
+        if not o.empowered or player != o.controller or g.objects[uid].base_defn().type != "spell":
+            return e, p
+        total = e + len(p)
+        if total <= 1:
+            return e, p
+        if e >= 1:
+            e -= 1
+            total -= 1
+        if total > 1 and p:
+            p = p[1:]
+        return e, p
+    return [Static("self", "rule", ("cost_mod_all", mod), label="Empowered: your spells cost [1][A] less",
+                   source_text=defn.text)]
+
+
+@script("Sanction")
+def sanction(defn):
+    # [Reaction]  Choose one — Empower a unit. Disempower it at end of turn.
+    #                        — Disempower a unit that's [Empowered]. Empower it at end of turn.
+    return [SpellEffect([O.ChooseMode([
+        ("Empower a unit", [O.Choose(Sel("unit"), out="t"), O.Empower(Ref("t")),
+                            O.Delayed("end_turn", [O.Disempower(Ref("t"))], label="Sanction: disempower it")]),
+        ("Disempower an Empowered unit", [O.Choose(Sel("unit", empowered=True), out="t"), O.Disempower(Ref("t")),
+                                          O.Delayed("end_turn", [O.Empower(Ref("t"))], label="Sanction: empower it")]),
+    ])], label=defn.name, source_text=defn.text)]
+
+
+@script("Fading Memories")
+def fading_memories(defn):
+    # Give a unit at a battlefield or a gear [Temporary].
+    def ok(g, c, u):
+        o = g.objects[u]
+        return (o.location or ("",))[0] == "bf" or o.base_defn().type == "gear"
+    return [SpellEffect([O.Choose(Sel("permanent", pred=ok), out="t"),
+                         O.GiveKeyword(Ref("t"), "temporary", True, duration="permanent")],
+                        label=defn.name, source_text=defn.text)]
