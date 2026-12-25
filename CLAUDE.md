@@ -727,6 +727,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   units that couldn't be played; the unit is a target (CR 355.10.a), now decided with the may as the trigger is
   finalized, only playable units within the limits are picks (like Soulgorger). Smoke unchanged; rules_audit (40
   random + 2x20 greedy) clean.
+  2026-12-25 00:20: hold triggers (CR 315.2.b: the Scoring Step is part of the Beginning Phase) resolved after the game had
+  moved to the Channel Phase, so LeBlanc, Fragmented (LeBlanc list: "[Deathknell] Draw 1. If it's your Beginning Phase,
+  draw 2 instead") dying to a hold trigger drew 1, and Shadow Watcher missed those deaths. `flow` now stays in "scoring"
+  until the chain the holds opened is empty; "scoring" counts as the Beginning Phase. Smoke unchanged; rules_audit (40
+  random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

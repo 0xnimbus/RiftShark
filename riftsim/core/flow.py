@@ -723,10 +723,15 @@ class FlowMixin:
                 self.phase = "scoring"
             self.dirty = True
         elif ph == "scoring":
-            for bf in self.battlefields:
-                if bf.controller == self.turn_player:
-                    self._score(self.turn_player, bf.idx, "hold")
-            self.phase = "channel"
+            # CR 315.2.b: the Scoring Step is part of the Beginning Phase; hold triggers resolve before it ends, so
+            # stay in "scoring" until the chain they opened is empty ("during your Beginning Phase": LeBlanc, Fragmented).
+            if not self.turn_memo.get("scoring_done"):
+                self.turn_memo["scoring_done"] = True
+                for bf in self.battlefields:
+                    if bf.controller == self.turn_player:
+                        self._score(self.turn_player, bf.idx, "hold")
+            else:
+                self.phase = "channel"
             self.dirty = True
         elif ph == "channel":
             n = 2

@@ -565,7 +565,7 @@ def volibear_imposing(defn):
 def leblanc_fragmented(defn):
     # [Assault]   (keyword)
     # [Deathknell][>] Draw 1. If it's your Beginning Phase, draw 2 instead.
-    n = lambda g, c: 2 if (g.turn_player == c.controller and g.phase == "beginning") else 1
+    n = lambda g, c: 2 if (g.turn_player == c.controller and g.phase in ("beginning", "scoring")) else 1
     return {"abilities": [Triggered("die_self", [O.Draw(n)], label="Deathknell", source_text=defn.text, keyword="deathknell")],
             "replace": True}
 
