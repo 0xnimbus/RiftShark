@@ -1470,6 +1470,22 @@ def detonation_amplifier(defn):
                source_text=defn.text)], "replace": False}
 
 
+@script("Blue Sentinel")
+def blue_sentinel(defn):
+    # [Shield 2]   (keyword)
+    # Your hold effects for holding here trigger an additional time.   (engine: Game._collect_triggers)
+    # When I hold, [Add] [A] at the start of your next Main Phase.
+    #   (a delayed Add: it resolves as soon as it is finalized, CR 430.2, after the pool empties at the start of the
+    #   Main Phase, CR 316.3-316.4; it happens even if I've left the board by then)
+    main = lambda g, s, ev: ev.get("kind") == "main_phase"
+    mine = lambda g, c, ev: ev.get("player") == c.controller
+    return {"abilities": [
+        Static("self", "rule", ("hold_twice_here",), label="your hold effects here trigger twice", source_text=defn.text),
+        Triggered("hold_self", [O.Delayed(main, [O.Add(0, ["any"])], filt=mine, expires="turn", once=True,
+                                          label="Blue Sentinel: [Add] [A]")], label=defn.name, source_text=defn.text)],
+        "replace": True}
+
+
 @script("Gangplank, Naval")
 def gangplank_naval(defn):
     # [Empower] [Body][Body]   (keyword)

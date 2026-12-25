@@ -420,12 +420,13 @@ class PlayPermission(Ability):
 
 class DelayedAbility:
     """Runtime delayed trigger (from ops.Delayed) or turn effect."""
-    __slots__ = ("id", "event", "code", "filt", "expires", "once", "ctx", "label", "fired", "created_turn", "target_code")
+    __slots__ = ("id", "event", "code", "filt", "expires", "once", "ctx", "label", "fired", "created_turn", "target_code", "adds")
 
     def __init__(self, id, event, code, filt, expires, once, ctx, label, created_turn, target_code=None):
         self.id, self.event, self.code, self.filt, self.expires, self.once = id, event, code, filt, expires, once
         self.ctx, self.label, self.fired, self.created_turn = ctx, label, False, created_turn
         self.target_code = target_code      # its own choices, made as it is finalized on the chain (CR 355, 383.3)
+        self.adds = False
 
     def matches(self, g, ev):
         src = self.ctx.source
