@@ -1486,6 +1486,32 @@ def blue_sentinel(defn):
         "replace": True}
 
 
+@script("Red Brambleback")
+def red_brambleback(defn):
+    # [Accelerate]   (keyword)
+    # Your conquer effects for conquering here trigger an additional time.   (engine: Game._collect_triggers)
+    # (line 3 "When I conquer, [Buff] a friendly unit." auto-scripted)
+    return {"abilities": [Static("self", "rule", ("conquer_twice_here",), label="your conquer effects here trigger twice",
+                                 source_text=defn.text)], "replace": False}
+
+
+@script("Iascylla")
+def iascylla(defn):
+    # When I hold, at the start of your next Main Phase, you may move an enemy unit to this battlefield.
+    #   (a delayed trigger; "this battlefield" is where I held, even if I've left it by then. The enemy unit is a
+    #   target, chosen with the may as the delayed trigger goes on the chain: CR 355.10, 383.3.a)
+    main = lambda g, s, ev: ev.get("kind") == "main_phase"
+    mine = lambda g, c, ev: ev.get("player") == c.controller
+    held = lambda g, c: c.vars.get("__ia_bf")
+    enemies = Sel("unit", side="enemy", pred=lambda g, c, u: g.objects[u].location != held(g, c))
+    return {"abilities": [Triggered("hold_self", [
+        O.SetVar("__ia_bf", lambda g, c: c.event.get("loc")),
+        O.Delayed(main, [O.May([O.Choose(enemies, out="t", targeted=True), O.Move(Ref("t"), held)],
+                               label="move an enemy unit to this battlefield")],
+                  filt=mine, expires="turn", once=True, label="Iascylla: move an enemy unit here")],
+        label=defn.name, source_text=defn.text)], "replace": True}
+
+
 @script("Gangplank, Naval")
 def gangplank_naval(defn):
     # [Empower] [Body][Body]   (keyword)
