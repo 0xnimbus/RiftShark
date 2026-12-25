@@ -1454,6 +1454,22 @@ def karthus_eternal(defn):
     return {"abilities": [Static("self", "rule", ("deathknell_twice",), label=defn.name, source_text=defn.text)], "replace": True}
 
 
+@script("Detonation Amplifier")
+def detonation_amplifier(defn):
+    # [Deploy]   (keyword: play permission + "When an opponent holds here, kill this")
+    # When you play this, you may kill another friendly unit or gear to draw 1.
+    #   (the kill is the trigger's base cost, paid as it is finalized: CR 383.3.b, like Ziggs, Explosive)
+    # Friendly [Deathknell] effects here trigger an additional time.   (engine: Game._collect_triggers)
+    other = Sel("permanent", side="friendly", other=True)
+    return {"abilities": [
+        Triggered("play_self", [O.May([O.Choose(other, out="__cost", targeted=False),
+                                       O.If(O.has_var("__cost"), [O.Kill(Ref("__cost")), O.Draw(1)]),
+                                       O.SetVar("__did", True)], label="kill another friendly unit or gear to draw 1")],
+                  label=defn.name, source_text=defn.text),
+        Static("self", "rule", ("deathknell_twice_here",), label="friendly [Deathknell] here trigger twice",
+               source_text=defn.text)], "replace": False}
+
+
 @script("Gangplank, Naval")
 def gangplank_naval(defn):
     # [Empower] [Body][Body]   (keyword)

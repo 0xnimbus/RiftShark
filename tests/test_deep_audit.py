@@ -4649,3 +4649,43 @@ def test_hold_triggers_resolve_in_the_beginning_phase(db):
         g.choose(("pass",) if ("pass",) in d.options else (False if False in d.options else d.options[0]))
     assert seen and g.phase == "main"
     assert len(g.players[0].hand) - hand == 3        # 2 from LeBlanc's Deathknell + the Draw Phase
+
+
+def test_detonation_amplifier_kill_to_draw_and_deathknells_here_trigger_twice(db):
+    """Detonation Amplifier: "When you play this, you may kill another friendly unit or gear to draw 1" (the kill is the
+    trigger's base cost, CR 383.3.b) and "Friendly [Deathknell] effects here trigger an additional time" (was keywords
+    only). Watchful Sentry ("[Deathknell] Draw 1") killed as the cost at the Amplifier's battlefield draws 1 + 2."""
+    g, amp = _spell_setup(db, "kaisa_void", "Detonation Amplifier")
+    ws = put(g, db, 0, "Watchful Sentry", ("bf", 0))
+    g.objects[ws].defn = _card(db, "Watchful Sentry")
+    g.battlefields[0].controller = 0
+    g.restruct()
+    h = len(g.players[0].hand)
+    d = g.run()
+    play = [o for o in d.options if o[0] == "play" and o[1] == amp]
+    assert play and all(o[2] == ("bf", 0) or o[2][0] == "bf" for o in play if len(o) > 2)
+    g.choose(next(o for o in play if len(o) < 3 or o[2] == ("bf", 0)))
+    asked = []
+
+    def pick(d):
+        if d.kind == "yesno":
+            asked.append(d)
+            return True
+        if d.kind == "choose" and ws in d.options:
+            return ws
+        return None
+    _drive(g, pick=pick)
+    assert asked and g.objects[ws].zone == "trash" and g.objects[amp].location == ("bf", 0)
+    assert len(g.players[0].hand) - (h - 1) == 3         # 1 from the Amplifier + Sentry's Deathknell twice
+
+    # a friendly Deathknell elsewhere triggers once; an enemy one here once
+    from riftsim.core.vm import Context
+    for who, loc, draws in ((0, ("base", 0), 1), (1, ("bf", 0), 1)):
+        u = put(g, db, who, "Watchful Sentry", loc, exclude=(ws,))
+        g.objects[u].defn = _card(db, "Watchful Sentry")
+        g.restruct()
+        hs = [len(p.hand) for p in g.players]
+        g.do_kill([u], Context(0, u))
+        g.dirty = True
+        _drive(g)
+        assert len(g.players[who].hand) - hs[who] == draws, (who, loc)

@@ -1151,6 +1151,9 @@ class Game(flow.FlowMixin):
                     who = o.controller if o.controller is not None else o.owner
                     for _ in self.rules("deathknell_twice", player=who):      # Karthus, Eternal
                         pend.append((uid, ab, None))
+                    for src, _v in self.rules("deathknell_twice_here", player=who):   # Detonation Amplifier
+                        if o.location is not None and self.objects[src].location == o.location:
+                            pend.append((uid, ab, None))
         if kind == "leave" and ev.get("uid") in self.objects and self.objects[ev["uid"]].zone != "board":
             # CR 383.2.c.3: "When this leaves the board" is processed just before the object changes zones (it is
             # emitted after the move): look back at its board abilities (Treasure Trove, Runeblade Anvil never fired)

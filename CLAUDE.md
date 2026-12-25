@@ -732,6 +732,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   draw 2 instead") dying to a hold trigger drew 1, and Shadow Watcher missed those deaths. `flow` now stays in "scoring"
   until the chain the holds opened is empty; "scoring" counts as the Beginning Phase. Smoke unchanged; rules_audit (40
   random + 2x20 greedy) clean.
+  05:20: Detonation Amplifier was keywords-only: "When you play this, you may kill another friendly unit or gear to draw 1"
+  (the kill is the trigger's base cost, CR 383.3.b) and "Friendly [Deathknell] effects here trigger an additional time"
+  (rule `deathknell_twice_here`, next to Karthus, Eternal's `deathknell_twice` in `_collect_triggers`) are hand-scripted
+  in cards_staples.py. Checked OK: Karthus dying together with a Deathknell unit still doubles it (CR 383.2.c.3). Not in
+  any active list; smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
