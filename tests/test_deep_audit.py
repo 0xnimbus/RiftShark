@@ -4619,3 +4619,33 @@ def test_glasc_mixologist_chooses_its_trash_unit_as_a_target(db):
     _drive(g, pick=pick)
     assert seen and big not in seen[0][0] and seen[0][1]     # picked while the trigger goes on the chain
     assert g.objects[small].zone == "board"
+
+
+def test_hold_triggers_resolve_in_the_beginning_phase(db):
+    # CR 315.2.b: the Scoring Step is part of the Beginning Phase, so hold triggers resolve before the Channel Phase.
+    # LeBlanc, Fragmented dying while a [Hunt] hold trigger is on the chain draws 2 ("If it's your Beginning Phase").
+    from riftsim.core.vm import Context
+    g = _fresh(db)
+    h = put(g, db, 0, "Wuju Apprentice", ("bf", 0))
+    g.objects[h].defn = _card(db, "Wuju Apprentice")
+    lb = put(g, db, 0, "LeBlanc, Fragmented", ("base", 0), exclude=(h,))
+    g.objects[lb].defn = _card(db, "LeBlanc, Fragmented")
+    g.battlefields[0].controller = 0
+    g.restruct()
+    g.phase = "scoring"
+    g.turn_memo.pop("scoring_done", None)
+    g.dirty, g.pending = True, None
+    hand, runes, seen = len(g.players[0].hand), len(g.players[0].runes), False
+    for _ in range(30):
+        d = g.run()
+        if g.chain and not seen:
+            assert g.phase == "scoring" and len(g.players[0].runes) == runes    # not channelled yet
+            seen = True
+            g.do_kill([lb], Context(0, lb))
+            g.dirty = True
+            continue
+        if d is None or g.phase == "main":
+            break
+        g.choose(("pass",) if ("pass",) in d.options else (False if False in d.options else d.options[0]))
+    assert seen and g.phase == "main"
+    assert len(g.players[0].hand) - hand == 3        # 2 from LeBlanc's Deathknell + the Draw Phase
