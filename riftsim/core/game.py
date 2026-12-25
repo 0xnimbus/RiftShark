@@ -1154,10 +1154,12 @@ class Game(flow.FlowMixin):
                     for src, _v in self.rules("deathknell_twice_here", player=who):   # Detonation Amplifier
                         if o.location is not None and self.objects[src].location == o.location:
                             pend.append((uid, ab, None))
-        if pend and (kind == "hold" or (kind == "score" and ev.get("how") == "hold")) and ev.get("loc") is not None:
-            # Blue Sentinel: "Your hold effects for holding here trigger an additional time." (CR 383.4.d: triggered
-            # abilities whose condition is a hold; only when their controller is the player holding this battlefield)
-            here = [src for src, _v in self.rules("hold_twice_here", player=ev.get("player"))
+        how = kind if kind in ("hold", "conquer") else (ev.get("how") if kind == "score" else None)
+        if pend and how in ("hold", "conquer") and ev.get("loc") is not None:
+            # Blue Sentinel: "Your hold effects for holding here trigger an additional time." (CR 383.4.d); Red
+            # Brambleback: "Your conquer effects for conquering here ..." (383.4.c). Triggered abilities whose condition
+            # is that hold / conquer, only when their controller is the player who scored this battlefield.
+            here = [src for src, _v in self.rules(how + "_twice_here", player=ev.get("player"))
                     if self.objects[src].location == ev["loc"]]
             if here:
                 extra = []

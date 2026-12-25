@@ -4724,3 +4724,66 @@ def test_blue_sentinel_doubles_hold_effects_and_adds_at_main_phase(db):
     _hold_to_main(g, db, ["Wuju Apprentice", "Blue Sentinel"])
     assert g.players[0].xp - xp0 == 2 * hunt                 # the Hunt hold effect triggers twice
     assert sorted(g.players[0].power) == ["any", "any"]      # Sentinel's own hold effect twice: 2 delayed [A]
+
+
+def test_red_brambleback_doubles_conquer_effects_here(db):
+    """Red Brambleback (partial): "Your conquer effects for conquering here trigger an additional time" (CR 383.4.c).
+    Kai'Sa, Survivor ("When I conquer, draw 1") conquering with Brambleback there draws 2; Brambleback's own conquer
+    buff triggers twice too."""
+    for names, draws in ((["Kai'Sa, Survivor"], 1), (["Kai'Sa, Survivor", "Red Brambleback"], 2)):
+        g = _fresh(db)
+        us = []
+        for n in names:
+            u = put(g, db, 0, n, ("bf", 0), exclude=tuple(us))
+            g.objects[u].defn = _card(db, n)
+            us.append(u)
+        g.restruct()
+        g.pending = None
+        h = len(g.players[0].hand)
+        g._score(0, 0, "conquer")
+        g.dirty = True
+        # buff a different friendly unit each time (a unit has at most one buff; both are chosen on the chain)
+        picked = []
+
+        def pick(d):
+            if d.kind != "choose":
+                return None
+            o = next((o for o in d.options if o in us and o not in picked), None)
+            if o is not None:
+                picked.append(o)
+            return o
+        _drive(g, pick=pick)
+        assert len(g.players[0].hand) - h == draws, names
+        if len(us) > 1:
+            assert sum(g.objects[u].buffs for u in us) == 2
+
+
+def test_iascylla_moves_an_enemy_unit_at_the_start_of_the_main_phase(db):
+    """Iascylla (was unscripted): "When I hold, at the start of your next Main Phase, you may move an enemy unit to this
+    battlefield." A delayed trigger; the enemy unit is a target chosen with the may."""
+    g = _fresh(db)
+    foe = put(g, db, 1, "Watchful Sentry", ("base", 1))
+    g.objects[foe].defn = _card(db, "Watchful Sentry")
+    g.restruct()
+    asked = []
+
+    def pick(d):
+        if d.kind == "yesno" and g.chain and g.chain[-1].label.startswith("Iascylla:"):
+            asked.append(g.phase)
+            return True
+        return None
+    u = put(g, db, 0, "Iascylla", ("bf", 0), exclude=(foe,))
+    g.objects[u].defn = _card(db, "Iascylla")
+    g.battlefields[0].controller = 0
+    g.restruct()
+    g.phase = "scoring"
+    g.turn_memo.pop("scoring_done", None)
+    g.dirty, g.pending = True, None
+    for _ in range(40):
+        d = g.run()
+        if d is None or (g.phase == "main" and not g.chain and d.kind == "action" and asked):
+            break
+        c = pick(d)
+        g.choose(c if c is not None else (("pass",) if ("pass",) in d.options else d.options[0]))
+    assert asked == ["main"]
+    assert g.objects[foe].location == ("bf", 0)
