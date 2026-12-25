@@ -747,6 +747,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   hold, at the start of your next Main Phase, you may move an enemy unit to this battlefield") is a delayed trigger
   whose enemy unit is a target picked with the may. Neither is in an active list; smoke unchanged; rules_audit (2x40
   random + 2x20 greedy) clean.
+  20:20: a modal spell ("Choose one") could only be played when every mode had targets: `_targets_possible` read a
+  spell's compiled code, where all modes' choices follow the mode ask (Triggered/Activated pass an uncompiled list), so
+  Lost to the Sands needed a gear as well as a unit, Mesmerize an enemy as well as a friendly unit, Rocket Barrage a
+  unit in a base and a gear (CR 355.8: one mode with legal targets is enough). A compiled `_ModeAsk` now checks its
+  modes and skips their blocks. Disposal Order (Rengar list) has only an up-to choice, unaffected. Scripted: Sanction, Fading
+  Memories, Solari Sunhawk, Rage Amplifier, Aurok General, Tools of Empire, Applied Researchers (cards_staples.py). None
+  is in an active list. One smoke game changes; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

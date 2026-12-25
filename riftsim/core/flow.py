@@ -2393,11 +2393,24 @@ class FlowMixin:
         else:
             items = code or []
         reqs = []
-        for ins in items:
-            if isinstance(ins, ChooseMode):
+        skip_to = None
+        for idx, ins in enumerate(items):
+            if skip_to is not None:
+                if idx < skip_to:
+                    continue
+                skip_to = None
+            if isinstance(ins, ChooseMode) or type(ins).__name__ == "_ModeAsk":
                 if not any(self._targets_possible(ctx, body if isinstance(body, list) else [body], None)
                            for _, body in ins.modes):
                     return False
+                if not isinstance(ins, ChooseMode):
+                    # compiled code (spells): the modes' own instructions follow the ask, up to the end label that
+                    # every mode jumps to; they are not all required (only one mode is picked)
+                    # (ChooseMode.compile: JumpIf(next mode), body, Jump(end) per mode)
+                    first = items[idx + 1] if idx + 1 < len(items) else None
+                    end = getattr(items[first.target - 1], "target", None) \
+                        if first is not None and isinstance(getattr(first, "target", None), int) else None
+                    skip_to = end if isinstance(end, int) else len(items)
             elif isinstance(ins, Choose) and not ins.up_to and not ins.allow_none and not _depends_on_choice(ins):
                 n = ins.n(self, ctx) if callable(ins.n) else ins.n
                 if n == 0:

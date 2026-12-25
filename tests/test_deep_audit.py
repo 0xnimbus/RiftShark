@@ -4787,3 +4787,135 @@ def test_iascylla_moves_an_enemy_unit_at_the_start_of_the_main_phase(db):
         g.choose(c if c is not None else (("pass",) if ("pass",) in d.options else d.options[0]))
     assert asked == ["main"]
     assert g.objects[foe].location == ("bf", 0)
+
+
+def test_empower_statics_sunhawk_rage_amplifier_aurok_general_applied_researchers(db):
+    """Keywords-only Empower cards now apply their text: Solari Sunhawk (Empowered: +1 [M] and [Deflect 2]), Rage
+    Amplifier (your units +1 [M], +2 if it is Empowered), Aurok General (Empowered: your Empowered units +2 [M]) and
+    Applied Researchers (Empowered: your spells cost [1][A] less, to a minimum of [1])."""
+    g = _fresh(db)
+    hawk = put(g, db, 0, "Solari Sunhawk", ("base", 0))
+    base_might = g.chars(hawk).might
+    assert g.keyword_value(hawk, "deflect") == 0
+    g.objects[hawk].empowered = 1
+    g.restruct()
+    assert g.chars(hawk).might == base_might + 1 and g.keyword_value(hawk, "deflect") == 2
+
+    g = _fresh(db)
+    mine = put(g, db, 0, "Watchful Sentry", ("base", 0))
+    foe = put(g, db, 1, "Watchful Sentry", ("base", 1))
+    m0, f0 = g.chars(mine).might, g.chars(foe).might
+    amp = put(g, db, 0, "Rage Amplifier", ("base", 0))
+    assert g.chars(mine).might == m0 + 1 and g.chars(foe).might == f0
+    g.objects[amp].empowered = 1
+    g.restruct()
+    assert g.chars(mine).might == m0 + 2 and g.chars(foe).might == f0
+
+    g = _fresh(db)
+    gen = put(g, db, 0, "Aurok General", ("base", 0))
+    other = put(g, db, 0, "Watchful Sentry", ("base", 0), exclude=(gen,))
+    g0, o0 = g.chars(gen).might, g.chars(other).might
+    g.objects[other].empowered = 1
+    g.restruct()
+    assert (g.chars(gen).might, g.chars(other).might) == (g0, o0)       # General not Empowered: nothing
+    g.objects[gen].empowered = 1
+    g.restruct()
+    assert (g.chars(gen).might, g.chars(other).might) == (g0 + 2, o0 + 2)
+    foe = put(g, db, 1, "Watchful Sentry", ("base", 1))
+    f0 = g.chars(foe).might
+    g.objects[foe].empowered = 1
+    g.restruct()
+    assert g.chars(foe).might == f0                                     # only your units
+
+    g = _fresh(db)
+    res = put(g, db, 0, "Applied Researchers", ("base", 0))
+    big = give(g, 0, "Disintegrate", db)
+    unit = give(g, 0, "Watchful Sentry", db)
+    theirs = give(g, 1, "Disintegrate", db)
+    before = {u: g.card_cost(p, u, "hand") for p, u in ((0, big), (0, unit), (1, theirs))}
+    g.objects[res].empowered = 1
+    g.restruct()
+    e, p = before[big]
+    assert g.card_cost(0, big, "hand") == (e - 1, p[1:])
+    assert g.card_cost(0, unit, "hand") == before[unit]
+    assert g.card_cost(1, theirs, "hand") == before[theirs]
+
+
+def test_tools_of_empire_gives_two_or_four(db):
+    """Tools of Empire (keywords only): "[T]: Give a unit +2 [M] this turn. If this is [Empowered], give that unit +4 [M]
+    this turn instead." """
+    for emp, gain in ((0, 2), (1, 4)):
+        g = _fresh(db)
+        tools = put(g, db, 0, "Tools of Empire", ("base", 0))
+        u = put(g, db, 0, "Watchful Sentry", ("base", 0))
+        g.objects[tools].empowered = emp
+        g.restruct()
+        m0 = g.chars(u).might
+        d = g.run()
+        act = next(o for o in d.options if o[0] == "activate" and o[1] == tools and "Give a unit" in str(o) or
+                   o[0] == "activate" and o[1] == tools and len(o) > 2 and o[2] != 0)
+        g.choose(act)
+        _drive(g, pick=lambda d: u if d.kind == "choose" and u in d.options else None)
+        assert g.chars(u).might == m0 + gain and g.objects[tools].exhausted
+
+
+def test_sanction_empowers_or_disempowers_until_end_of_turn(db):
+    """Sanction (was unscripted): "Choose one — Empower a unit. Disempower it at end of turn. / Disempower a unit that's
+    [Empowered]. Empower it at end of turn." """
+    for mode in (0, 1):
+        g, sp = _spell_setup(db, "irelia_blade_dancer", "Sanction")
+        u = put(g, db, 1, "Watchful Sentry", ("base", 1))
+        g.objects[u].empowered = mode
+        g.restruct()
+        d = g.run()
+        g.choose(("play", sp))
+
+        def pick(d):
+            if d.kind == "mode":
+                return mode
+            if d.kind == "choose" and u in d.options:
+                return u
+            return None
+        _drive(g, pick=pick)
+        assert g.objects[u].empowered == (1 - mode)
+        g.choose(("end_turn",))
+        _drive(g, stop=lambda d: g.turn_player == 1)
+        assert g.objects[u].empowered == mode
+
+
+def test_fading_memories_gives_temporary_to_a_unit_at_a_battlefield_or_a_gear(db):
+    """Fading Memories (was unscripted): "Give a unit at a battlefield or a gear [Temporary]." A unit in base can't be
+    chosen."""
+    g, sp = _spell_setup(db, "vex_gloomist", "Fading Memories")
+    in_base = put(g, db, 1, "Watchful Sentry", ("base", 1))
+    at_bf = put(g, db, 1, "Watchful Sentry", ("bf", 0), exclude=(in_base,))
+    gear = put(g, db, 1, "Tools of Empire", ("base", 1))
+    seen = []
+
+    def pick(d):
+        if d.kind == "choose":
+            seen.append(list(d.options))
+            return at_bf if at_bf in d.options else None
+        return None
+    g.run()
+    g.choose(("play", sp))
+    _drive(g, pick=pick)
+    assert seen and in_base not in seen[0] and at_bf in seen[0] and gear in seen[0]
+    assert g.chars(at_bf).keywords.get("temporary") and not g.chars(in_base).keywords.get("temporary")
+
+
+def test_modal_spell_needs_only_one_mode_with_targets(db):
+    """A modal spell ("Choose one") can be played when one mode's targets can be chosen (CR 355.8): the legality check
+    read a spell's compiled code, where every mode's choices follow the mode ask, so all of them were required. Lost to
+    the Sands ("Deal 4 to a unit at a battlefield. / Kill a gear.") needed a gear as well as a unit; Mesmerize needed an
+    enemy unit as well as a friendly one; Sanction needed an Empowered unit."""
+    g = _fresh(db)
+    sands = give(g, 0, "Lost to the Sands", db)
+    mes = give(g, 0, "Mesmerize", db)
+    assert not g._spell_has_targets(0, sands, "hand") and not g._spell_has_targets(0, mes, "hand")
+    put(g, db, 0, "Watchful Sentry", ("bf", 0))
+    assert g._spell_has_targets(0, sands, "hand") and g._spell_has_targets(0, mes, "hand")
+    g = _fresh(db)
+    sands = give(g, 0, "Lost to the Sands", db)
+    put(g, db, 1, "Tools of Empire", ("base", 1))
+    assert g._spell_has_targets(0, sands, "hand")
