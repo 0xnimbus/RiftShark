@@ -4919,3 +4919,51 @@ def test_modal_spell_needs_only_one_mode_with_targets(db):
     sands = give(g, 0, "Lost to the Sands", db)
     put(g, db, 1, "Tools of Empire", ("base", 1))
     assert g._spell_has_targets(0, sands, "hand")
+
+
+def test_baccai_witherclaw_and_platewyrm_egg_empowered_text(db):
+    """Baccai Witherclaw (partial): "[Empowered] I have +2 [M]. [Empowered] [Deathknell] Channel 2 runes exhausted."
+    Platewyrm Egg (partial): "[T]: [Add] [1]. If this is [Empowered], [Add] [2] instead." """
+    for emp, gain in ((0, 0), (1, 2)):
+        g = _fresh(db)
+        b = put(g, db, 0, "Baccai Witherclaw", ("base", 0))
+        m0 = _card(db, "Baccai Witherclaw").might
+        g.objects[b].empowered = emp
+        g.restruct()
+        assert g.chars(b).might == m0 + gain
+        n = len(g.players[0].runes)
+        g.do_kill([b])
+        _drive(g)
+        assert len(g.players[0].runes) - n == gain
+        assert all(g.objects[r].exhausted for r in g.players[0].runes[n:])
+    for emp, amount in ((0, 1), (1, 2)):
+        g = _fresh(db)
+        egg = put(g, db, 0, "Platewyrm Egg", ("base", 0))
+        g.objects[egg].exhausted = False
+        g.objects[egg].empowered = emp
+        g.restruct()
+        g.pending = None
+        d = g.run()
+        act = next(o for o in d.options if o[0] == "activate" and o[1] == egg and
+                   g.objects[egg].defn.abilities[o[2]].is_add)
+        e0 = g.players[0].energy
+        g.choose(act)
+        _drive(g)
+        assert g.players[0].energy - e0 == amount and g.objects[egg].exhausted
+
+
+def test_dame_the_despoiler_copies_a_bigger_units_might_when_empowered(db):
+    """Dame the Despoiler (keywords only): "[Empowered] When I attack or defend, choose a unit here. Increase my Might to
+    its Might this turn, then give me +1 [M] this turn." Not Empowered: nothing."""
+    for emp in (0, 1):
+        g = _fresh(db)
+        dame = put(g, db, 0, "Dame the Despoiler", ("bf", 0))
+        big = put(g, db, 1, "Watchful Sentry", ("bf", 0))
+        g.add_mod(big, "might", 10, duration="turn")
+        g.objects[dame].empowered = emp
+        g.restruct()
+        target = g.chars(big).might
+        m0 = g.chars(dame).might
+        g.emit("attack", uid=dame, player=0, loc=("bf", 0))
+        _drive(g, pick=lambda d: big if d.kind == "choose" and big in d.options else None)
+        assert g.chars(dame).might == (target + 1 if emp else m0)

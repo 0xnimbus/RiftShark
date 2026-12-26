@@ -2079,3 +2079,36 @@ def fading_memories(defn):
     return [SpellEffect([O.Choose(Sel("permanent", pred=ok), out="t"),
                          O.GiveKeyword(Ref("t"), "temporary", True, duration="permanent")],
                         label=defn.name, source_text=defn.text)]
+
+
+@script("Dame the Despoiler")
+def dame_the_despoiler(defn):
+    # [Empower] [5][Body]   (keyword)
+    # [Empowered][>] When I attack or defend, choose a unit here. Increase my Might to its Might this turn, then give me
+    # +1 [M] this turn.   (the unit is a target chosen as the trigger goes on the chain; its Might read on resolution)
+    its = lambda g, c: (g.chars(c.vars["t"]).might or 0) if c.vars.get("t") in g.objects else None
+    eff = [O.If(lambda g, c: its(g, c) is not None, [O.SetMight(Ref("self"), its, duration="turn")]),
+           O.GiveMight(Ref("self"), 1, duration="turn")]
+    return [Triggered(ev, eff, targets=[O.Choose(Sel("unit", where="here"), out="t")],
+                      filt=lambda g, s, e: bool(g.objects[s].empowered), label=defn.name, source_text=defn.text)
+            for ev in ("attack_self", "defend_self")]
+
+
+@script("Baccai Witherclaw")
+def baccai_witherclaw(defn):
+    # [Empower] [1][A][A]   (keyword)
+    # [Empowered][>] I have +2 [M].
+    # [Empowered][>] [Deathknell][>] Channel 2 runes exhausted.   (Empowered as it died: the die event's flag)
+    return [Static("self", "might", 2, cond=_emp, label="Empowered: +2 [M]", source_text=defn.text),
+            Triggered("die_self", [O.Channel(2, exhausted=True)], filt=lambda g, s, ev: bool(ev.get("empowered")),
+                      label="Deathknell (Empowered): channel 2 runes exhausted", source_text=defn.text,
+                      keyword="deathknell")]
+
+
+@script("Platewyrm Egg")
+def platewyrm_egg(defn):
+    # This enters exhausted.   [Empower] — [1], [T]   (auto / keyword, kept)
+    # [Reaction][>] [T]: [Add] [1]. If this is [Empowered], [Add] [2] instead.
+    amt = lambda g, c: 2 if c.source in g.objects and g.objects[c.source].empowered else 1
+    return _keep([Activated({"energy": 0, "power": [], "exhaust": True}, [O.Add(amt, [])], timing="reaction",
+                            is_add=True, label="[T]: [Add] [1] ([2] if Empowered)", source_text=defn.text)])

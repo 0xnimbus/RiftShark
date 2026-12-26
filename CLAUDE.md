@@ -754,6 +754,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   modes and skips their blocks. Disposal Order (Rengar list) has only an up-to choice, unaffected. Scripted: Sanction, Fading
   Memories, Solari Sunhawk, Rage Amplifier, Aurok General, Tools of Empire, Applied Researchers (cards_staples.py). None
   is in an active list. One smoke game changes; rules_audit (2x40 random + 2x20 greedy) clean.
+  2026-12-26 00:20: three more Empower cards scripted (cards_staples.py): Baccai Witherclaw (Empowered +2 [M]; its
+  Empowered [Deathknell] channels 2 runes exhausted, read from the die event's `empowered` flag), Platewyrm Egg
+  (Reaction "[T]: [Add] [1], [2] if Empowered", an automatic payment source; the Add amount is read as it resolves) and
+  Dame the Despoiler (Empowered attack/defend trigger: the unit here is a target chosen on the chain, "increase my Might
+  to its Might" via `SetMight`, then +1). Square Up ([Repeat] with a Discard cost) and Profiteer (disempower as a cost)
+  need engine support and stay unscripted. None is in an active list. One smoke game changes; rules_audit (2x40 random +
+  2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
