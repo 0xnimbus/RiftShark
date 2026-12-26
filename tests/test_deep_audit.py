@@ -5168,3 +5168,37 @@ def test_angle_shot_attaches_or_detaches_an_equipment_of_the_units_controller(db
     _drive(g, pick=pick2)
     assert modes and "detach it" in modes[0]
     assert g.objects[eq].attached_to is None
+
+
+def test_called_shot_and_encore_draw_with_the_draw_action(db):
+    """Called Shot ("Look at the top 2 cards of your Main Deck. Draw one and recycle the other.") put the card in hand
+    without the Draw action, so it didn't count for "when you draw" / "second card each turn" triggers (CR 414.1).
+    Encore ("Choose two — ...") was unscripted: two different modes are chosen with their targets as it is played."""
+    g = _fresh(db)
+    g.turn_memo[("draws", 0)] = 0
+    top2 = list(g.players[0].deck[:2])
+
+    def pick(d):
+        if d.kind == "pick":
+            return top2[1] if top2[1] in d.options else None
+        return None
+    _run_effect(g, db, "Called Shot", pick)
+    assert g.objects[top2[1]].zone == "hand" and g.players[0].deck[-1] == top2[0]
+    assert g.turn_memo[("draws", 0)] == 1
+
+    # Encore: modes are pairs of two different modes; "deal 2 + look at 2, draw 1"
+    foe = put(g, db, 1, "Legion Rearguard", ("bf", 0))
+    g.objects[foe].defn = _card(db, "Legion Rearguard"); g.restruct()
+    labels = []
+
+    def pick2(d):
+        if d.kind == "mode":
+            labels.extend(d.labels)
+            return d.options[d.labels.index("deal 2 to a unit + look at 2, draw 1")]
+        if d.kind == "choose":
+            return foe if foe in d.options else None
+        return None
+    _run_effect(g, db, "Encore", pick2)
+    assert len(labels) == 6 and all(" + " in l for l in labels)
+    assert g.objects[foe].zone == "trash"                 # 2 damage kills the 2 [M] Rearguard
+    assert g.turn_memo[("draws", 0)] == 2
