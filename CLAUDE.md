@@ -761,6 +761,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   to its Might" via `SetMight`, then +1). Square Up ([Repeat] with a Discard cost) and Profiteer (disempower as a cost)
   need engine support and stay unscripted. None is in an active list. One smoke game changes; rules_audit (2x40 random +
   2x20 greedy) clean.
+  05:20: Square Up ("[Repeat] — Discard 1. Give a unit [Assault 4] this turn") needed a non-resource Repeat cost:
+  keyword `repeat_discard` (set by the script) makes `flow._finalize` offer "pay [Repeat]: discard N" just before the
+  resource payment (only with N cards in hand), and the second execution gets its own choices like any Repeat (CR 820).
+  Checked OK: a Repeat on a modal spell (Rocket Barrage) picks a mode per execution. Not in an active list; smoke
+  unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

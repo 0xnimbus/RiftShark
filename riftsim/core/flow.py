@@ -1369,7 +1369,19 @@ class FlowMixin:
             pre += self._exhaust_reducer_code(it)
         code = show + relocate(compile_effect(pre), len(show))      # compiled pieces: shift their jump targets
         tcode = list(it.target_code or [])
-        code = code + relocate(tcode, len(code)) + [_FinalizeCosts(it.id)]
+        code = code + relocate(tcode, len(code))
+        rd = self.defn_of(it.uid).keywords.get("repeat_discard") if it.kind == "spell" else None
+        if rd:
+            # "[Repeat] — Discard N" (Square Up): a non-resource Repeat cost, decided and paid with the other costs
+            from .ops import If, Discard
+
+            def _paid_repeat(g, c):
+                c.repeat += 1
+                c.paid["repeat"] = True
+            code = code + relocate(compile_effect([If(lambda g, c, n=rd: len(g.players[c.controller].hand) >= n, [
+                May([Discard(rd, out="__rep_discarded"), Do(_paid_repeat)], label=f"pay [Repeat]: discard {rd}",
+                    out="__repq")])]), len(code))
+        code = code + [_FinalizeCosts(it.id)]
         if tcode and self._optional_costs_include_repeat(it):
             # CR 820.2: each additional execution gets its own choices (they may differ from the first)
             code = code + [_SnapChoices(0), _SkipUnlessRepeat(len(code) + 4 + len(tcode))]
@@ -1798,7 +1810,8 @@ class FlowMixin:
     def _optional_costs_include_repeat(self, it):
         rc = getattr(it.ability, "repeat_cost", None) if it.ability is not None else None
         if it.kind == "spell":
-            rc = self.defn_of(it.uid).keywords.get("repeat_cost") or (it.ctx.vars.get("__granted_repeat") if it.ctx else None)
+            kw = self.defn_of(it.uid).keywords
+            rc = kw.get("repeat_cost") or kw.get("repeat_discard") or (it.ctx.vars.get("__granted_repeat") if it.ctx else None)
         return bool(rc)
 
     def _fizzle_item(self, it, why):
