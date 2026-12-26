@@ -766,6 +766,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   resource payment (only with N cards in hand), and the second execution gets its own choices like any Repeat (CR 820).
   Checked OK: a Repeat on a modal spell (Rocket Barrage) picks a mode per execution. Not in an active list; smoke
   unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
+  10:20: Fox-Fire, Ahri ("Kill any number of units at a battlefield with total Might 4 or less") picked its units one at a
+  time, untargeted, as it resolved; they are targets (CR 355.10), now one group chosen as the spell is played, every
+  offered group within the total (`ops.Choose(combo_pred=)`; units no longer there as it resolves are illegal). Scripted
+  the same way: Decree of Discord (enemy Order units, total 5), Tricksy Tentacles (same controller, total 8, one
+  destination) and Shadow Dash. None is in an active list; smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

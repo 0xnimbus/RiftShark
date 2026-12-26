@@ -2561,15 +2561,62 @@ def blind_fury(defn):
                          O.Recycle(rest)], label=defn.name, source_text=defn.text)]
 
 
+def _total_might_at_most(limit):
+    """combo_pred for "any number of units ... with total Might N or less" (a unit below 0 [M] counts as 0, CR 143.2.c)."""
+    return lambda g, c, picks: sum(max(0, g.chars(u).might or 0) for u in picks) <= limit
+
+
 @script("Fox-Fire, Ahri")
 def fox_fire(defn):
     # [Hidden]  [Action]  Kill any number of units at a battlefield with total Might 4 or less.
-    def opts(g, c):
-        loc = c.vars.get("loc")
-        used = sum(g.chars(u).might or 0 for u in c.vars.get("__ff", []))
-        return [u for u in g.units_at(loc) if (g.chars(u).might or 0) + used <= 4] if loc else []
-    return [SpellEffect([O.ChooseLocation(out="loc", targeted=True)] + _pick_up_to(opts, 8, "__ff", "kill a unit there (total Might 4 or less)") +
-                        [O.Kill(lambda g, c: list(c.vars.get("__ff") or ()))], label=defn.name, source_text=defn.text)]
+    # The battlefield and the units are targets (CR 170.7, 355.10), chosen as the spell is played; the total is a limit
+    # on that choice. Units no longer at that battlefield as it resolves are illegal and not killed (CR 359.3).
+    return [SpellEffect([O.ChooseLocation(out="loc", targeted=True),
+                         O.Choose(Sel("unit", where="loc:loc"), out="__ff", n=99, up_to=True,
+                                  combo_pred=_total_might_at_most(4), label="kill units there (total Might 4 or less)"),
+                         O.Kill(lambda g, c: list(c.vars.get("__ff") or ()))], label=defn.name, source_text=defn.text)]
+
+
+@script("Decree of Discord")
+def decree_of_discord(defn):
+    # Return any number of enemy Order ([Order]) units with total Might 5 or less to their owners' hands.
+    order = Sel("unit", side="enemy", pred=lambda g, c, u: "order" in (g.objects[u].base_defn().domains or ()))
+    return [SpellEffect([O.Choose(order, out="__dd", n=99, up_to=True, combo_pred=_total_might_at_most(5),
+                                  label="return enemy Order units (total Might 5 or less)"),
+                         O.ToHand(lambda g, c: list(c.vars.get("__dd") or ()))], label=defn.name, source_text=defn.text)]
+
+
+@script("Tricksy Tentacles")
+def tricksy_tentacles(defn):
+    # Move any number of enemy units with the same controller and a total Might of 8 or less to a single location.
+    # The units are targets chosen as the spell is played (CR 355.10); the location is a destination (not a target),
+    # also chosen then (CR 355.4), one every chosen unit can move to.
+    tot = _total_might_at_most(8)
+    def group(g, c, picks):
+        return len({g.objects[u].controller for u in picks}) <= 1 and tot(g, c, picks)
+    def dest_ok(g, c, l):
+        picks = c.vars.get("__tt") or ()       # nothing chosen: no location to ask about
+        return bool(picks) and all(g.valid_destination(u, l, mover=c.controller) for u in picks) and \
+            any(g.objects[u].location != l for u in picks)
+    return [SpellEffect([O.Choose(Sel("unit", side="enemy"), out="__tt", n=99, up_to=True, combo_pred=group,
+                                  label="move enemy units (same controller, total Might 8 or less)"),
+                         O.ChooseLocation(out="__dest", include_bases=True, pred=dest_ok, label="to a single location"),
+                         O.Move(lambda g, c: list(c.vars.get("__tt") or ()), Ref("__dest"))],
+                        label=defn.name, source_text=defn.text)]
+
+
+@script("Shadow Dash")
+def shadow_dash(defn):
+    # Move an enemy unit to a battlefield where you have units. If you have exactly two units there, they each get
+    # +1 [M] this turn.  [Flow] [5][A][A]   (Flow is the keyword's play permission: scripts.__init__ reads its cost)
+    where = lambda g, c, l: bool(g.units_at(l, c.controller)) and c.vars.get("t") in g.objects and \
+        g.valid_destination(c.vars["t"], l, mover=c.controller)
+    mine = lambda g, c: list(g.units_at(c.vars["__dest"], c.controller)) if c.vars.get("__dest") else []
+    return [SpellEffect([O.Choose(Sel("unit", side="enemy"), out="t"),
+                         O.ChooseLocation(out="__dest", pred=where, label="to a battlefield where you have units"),
+                         O.Move(Ref("t"), Ref("__dest")),
+                         O.If(lambda g, c: len(mine(g, c)) == 2, [O.GiveMight(mine, 1, duration="turn")])],
+                        label=defn.name, source_text=defn.text)]
 
 
 @script("Stand United")

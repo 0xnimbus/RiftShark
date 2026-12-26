@@ -939,7 +939,8 @@ def test_fox_fire_total_might_four(db, decks):
     a = put(g, db, 1, "Hunting Dog", ("bf", 0)); b = put(g, db, 1, "Hunting Dog", ("bf", 0), exclude=(a,))
     c = put(g, db, 1, "Elnuk Herd", ("bf", 0), exclude=(a, b))
     ma, mb = g.chars(a).might, g.chars(b).might
-    _run_spell(g, db, "Fox-Fire, Ahri", picks=[("bf", 0), (a,), (b,), ()])
+    pick = (a, b) if ma + mb <= 4 else (a,)
+    _run_spell(g, db, "Fox-Fire, Ahri", picks=[("bf", 0), pick])
     killed = [u for u in (a, b, c) if g.objects[u].zone == "trash"]
     assert sum(g.chars(u).might or 0 for u in killed) <= 4 + 0 and c not in killed and a in killed
     assert (b in killed) == (ma + mb <= 4)
