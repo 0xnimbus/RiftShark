@@ -4967,3 +4967,32 @@ def test_dame_the_despoiler_copies_a_bigger_units_might_when_empowered(db):
         g.emit("attack", uid=dame, player=0, loc=("bf", 0))
         _drive(g, pick=lambda d: big if d.kind == "choose" and big in d.options else None)
         assert g.chars(dame).might == (target + 1 if emp else m0)
+
+
+def test_square_up_repeat_costs_a_discard(db):
+    """Square Up (was unscripted): "[Repeat] — Discard 1. Give a unit [Assault 4] this turn." A non-resource Repeat cost
+    (CR 820): paying it discards a card and the spell runs again with its own choice."""
+    for deck in ("kaisa_void", "sett_the_boss", "reksai_void_burrower", "akali_rogue"):
+        g, sp = _spell_setup(db, deck, "Square Up")
+        a = put(g, db, 0, "Watchful Sentry", ("base", 0))
+        b = put(g, db, 0, "Watchful Sentry", ("base", 0), exclude=(a,))
+        g.pending = None
+        if ("play", sp) in g.run().options:
+            break
+    hand = [u for u in g.players[0].hand if u != sp]
+    assert hand
+    g.choose(("play", sp))
+    picks = [a, b]
+    asked = []
+
+    def pick(d):
+        if d.kind == "yesno" and "Repeat" in str(d.labels or d.info):
+            asked.append(1)
+            return True
+        if d.kind == "choose" and a in d.options and b in d.options:
+            return picks.pop(0)
+        return None
+    _drive(g, pick=pick)
+    assert asked
+    assert g.keyword_value(a, "assault") == 4 and g.keyword_value(b, "assault") == 4
+    assert len([u for u in g.players[0].hand if u != sp]) == len(hand) - 1

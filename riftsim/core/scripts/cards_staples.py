@@ -2112,3 +2112,12 @@ def platewyrm_egg(defn):
     amt = lambda g, c: 2 if c.source in g.objects and g.objects[c.source].empowered else 1
     return _keep([Activated({"energy": 0, "power": [], "exhaust": True}, [O.Add(amt, [])], timing="reaction",
                             is_add=True, label="[T]: [Add] [1] ([2] if Empowered)", source_text=defn.text)])
+
+
+@script("Square Up")
+def square_up(defn):
+    # [Repeat] — Discard 1   (a non-resource Repeat cost: flow._finalize offers it with the other costs, CR 820)
+    # Give a unit [Assault 4] this turn.
+    defn.keywords["repeat_discard"] = 1
+    return [SpellEffect([O.Choose(Sel("unit"), out="t"), O.GiveKeyword(Ref("t"), "assault", 4, duration="turn")],
+                        label=defn.name, source_text=defn.text)]
