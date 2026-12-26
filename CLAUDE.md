@@ -771,6 +771,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   offered group within the total (`ops.Choose(combo_pred=)`; units no longer there as it resolves are illegal). Scripted
   the same way: Decree of Discord (enemy Order units, total 5), Tricksy Tentacles (same controller, total 8, one
   destination) and Shadow Dash. None is in an active list; smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
+  15:20: the auto-grammar had no cost phrase "recycle a <card> from your trash", so Assembly Rig ("[1][Fury], Recycle a
+  unit from your trash, [T]: Play a 3 [M] Mech unit token to your base") was unscripted; it is now a custom cost (picked
+  untargeted, CR 355.10.c; no unit in your trash, no activation). Angle Shot hand-scripted (cards_common.py: unit and
+  Equipment of the same controller are targets; attach, or detach/leave as it resolves when already attached there).
+  Neither is in an active list; smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
