@@ -372,7 +372,7 @@ def called_shot(defn):
     # [Action] [Repeat] [Chaos]  Look at the top 2 cards of your Main Deck. Draw one and recycle the other.
     return [SpellEffect([O.Look(2, out="looked"),
                          O.ChooseFromList(lambda g, c: list(c.vars.get("looked", [])), out="__cs", label="draw one"),
-                         O.ToHand(Ref("__cs")),
+                         O.DrawCard(Ref("__cs")),          # "Draw one" is the Draw action (CR 414.1)
                          O.Recycle(lambda g, c: [u for u in c.vars.get("looked", []) if g.objects[u].zone == "deck"])],
                         label=defn.name, source_text=defn.text)]
 
@@ -3033,3 +3033,25 @@ def angle_shot(defn):
                                                                    ("leave it attached", [])], out="__asm"))],
                               [O.If(both, [O.Attach(Ref("__ase"), Ref("__asu"))])]),
                          O.Draw(1)], label=defn.name, source_text=defn.text)]
+
+
+@script("Encore")
+def encore(defn):
+    # Choose two — Deal 2 to a unit. / Play two 1 [M] Recruit unit tokens. / Give up to two units each +1 [M] this
+    # turn. / Look at the top 2 cards of your Main Deck, draw 1 and recycle the other.
+    # Two different modes are chosen as the spell is played, with their targets (CR 355.3, 355.5); offered as the six
+    # pairs, run in printed order. A pair is legal only if both of its modes have their targets (CR 355.8).
+    looked = lambda g, c: list(c.vars.get("__enl", []))
+    modes = [
+        ("deal 2 to a unit", lambda: [O.Choose(Sel("unit"), out="__en1"), O.Deal(2, Ref("__en1"))]),
+        ("play two Recruits", lambda: [O.PlayToken("Recruit", loc="choose", count=2)]),
+        ("up to two units +1 [M]", lambda: [O.Choose(Sel("unit"), out="__en3", n=2, up_to=True),
+                                            O.GiveMight(lambda g, c: list(c.vars.get("__en3") or ()), 1, duration="turn")]),
+        ("look at 2, draw 1", lambda: [O.Look(2, out="__enl"),
+                                       O.ChooseFromList(looked, out="__en4", label="draw one"),
+                                       O.DrawCard(Ref("__en4")),
+                                       O.Recycle(lambda g, c: [u for u in looked(g, c) if g.objects[u].zone == "deck"])]),
+    ]
+    pairs = [(f"{modes[i][0]} + {modes[j][0]}", modes[i][1]() + modes[j][1]())
+             for i in range(4) for j in range(i + 1, 4)]
+    return [SpellEffect([O.ChooseMode(pairs, out="__enm")], label=defn.name, source_text=defn.text)]
