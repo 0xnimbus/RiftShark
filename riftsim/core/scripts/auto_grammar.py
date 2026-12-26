@@ -1828,6 +1828,12 @@ def parse_cost_phrase(text, defn):
         if m and _num(m.group(1)):
             cost["recycle"] = _num(m.group(1))
             continue
+        m = re.match(r"recycle (a|an) (.+?) from your trash$", pl)
+        if m:
+            # a cost picks without targeting (CR 355.10.c): Assembly Rig's "Recycle a unit from your trash"
+            sel, _, _, _ = parse_sel(m.group(2) + " from your trash")
+            cost["custom"] = [O.Choose(sel, out="__rc", targeted=False), O.Recycle(Ref("__rc"))]
+            continue
         m = re.match(r"banish (a|an) (.+?) from your trash$", pl)
         if m:
             sel, _, _, _ = parse_sel(m.group(2) + " from your trash")

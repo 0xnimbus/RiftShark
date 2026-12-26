@@ -3009,3 +3009,27 @@ def bomb_token(defn):
     return [Triggered("die_self", [O.Deal(2, Ref("t")), O.Kill(other_bombs)],
                       targets=[O.Choose(Sel("unit", side="enemy", where="here"), out="t", targeted=True)],
                       label="Deathknell", source_text=defn.text, keyword="deathknell")]
+
+
+@script("Angle Shot")
+def angle_shot(defn):
+    # [Reaction]  Choose a unit and an Equipment with the same controller. Attach that Equipment to that unit or detach
+    # that Equipment from that unit. Draw 1.
+    # Both are targets chosen as the spell is played (CR 355.10). Attach or detach is an instruction choice made as it
+    # resolves (not a mode, CR 355.3); detaching is only possible while it is attached to that unit.
+    def same_ctrl(g, c, u):
+        t = c.vars.get("__asu")
+        return "Equipment" in g.chars(u).tags and t in g.objects and g.objects[u].controller == g.objects[t].controller
+    both = lambda g, c: all(g.objects.get(c.vars.get(k)) is not None and g.objects[c.vars[k]].zone == "board"
+                            for k in ("__asu", "__ase")) and \
+        g.objects[c.vars["__asu"]].controller == g.objects[c.vars["__ase"]].controller
+    on_it = lambda g, c: both(g, c) and g.objects[c.vars["__ase"]].attached_to == c.vars["__asu"]
+    any_eq = Sel("gear", pred=lambda g, c, x: "Equipment" in g.chars(x).tags)
+    has_eq = lambda g, c, u: any(g.objects[x].controller == g.objects[u].controller for x in any_eq.candidates(g, c))
+    eq = O.Choose(Sel("gear", pred=same_ctrl), out="__ase")
+    eq.depends = True               # restricted by the unit chosen first (its legality is the unit's has_eq)
+    return [SpellEffect([O.Choose(Sel("unit", pred=has_eq), out="__asu"), eq,
+                         O.If(on_it, [_at_resolution(O.ChooseMode([("detach it", [O.Detach(Ref("__ase"))]),
+                                                                   ("leave it attached", [])], out="__asm"))],
+                              [O.If(both, [O.Attach(Ref("__ase"), Ref("__asu"))])]),
+                         O.Draw(1)], label=defn.name, source_text=defn.text)]

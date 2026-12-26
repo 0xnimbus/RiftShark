@@ -5096,3 +5096,75 @@ def test_decree_of_discord_tricksy_tentacles_and_shadow_dash(db):
     assert locs == [] or locs[0] == [("bf", 0)]           # only a battlefield where you have units
     assert g.objects[foe].zone == "trash"                 # moved in and lost the combat there
     assert g.chars(m1).might == before[m1] + 1 and g.chars(m2).might == before[m2] + 1
+
+
+def test_assembly_rig_recycles_a_unit_from_your_trash_as_its_cost(db):
+    """Assembly Rig ("[1][Fury], Recycle a unit from your trash, [T]: Play a 3 [M] Mech unit token to your base.") was
+    unscripted: the cost phrase "recycle a unit from your trash" wasn't parsed. It is a cost, so the unit is picked
+    without targeting (CR 355.10.c), and with no unit in your trash the ability can't be activated (CR 357)."""
+    g, rig = _spell_setup(db, "kaisa_void", "Assembly Rig")
+    g._to_zone(g.objects[rig], "board", location=("base", 0), controller=0)
+    g.objects[rig].exhausted = False
+    for u in list(g.players[0].trash):
+        g._to_zone(g.objects[u], "deck")
+    g.restruct()
+    g.pending = None
+    d = g.run()
+    assert not any(o[0] == "activate" and o[1] == rig for o in d.options)
+    dead = next(u for u in g.players[0].deck if g.objects[u].defn.type == "unit")
+    g._to_zone(g.objects[dead], "trash"); g.restruct()
+    g.pending = None
+    d = g.run()
+    act = next(o for o in d.options if o[0] == "activate" and o[1] == rig)
+    mechs = len([u for u in g.units_at(("base", 0)) if g.objects[u].defn.is_token])
+    g.choose(act)
+    _drive(g)
+    assert g.objects[dead].zone == "deck" and g.players[0].deck[-1] == dead
+    assert len([u for u in g.units_at(("base", 0)) if g.objects[u].defn.is_token]) == mechs + 1
+    assert g.objects[rig].exhausted
+
+
+def test_angle_shot_attaches_or_detaches_an_equipment_of_the_units_controller(db):
+    g, sp = _spell_setup(db, "kaisa_void", "Angle Shot")
+    a = put(g, db, 1, "Legion Rearguard", ("bf", 0))
+    b = put(g, db, 1, "Legion Rearguard", ("bf", 0), exclude=(a,))
+    mine = put(g, db, 0, "Legion Rearguard", ("bf", 1))
+    eq = put(g, db, 1, "Long Sword", ("bf", 0))
+    g.objects[eq].defn = _card(db, "Long Sword")
+    g.restruct()
+    assert g.do_attach(eq, a)
+    picked = {}
+
+    def pick(d):
+        if d.kind == "choose" and "unit" in d.info.get("sel", ""):
+            picked["units"] = list(d.options)
+            return b
+        if d.kind == "choose" and "gear" in d.info.get("sel", ""):
+            picked["gear"] = list(d.options)
+            return eq
+        return None
+    hand = len(g.players[0].hand)
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == sp))
+    _drive(g, pick=pick)
+    # only units whose controller has an Equipment: not my unit (I control none)
+    assert mine not in picked["units"] and b in picked["units"]
+    assert g.objects[eq].attached_to == b and len(g.players[0].hand) == hand       # drew 1 for the spell played
+    # cast again on the unit it is attached to: detach is offered
+    sp2 = give(g, 0, "Angle Shot", db)
+    _ready_runes(g, 0)
+    modes = []
+
+    def pick2(d):
+        if d.kind == "choose" and "unit" in d.info.get("sel", ""):
+            return b
+        if d.kind == "mode":
+            modes.append(list(d.labels))
+            return d.options[0]
+        return None
+    g.pending = None
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == sp2))
+    _drive(g, pick=pick2)
+    assert modes and "detach it" in modes[0]
+    assert g.objects[eq].attached_to is None
