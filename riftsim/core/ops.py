@@ -202,7 +202,7 @@ class Choose(Instr):
     `targeted` marks the choice as targeting (Deflect costs, 'when you choose me' triggers, hidden restrictions)."""
 
     def __init__(self, sel, out="t", n=1, up_to=False, player=None, targeted=True, label=None, distinct=True, allow_none=False,
-                 same_loc=False):
+                 same_loc=False, combo_pred=None):
         # "up to three units at the same location" (Bellows Breath): a group of targets that must share a location
         # (CR 355.11), not a location chosen first.
         if isinstance(sel, Sel) and sel.where == "loc:__tloc" and n != 1:
@@ -212,6 +212,9 @@ class Choose(Instr):
         self.sel, self.out, self.n, self.up_to, self.player = sel, out, n, up_to, player
         self.targeted, self.label, self.distinct, self.allow_none = targeted, label, distinct, allow_none
         self.same_loc = same_loc
+        # combo_pred(game, ctx, picks) -> bool: a limit on the group as a whole ("any number of units ... with total
+        # Might 4 or less": Fox-Fire, Decree of Discord, Tricksy Tentacles); checked as the targets are chosen
+        self.combo_pred = combo_pred
 
     def run(self, game, ctx):
         r = self._run(game, ctx)
@@ -266,6 +269,8 @@ class Choose(Instr):
         else:
             for k in range(lo, maxn + 1):
                 opts += [tuple(c) for c in itertools.combinations(cands, k)]
+        if self.combo_pred is not None:
+            opts = [o for o in opts if self.combo_pred(game, ctx, o)]
         if not opts and self.same_loc:
             groups = {}
             for u in cands:

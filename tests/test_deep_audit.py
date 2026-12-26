@@ -4996,3 +4996,103 @@ def test_square_up_repeat_costs_a_discard(db):
     assert asked
     assert g.keyword_value(a, "assault") == 4 and g.keyword_value(b, "assault") == 4
     assert len([u for u in g.players[0].hand if u != sp]) == len(hand) - 1
+
+
+def _run_effect(g, db, name, pick, controller=0):
+    """Run a spell's target code + effect directly (no play) and answer its decisions with pick(d)."""
+    from riftsim.core.vm import Frame, relocate
+    ab = next(a for a in _card(db, name).abilities if type(a).__name__ == "SpellEffect")
+    ctx = Context(controller, None)
+    tc = list(ab.target_code or [])
+    g.vm_frames.append(Frame(tc + relocate(ab.code, len(tc)), ctx))
+    g.dirty = True
+    g.pending = None
+    _drive(g, pick=pick)
+    return ctx
+
+
+def test_total_might_groups_are_targets_chosen_as_the_spell_is_played(db):
+    """Fox-Fire, Ahri ("Kill any number of units at a battlefield with total Might 4 or less"): the units are targets
+    (CR 355.10), but they were picked one at a time as the spell resolved, after both players had passed. They are now
+    a group chosen as it is played, every offered group within the total."""
+    g, ff = _spell_setup(db, "irelia_blade_dancer", "Fox-Fire, Ahri")
+    dog = put(g, db, 1, "Hunting Dog", ("bf", 0))
+    r1 = put(g, db, 1, "Legion Rearguard", ("bf", 0))
+    r2 = put(g, db, 1, "Legion Rearguard", ("bf", 0), exclude=(r1,))
+    groups = []
+
+    def pick(d):
+        if d.kind == "choose_location":
+            return ("bf", 0)
+        if d.kind == "choose_many":
+            groups.extend(d.options)
+            return (r1, r2)
+        return None
+    d = g.run()
+    assert ("play", ff) in d.options
+    g.choose(("play", ff))
+    d = _drive(g, pick=pick, stop=lambda d: d.kind == "action" and bool(g.chain))
+    assert d is not None and groups, "the units are chosen while the spell is played"
+    assert (r1, r2) in groups and all(sum(g.chars(u).might for u in grp) <= 4 for grp in groups)
+    assert not any(dog in grp and len(grp) > 1 for grp in groups)
+    item = g.chain[-1]
+    assert set(item.ctx.vars["__ff"]) == {r1, r2}
+    _drive(g, pick=pick)
+    assert g.objects[r1].zone == "trash" and g.objects[r2].zone == "trash" and g.objects[dog].zone == "board"
+
+
+def test_decree_of_discord_tricksy_tentacles_and_shadow_dash(db):
+    g = _fresh(db)
+    dog = put(g, db, 1, "Hunting Dog", ("bf", 0))                       # Order, 3
+    tit = put(g, db, 1, "Undertitan", ("bf", 1))                        # Order, 5
+    rg = put(g, db, 1, "Legion Rearguard", ("bf", 0))                   # Fury, 2
+    for u, n in ((dog, "Hunting Dog"), (tit, "Undertitan"), (rg, "Legion Rearguard")):
+        g.objects[u].defn = _card(db, n)
+    g.restruct()
+    seen = []
+
+    def pick(d):
+        if d.kind == "choose_many":
+            seen.append(list(d.options))
+            return (tit,) if (tit,) in d.options else None
+        return None
+    _run_effect(g, db, "Decree of Discord", pick)
+    # enemy Order units only, total Might 5 or less: Dog or Undertitan, never both, never the Fury unit
+    assert sorted(seen[0], key=len) == [(), (dog,), (tit,)] or set(seen[0]) == {(), (dog,), (tit,)}
+    assert g.objects[tit].zone == "hand" and g.objects[dog].zone == "board"
+
+    # Tricksy Tentacles: same controller, total Might 8 or less, all to one location
+    big = put(g, db, 1, "Elnuk Herd", ("bf", 1))
+    g.objects[big].defn = _card(db, "Elnuk Herd"); g.restruct()
+    seen.clear()
+
+    def pick2(d):
+        if d.kind == "choose_many":
+            seen.append(list(d.options))
+            return next(o for o in d.options if set(o) == {dog, rg})
+        if d.kind == "choose_location":
+            return ("bf", 1)
+        return None
+    _run_effect(g, db, "Tricksy Tentacles", pick2)
+    assert len(seen[0]) == 7 and not any(len(o) == 3 for o in seen[0])        # 3 + 2 + 5 > 8
+    assert g.objects[dog].location == ("bf", 1) and g.objects[rg].location == ("bf", 1)
+
+    # Shadow Dash: move an enemy unit to a battlefield where you have units; exactly two of yours there -> +1 each
+    g = _fresh(db)
+    foe = put(g, db, 1, "Hunting Dog", ("bf", 1))
+    m1 = put(g, db, 0, "Undertitan", ("bf", 0))
+    m2 = put(g, db, 0, "Undertitan", ("bf", 0), exclude=(m1,))
+    for u, n in ((foe, "Hunting Dog"), (m1, "Undertitan"), (m2, "Undertitan")):
+        g.objects[u].defn = _card(db, n)
+    g.restruct()
+    before = {u: g.chars(u).might for u in (m1, m2)}
+    locs = []
+
+    def pick3(d):
+        if d.kind == "choose_location":
+            locs.append(list(d.options))
+        return None
+    _run_effect(g, db, "Shadow Dash", pick3)
+    assert locs == [] or locs[0] == [("bf", 0)]           # only a battlefield where you have units
+    assert g.objects[foe].zone == "trash"                 # moved in and lost the combat there
+    assert g.chars(m1).might == before[m1] + 1 and g.chars(m2).might == before[m2] + 1
