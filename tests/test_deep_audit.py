@@ -5276,3 +5276,33 @@ def test_stargazer_flow_spells_from_your_trash_cost_two_less_to_a_minimum_of_one
     assert g.card_cost(1, theirs, "trash") == (4, [])                     # not the opponent's Flow spells
     hand = give(g, 0, "Onslaught", db)
     assert g.card_cost(0, hand, "hand")[0] == 4                           # not from hand
+
+
+def test_heisho_ignores_deflect_for_spells_choosing_something_there(db):
+    """Heisho, Shell of the World: "Players ignore [Deflect] while paying for spells and abilities choosing something
+    here." With one Fury rune Hextech Ray ([1][Fury]) can't also pay Vex, Apathetic's [Deflect] (CR 809, 355.16), but
+    Vex standing at Heisho can be chosen and no tax is paid."""
+    g = main_phase(db, [_deck(db, "sett_the_boss"), _deck(db, "kennen_tempest")])
+    _clear_bfs(g, db)
+    g.objects[g.battlefields[0].uid].defn = _card(db, "Heisho, Shell of the World")
+    g.restruct()
+    _set_runes(g, db, 0, [("fury", False)])
+    vx = put(g, db, 1, "Vex, Apathetic", ("bf", 1))
+    hr = give(g, 0, "Hextech Ray", db)
+    g.pending = None
+    assert ("play", hr) not in g.run().options             # Vex elsewhere: the tax can't be paid on top of the cost
+    vx2 = put(g, db, 1, "Vex, Apathetic", ("bf", 0))
+    g.pending = None
+    d = g.run()
+    assert ("play", hr) in d.options                        # Vex at Heisho: Deflect ignored
+    offered = []
+
+    def pick(d):
+        if d.kind == "choose":
+            offered.extend(d.options)
+            return vx2 if vx2 in d.options else None
+    g.choose(("play", hr))
+    _drive(g, pick)
+    assert vx not in offered                                # (a single legal target is chosen without asking)
+    assert g.objects[vx2].damage == 3 or g.objects[vx2].zone != "board"
+    assert g.objects[vx].damage == 0 and g.objects[hr].zone == "trash"

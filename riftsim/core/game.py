@@ -2743,7 +2743,8 @@ class Game(flow.FlowMixin):
                     if self.chars(u).keywords.get("untargetable"):
                         continue
                     # CR 755: new choices made for a finalized item (Mystic Reversal, Rebuttal) incur no costs
-                    d = 0 if ctx.vars.get("__new_choices") else self.keyword_value(u, "deflect")
+                    d = 0 if ctx.vars.get("__new_choices") or self.deflect_ignored_for(chosen + [u]) \
+                        else self.keyword_value(u, "deflect")
                     if d:
                         prior = sum(self.keyword_value(x, "deflect") for x in chosen if x != u
                                     and self.objects[x].zone == "board" and not self.is_friendly(self.objects[x].controller, ctx.controller))

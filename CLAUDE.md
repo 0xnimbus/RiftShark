@@ -791,6 +791,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   you play from your trash cost [2] less, to a minimum of [1]": a `cost_reduce` rule, printed or Kennen-granted Flow)
   were unscripted; both in cards_staples.py. Neither is in an active list; smoke unchanged; rules_audit (2x40 random +
   2x20 greedy) clean.
+  10:20: Heisho, Shell of the World ("Players ignore [Deflect] while paying for spells and abilities choosing something
+  here") was unscripted: rule `ignore_deflect_choosing_here`; `Game.deflect_ignored_for(uids)` zeroes the tax in
+  `_deflect_total` and in the target filter (CR 355.16) when any choice is at that battlefield. Not in an active list;
+  smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

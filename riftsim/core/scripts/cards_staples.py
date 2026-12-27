@@ -2156,3 +2156,13 @@ def stargazer(defn):
         return (e if e <= 1 else max(1, e - 2)), p
     return {"abilities": [Static("self", "rule", ("cost_reduce", less), label=defn.name, source_text=defn.text)],
             "replace": True}
+
+
+@script("Heisho, Shell of the World")
+def heisho(defn):
+    # Players ignore [Deflect] while paying for spells and abilities choosing something here.
+    #   (CR 809: the Deflect tax is part of the cost of the spell or ability choosing the unit; when any of its choices
+    #   is at this battlefield, no Deflect is paid for it: `Game.deflect_ignored_for`, read by `_deflect_total` and by
+    #   the target filter that drops unaffordable Deflect targets, CR 355.16)
+    return {"abilities": [Static("self", "rule", ("ignore_deflect_choosing_here",), label=defn.name, source_text=defn.text)],
+            "replace": True}
