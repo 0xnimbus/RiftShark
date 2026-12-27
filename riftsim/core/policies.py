@@ -422,6 +422,12 @@ def make_policy(spec, seed=0):
         pol = GreedyPolicy(seed, **cfg) if kind == "greedy" else MCTSPolicy(seed=seed, **cfg)
         pol.name = spec
         return pol
+    if spec == "search-v4":
+        # 2026-12-27: search-v3 with 40 shared samples and 8 deep candidates (~2.7x its compute); beat search-v3
+        # 423-344 (55.1% of decided mirror games over five seeds, 1230000-1290000). Gates need game_limit 20000.
+        pol = make_policy("learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d40:k8", seed)
+        pol.name = "search-v4"
+        return pol
     if spec == "search-v3":
         # 2026-11-30: search-v2 with 20 shared samples and 6 deep candidates (~4x its compute); beat search-v2 75-64 and
         # 179-125 (254-189, 57.3% of decided mirror games, seeds 900000/920000). Slowest AI; gates need a game limit.
