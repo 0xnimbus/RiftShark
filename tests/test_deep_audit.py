@@ -5306,3 +5306,72 @@ def test_heisho_ignores_deflect_for_spells_choosing_something_there(db):
     assert vx not in offered                                # (a single legal target is chosen without asking)
     assert g.objects[vx2].damage == 3 or g.objects[vx2].zone != "board"
     assert g.objects[vx].damage == 0 and g.objects[hr].zone == "trash"
+
+
+def test_dreaming_tree_draws_the_first_time_each_turn_a_player_chooses_their_unit_there_with_a_spell(db):
+    """The Dreaming Tree: "When a player chooses a friendly unit here with a spell for the first time each turn, they
+    draw 1." Choosing an enemy unit there or a friendly unit elsewhere draws nothing; the first spell choosing a
+    friendly unit there draws 1 for its caster (CR 355.6, 383.1.b) and a second one that turn doesn't."""
+    g = main_phase(db, [_deck(db, "sett_the_boss"), _deck(db, "kennen_tempest")])
+    _clear_bfs(g, db)
+    g.objects[g.battlefields[0].uid].defn = _card(db, "The Dreaming Tree")
+    g.restruct()
+    _set_runes(g, db, 0, [("fury", False)] * 12)
+    foe = put(g, db, 1, "Vex, Apathetic", ("bf", 0))
+    away = put(g, db, 0, "Vex, Apathetic", ("bf", 1))
+    mine = put(g, db, 0, "Vex, Apathetic", ("bf", 0))
+    rays = [give(g, 0, "Hextech Ray", db) for _ in range(4)]
+    g.pending = None
+    hand = g.players[0].hand
+
+    def cast(ray, target):
+        n = len(hand)
+        g.pending = None
+        g.run()
+        g.choose(("play", ray))
+        _drive(g, lambda d: target if d.kind == "choose" and target in d.options else None)
+        assert g.objects[ray].zone == "trash"
+        return len(hand) - (n - 1)                         # cards drawn
+    assert cast(rays[0], foe) == 0                         # an enemy unit there
+    assert cast(rays[1], away) == 0                        # a friendly unit elsewhere
+    assert cast(rays[2], mine) == 1                        # first friendly unit there: draw 1
+    assert cast(rays[3], mine) == 0                        # not the first time this turn
+
+
+def test_a_unit_played_from_face_down_after_the_combat_result_stages_a_new_combat(db):
+    """After the combat result (P0 won), "When you win a combat, draw 1" (Draven legend) opens a chain and the defender
+    flips Tornado Warrior from face down to that battlefield. Nobody can establish control with units of both players
+    there (CR 468.5, 190.3.b: it stays Contested) and units of two opposing players stage a combat (CR 463), so a new
+    combat follows. The engine cleared Contested and left both players' units there in the main phase."""
+    draven = Deck.load(str(ROOT / "data/decks/tournament/draven_executioner.json"), db)
+    g = main_phase(db, [draven, _deck(db, "vex_gloomist")])
+    _clear_bfs(g, db)
+    big = put(g, db, 0, "Vex, Apathetic", ("base", 0))
+    small = put(g, db, 1, "Forecaster", ("bf", 0))
+    g.set_bf_controller(0, 1)
+    tw = give(g, 1, "Tornado Warrior", db)
+    assert g.do_hide(1, tw, ("bf", 0))
+    g.objects[tw].facedown_turn = g.turn - 1
+    g.restruct()
+    combats = []
+    emit = g.emit
+
+    def spy(kind, **kw):
+        if kind == "combat_result":
+            combats.append(kw.get("winner"))
+        return emit(kind, **kw)
+    g.emit = spy
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "move" and o[1] == (big,) and o[2] == ("bf", 0)))
+
+    def pick(d):
+        if d.kind == "action" and d.player == 1 and combats and g.objects[tw].zone == "facedown":
+            flip = [o for o in d.options if o[0] == "play" and o[1] == tw]
+            if flip:
+                return flip[0]
+        return None
+    _drive(g, pick)
+    assert g.objects[small].zone == "trash" and g.objects[tw].zone != "facedown"
+    assert len(combats) == 2 and combats[0] == 0              # the late arrival was fought
+    ctl = {g.objects[u].controller for u in g.units_at(("bf", 0))}
+    assert len(ctl) <= 1

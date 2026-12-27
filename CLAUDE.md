@@ -795,6 +795,14 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   here") was unscripted: rule `ignore_deflect_choosing_here`; `Game.deflect_ignored_for(uids)` zeroes the tax in
   `_deflect_total` and in the target filter (CR 355.16) when any choice is at that battlefield. Not in an active list;
   smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
+  15:20: The Dreaming Tree was unscripted: "When a player chooses a friendly unit here with a spell for the first time each
+  turn, they draw 1" reads the spell's "target" events (CR 355.6); "friendly" is to the choosing player, the first time is
+  per player per turn (turn_memo, CR 383.1.b; a spell choosing two of them triggers once), the chooser controls the
+  trigger and draws. Not in any active list. rules_audit seed 28133 (Vex vs Draven) found units of two players at a
+  battlefield in the main phase: Tornado Warrior was flipped from face down while the combat result's trigger (Draven
+  legend's draw) was on the chain, and the control task cleared Contested. With units of both players there nobody
+  establishes control (CR 468.5, 190.3.b), so it stays Contested and a new combat follows (CR 463,
+  `flow._task_combat_control`). Smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
