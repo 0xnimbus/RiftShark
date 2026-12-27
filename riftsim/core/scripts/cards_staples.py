@@ -2194,3 +2194,13 @@ def the_dreaming_tree(defn):
         return False
     return {"abilities": [Triggered(chooses, [O.Draw(1)], controller="event", label=defn.name, source_text=defn.text)],
             "replace": True}
+
+
+@script("Black Market")
+def black_market(defn):
+    # [A][A]: Draw 1. Each player may use this ability once on their turn (even if they don't control this battlefield).
+    #   (no timing keyword: the activating player's own turn, main phase, open state, CR 376; once each turn per player;
+    #   the player who uses it pays and draws)
+    return {"abilities": [Activated({"energy": 0, "power": ["any", "any"]}, [O.Draw(1)], once_per_turn=True, any_player=True,
+                                    label="[A][A]: Draw 1.", source_text=defn.text)],
+            "replace": True}

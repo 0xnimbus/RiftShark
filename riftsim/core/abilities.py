@@ -361,10 +361,11 @@ class Activated(Ability):
     is_add: resource-adding ability (resolves immediately, does not pass focus)."""
     kind = "activated"
     __slots__ = ("cost", "timing", "targets", "effect", "once_per_turn", "is_add", "code", "target_code", "is_equip",
-                 "is_empower", "cost_code", "restriction")
+                 "is_empower", "cost_code", "restriction", "any_player")
 
     def __init__(self, cost=None, effect=None, targets=None, timing="main", once_per_turn=False, is_add=False,
-                 zone="board", cond=None, label="", source_text="", is_equip=False, is_empower=False, restriction=None, keyword=None):
+                 zone="board", cond=None, label="", source_text="", is_equip=False, is_empower=False, restriction=None, keyword=None,
+                 any_player=False):
         super().__init__(label, zone, cond, source_text, keyword)
         self.cost = dict(cost or {})
         self.timing, self.targets, self.effect = timing, targets, effect
@@ -380,6 +381,9 @@ class Activated(Ability):
         self.is_equip, self.is_empower = is_equip, is_empower
         self.cost_code = compile_effect(self.cost.get("custom"))
         self.restriction = restriction      # callable(g, src) -> bool ("Play only if ...")
+        # "Each player may use this ability ... (even if they don't control this battlefield)" (Black Market): any player
+        # may activate it, and once_per_turn then counts per player
+        self.any_player = any_player
 
 
 class Replacement(Ability):

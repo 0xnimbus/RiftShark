@@ -5375,3 +5375,34 @@ def test_a_unit_played_from_face_down_after_the_combat_result_stages_a_new_comba
     assert len(combats) == 2 and combats[0] == 0              # the late arrival was fought
     ctl = {g.objects[u].controller for u in g.units_at(("bf", 0))}
     assert len(ctl) <= 1
+
+
+def test_black_market_each_player_may_draw_once_on_their_turn_even_without_control(db):
+    """Black Market: "[A][A]: Draw 1. Each player may use this ability once on their turn (even if they don't control
+    this battlefield)." The player who doesn't control it may use it on their own turn, once, paying [A][A]; it isn't
+    offered on the opponent's turn or a second time that turn."""
+    g = main_phase(db, [_deck(db, "sett_the_boss"), _deck(db, "kennen_tempest")])
+    _clear_bfs(g, db)
+    bm = g.battlefields[0].uid
+    g.objects[bm].defn = _card(db, "Black Market")
+    g.restruct()
+    g.set_bf_controller(0, 1)                               # P1 controls it; P0 (the turn player) doesn't
+    _set_runes(g, db, 0, [("fury", False)] * 4)
+    g.pending = None
+    use = ("activate", bm, 0)
+    d = g.run()
+    assert d.player == 0 and use in d.options
+    n, runes = len(g.players[0].hand), len(g.players[0].runes)
+    g.choose(use)
+    _drive(g)
+    assert len(g.players[0].hand) == n + 1                  # drew 1
+    assert len(g.players[0].runes) == runes - 2             # [A][A]: two runes recycled
+    g.pending = None
+    assert use not in g.run().options                       # once on their turn
+    ab = g.abilities(bm)[0]
+    assert not g._can_activate(1, bm, 0, ab)                # not on the opponent's turn
+    g.choose(("end_turn",))
+    d = _drive(g, stop=lambda d: g.turn_player == 1 and d.kind == "action" and not g.chain)
+    _set_runes(g, db, 1, [("calm", False)] * 4)
+    g.pending = None
+    assert use in g.run().options                           # its controller may use it on their turn too
