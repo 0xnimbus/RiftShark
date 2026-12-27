@@ -845,6 +845,9 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   and 60-37. ~15-20x slower per move; gates need `RIFTSHARK_GAME_LIMIT=4000`. Gen 14 stays the fast default.
   2026-11-30: `search-v3` (= `learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d20:k6`, ~4x search-v2's compute) beat search-v2
   254-189 (57.3%, 480 mirror games on Actions); now the strongest AI. A stronger opponent model (ps6) tied (75-80).
+  2026-12-27: `search-v4` (= `...:d40:k8`, ~2.7x search-v3's compute) beat search-v3 423-344 (55.1%, 767 mirror games,
+  5 seeds, gate.yml game_limit 20000); now the strongest AI. Policy nets on 1-3x search-v3 data, 2x candidates (k12) and
+  adaptive samples all tied search-v3: only compute has paid. Bigger steps don't fit Actions' 6 h jobs.
   Engine speed PRs #159-#161: gen-14 games 2x, search games 1.2x, move-for-move identical (`tools/engine_fingerprint.py`
   --out/--check). Derrick stopped the native-port idea (more search buys little per unit of compute).
 - Engine speed (2026-11-16, Derrick picked the refactor): caches that only depend on zones, printed abilities, mods and
