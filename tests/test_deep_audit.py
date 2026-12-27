@@ -5239,3 +5239,40 @@ def test_guerilla_warfare_returns_hidden_cards_and_hides_ignore_costs_this_turn(
     g.choose(("hide", cards[0], 1))
     d = g.run()
     assert g.objects[cards[0]].zone == "facedown"
+
+
+def test_mystic_vortex_reaction_cards_cost_power_more_during_showdowns_here(db):
+    """Mystic Vortex: "During showdowns here, cards with [Reaction] cost [A] more to play." A cost increase (CR 356.3)
+    that applies only while a showdown (or combat) is at this battlefield and only to cards with Reaction."""
+    g = _fresh(db)
+    g.objects[g.battlefields[0].uid].defn = _card(db, "Mystic Vortex")
+    g.restruct()
+    react = give(g, 0, "Consult the Past", db)
+    action = give(g, 0, "Block", db)
+    assert g.card_cost(0, react, "hand") == (4, [])           # no showdown: printed cost
+    g.showdown = {"bf": 1, "combat": False, "opened_by": 0, "passes": 0, "trigger_chain": False, "acted": False}
+    g.bump()
+    assert g.card_cost(0, react, "hand") == (4, [])           # a showdown elsewhere
+    g.showdown["bf"] = 0
+    g.bump()
+    assert g.card_cost(0, react, "hand") == (4, ["any"])      # during a showdown here: [A] more
+    assert g.card_cost(1, react, "hand") == (4, ["any"])      # for every player
+    assert g.card_cost(0, action, "hand") == (2, [])          # an Action card is unaffected
+
+
+def test_stargazer_flow_spells_from_your_trash_cost_two_less_to_a_minimum_of_one(db):
+    """Stargazer: "Spells with [Flow] you play from your trash cost [2] less, to a minimum of [1]." A discount
+    (CR 356.4) on the Flow cost (829.1); a Flow cost of [2] only drops to [1]. Not for the opponent, not from hand."""
+    g = _fresh(db)
+    put(g, db, 0, "Stargazer", ("base", 0))
+    mine = {n: give(g, 0, n, db) for n in ("Onslaught", "Dredge Up", "Death Mark")}
+    theirs = give(g, 1, "Onslaught", db)
+    for u in list(mine.values()) + [theirs]:
+        g._to_zone(g.objects[u], "trash")
+    g.restruct()
+    assert g.card_cost(0, mine["Onslaught"], "trash") == (2, [])          # Flow [4] -> [2]
+    assert g.card_cost(0, mine["Dredge Up"], "trash") == (1, [])          # Flow [2] -> [1], not [0]
+    assert g.card_cost(0, mine["Death Mark"], "trash") == (1, ["any", "any"])   # Flow [1][A][A]: already at [1]
+    assert g.card_cost(1, theirs, "trash") == (4, [])                     # not the opponent's Flow spells
+    hand = give(g, 0, "Onslaught", db)
+    assert g.card_cost(0, hand, "hand")[0] == 4                           # not from hand
