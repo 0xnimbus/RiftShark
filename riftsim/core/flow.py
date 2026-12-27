@@ -1622,12 +1622,24 @@ class FlowMixin:
         if it.uid is not None and it.uid in self.objects and any(
                 isinstance(ab, PlayPermission) and ab.perm == "ignore_deflect" for ab in self._abilities_of(it.uid, self.objects[it.uid])):
             return 0                 # Decree of Insight: "Ignore [Deflect] while paying this spell's cost"
+        if self.deflect_ignored_for(self._target_uids(ctx)):
+            return 0                 # Heisho, Shell of the World: it chooses something there
         for u in self._target_uids(ctx):
             o = self.objects.get(u)
             if o is None or o.zone != "board" or self.is_friendly(o.controller, ctx.controller):
                 continue
             total += self.keyword_value(u, "deflect")
         return total
+
+    def deflect_ignored_for(self, uids):
+        """Heisho, Shell of the World: "Players ignore [Deflect] while paying for spells and abilities choosing
+        something here." True if any chosen object is at a battlefield with that rule."""
+        here = self.rules("ignore_deflect_choosing_here")
+        if not here:
+            return False
+        places = {self.objects[src].place for src, _ in here}
+        return any(u in self.objects and self.objects[u].zone == "board" and self.objects[u].location in places
+                   for u in uids)
 
     def _optional_costs_raw(self, it, ctx):
         """Optional additional costs for a chain item before Ezreal's reduction: [(name, (energy, power, label))]."""
