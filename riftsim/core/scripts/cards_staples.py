@@ -2121,3 +2121,38 @@ def square_up(defn):
     defn.keywords["repeat_discard"] = 1
     return [SpellEffect([O.Choose(Sel("unit"), out="t"), O.GiveKeyword(Ref("t"), "assault", 4, duration="turn")],
                         label=defn.name, source_text=defn.text)]
+
+
+@script("Mystic Vortex")
+def mystic_vortex(defn):
+    # During showdowns here, cards with [Reaction] cost [A] more to play.
+    #   (a cost increase, CR 356.3, so it also applies to cards played ignoring their cost, 356.1.b.3; combat is a
+    #   showdown too. Quick-Draw cards have Reaction inherently, CR 819.1.b, including Jax, Unmatched's grant.)
+    def more(g, src, uid, e, p, player):
+        i = next((b.idx for b in g.battlefields if b.uid == src), None)
+        if i is None or not g._showdown_at(i):
+            return e, p
+        d = g.objects[uid].base_defn()
+        kws = d.keywords
+        reaction = bool(kws.get("reaction") or kws.get("quick_draw")) or \
+            (d.is_equipment and bool(g.rules("hand_equipment_quick_draw", player=player)))
+        return (e, list(p) + ["any"]) if reaction else (e, p)
+    return {"abilities": [Static("self", "rule", ("cost_increase_all", more), label=defn.name, source_text=defn.text)],
+            "replace": True}
+
+
+@script("Stargazer")
+def stargazer(defn):
+    # Spells with [Flow] you play from your trash cost [2] less, to a minimum of [1].
+    #   (printed Flow, or Flow granted by Kennen, Storm of Shuriken: a trash play with no other trash permission, the
+    #   same test `_play` uses for CR 829.1.b. A discount, CR 356.4; a spell already at [1] or less stays there.)
+    def less(g, src, uid, e, p):
+        o = g.objects[uid]
+        d = o.base_defn()
+        if o.zone != "trash" or d.type != "spell" or o.owner != g.objects[src].controller:
+            return e, p
+        if not (d.keywords.get("flow_cost") or g._trash_play_perm(uid) is None):
+            return e, p
+        return (e if e <= 1 else max(1, e - 2)), p
+    return {"abilities": [Static("self", "rule", ("cost_reduce", less), label=defn.name, source_text=defn.text)],
+            "replace": True}
