@@ -2588,6 +2588,8 @@ class FlowMixin:
 
     def _hide_costs(self, p):
         """Payable costs to hide a card: [A], or [1] instead with Teemo, Swift Scout. -> list of (energy, power)."""
+        if self.turn_memo.get(("hide_free", p)):
+            return [(0, [])]        # Guerilla Warfare, Teemo: "You can hide ignoring costs this turn."
         costs = [(0, ["any"])]
         if self.rules("hide_for_1_energy", player=p):
             costs.append((1, []))

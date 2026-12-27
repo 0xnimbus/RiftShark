@@ -3055,3 +3055,17 @@ def encore(defn):
     pairs = [(f"{modes[i][0]} + {modes[j][0]}", modes[i][1]() + modes[j][1]())
              for i in range(4) for j in range(i + 1, 4)]
     return [SpellEffect([O.ChooseMode(pairs, out="__enm")], label=defn.name, source_text=defn.text)]
+
+
+@script("Guerilla Warfare, Teemo")
+def guerilla_warfare(defn):
+    # Return up to two cards with [Hidden] from your trash to your hand. You can hide ignoring costs this turn.
+    # Cards in a trash named in the text are targets (CR 355.10.a), chosen as the spell is played.
+    hidden = Sel("card", zone="trash", owner=lambda g, c: c.controller,
+                 pred=lambda g, c, u: bool(g.objects[u].base_defn().keywords.get("hidden")))
+    def free(g, c):
+        g.turn_memo[("hide_free", c.controller)] = True
+        g.bump()
+    return [SpellEffect([O.Choose(hidden, out="__gw", n=2, up_to=True),
+                         O.ToHand(lambda g, c: list(c.vars.get("__gw") or ())),
+                         O.Do(free, label="you can hide ignoring costs this turn")], label=defn.name, source_text=defn.text)]

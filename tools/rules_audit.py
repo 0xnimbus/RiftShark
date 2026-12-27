@@ -189,7 +189,7 @@ def check_missing(g, d, a, where, main_open, played):
         ps = g.players[p]
         cards = list(ps.hand) + ([ps.champion] if ps.champion is not None else [])
         bfs = [b.idx for b in g.battlefields if b.controller == p and g.can_hide_at(p, b.idx)]
-        payable = g.can_pay(p, 0, ["any"], purpose={"kind": "hide"}) or (
+        payable = bool(g.turn_memo.get(("hide_free", p))) or g.can_pay(p, 0, ["any"], purpose={"kind": "hide"}) or (
             g.rules("hide_for_1_energy", player=p) and g.can_pay(p, 1, [], purpose={"kind": "hide"}))
         if bfs and payable:
             for u in cards:
