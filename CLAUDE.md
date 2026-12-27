@@ -803,6 +803,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   legend's draw) was on the chain, and the control task cleared Contested. With units of both players there nobody
   establishes control (CR 468.5, 190.3.b), so it stays Contested and a new combat follows (CR 463,
   `flow._task_combat_control`). Smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
+  20:20: Black Market was unscripted: "[A][A]: Draw 1. Each player may use this ability once on their turn (even if they
+  don't control this battlefield)". New `Activated(any_player=True)`: legal actions offer it to every player (main
+  timing, so only on their own turn), once each turn per player (temp key ("act", idx, player)); the user pays and
+  draws. Not in any active list; smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean, fuzz 40 no crash.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

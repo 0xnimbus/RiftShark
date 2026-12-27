@@ -2304,10 +2304,11 @@ class FlowMixin:
                     acts.append(("play", u, loc))
         # activated abilities
         for u, o in self.objects.items():
-            if o.zone != "board" or o.controller != p:
+            if o.zone != "board":
                 continue
+            mine = o.controller == p
             for i, ab in enumerate(self.abilities(u)):
-                if isinstance(ab, Activated) and self._can_activate(p, u, i, ab):
+                if isinstance(ab, Activated) and (mine or ab.any_player) and self._can_activate(p, u, i, ab):
                     acts.append(("activate", u, i))
         acts.extend(self._rune_actions(p))
         if main:
@@ -2466,7 +2467,7 @@ class FlowMixin:
             return False
         if ab.is_empower and o.empowered and self.empower_cap(uid) == 1:
             return False        # objects that can be empowered several times ignore "only if not empowered" (Radiance patch)
-        if ab.once_per_turn and o.temp.get(("act", idx)) == self.turn:
+        if ab.once_per_turn and o.temp.get(("act", idx, p) if ab.any_player else ("act", idx)) == self.turn:
             return False
         timing = ab.timing
         if self.closed:
@@ -2799,7 +2800,7 @@ class FlowMixin:
         if cost.get("target_energy_reduction"):    # "reduced by the Might of the unit you choose": known once chosen
             c["target_energy_reduction"] = cost["target_energy_reduction"]
         if ab.once_per_turn:
-            o.temp[("act", idx)] = self.turn
+            o.temp[("act", idx, p) if ab.any_player else ("act", idx)] = self.turn
         kind = "add" if ab.is_add else "ability"
         item = ChainItem(self.next_item_id, kind, p, uid, ab, ctx, label=f"{o.defn.name}: {ab.label or ab.source_text[:30]}",
                          code=ab.code, target_code=list(ab.cost_code) + list(self._cost_choices(ab, uid)) + list(ab.target_code), cost=c)
