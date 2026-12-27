@@ -1276,6 +1276,13 @@ class FlowMixin:
         if bf.staged_combat or bf.staged_showdown:
             return
         players = {self.objects[u].controller for u in self.units_at(loc)}
+        if len(players) >= 2:
+            # a unit arrived after the combat result (played from face down at Reaction speed while the result's
+            # triggers were on the chain): nobody establishes control, so the battlefield stays Contested (CR 190.3.b)
+            # and units of two opposing players there stage a new combat once this one ends (CR 463, 323.7-323.8)
+            bf.staged_showdown = bf.staged_combat = True
+            self.dirty = True
+            return
         if len(players) == 1:
             p = players.pop()
             if bf.controller != p:

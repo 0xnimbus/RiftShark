@@ -2166,3 +2166,31 @@ def heisho(defn):
     #   the target filter that drops unaffordable Deflect targets, CR 355.16)
     return {"abilities": [Static("self", "rule", ("ignore_deflect_choosing_here",), label=defn.name, source_text=defn.text)],
             "replace": True}
+
+
+@script("The Dreaming Tree")
+def the_dreaming_tree(defn):
+    # When a player chooses a friendly unit here with a spell for the first time each turn, they draw 1.
+    #   ("chooses" = the spell's targets, CR 355.6: the "target" events; "friendly" is friendly to the choosing player;
+    #   "for the first time each turn" is that player's first such choice this turn (CR 383.1.b), so a spell choosing
+    #   two friendly units here triggers once and a later spell that turn doesn't; "they" control and draw)
+    def chooses(g, s, ev):
+        if ev.get("kind") != "target" or ev.get("item_kind") != "spell":
+            return False
+        p, here = ev.get("player"), g.objects[s].place
+        hit = False
+        for u in ev.get("targets", ()):
+            o = g.objects.get(u)
+            if o is not None and o.zone == "board" and o.location == here and o.controller is not None \
+                    and "unit" in g.chars(u).types and g.is_friendly(o.controller, p):
+                hit = True
+        if not hit:
+            return False
+        key = ("dreaming_tree", s, p)
+        first = g.turn_memo.get(key)
+        if first is None:
+            g.turn_memo[key] = ev.get("item")
+            return True
+        return False
+    return {"abilities": [Triggered(chooses, [O.Draw(1)], controller="event", label=defn.name, source_text=defn.text)],
+            "replace": True}
