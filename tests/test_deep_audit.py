@@ -5202,3 +5202,40 @@ def test_called_shot_and_encore_draw_with_the_draw_action(db):
     assert len(labels) == 6 and all(" + " in l for l in labels)
     assert g.objects[foe].zone == "trash"                 # 2 damage kills the 2 [M] Rearguard
     assert g.turn_memo[("draws", 0)] == 2
+
+
+def test_guerilla_warfare_returns_hidden_cards_and_hides_ignore_costs_this_turn(db):
+    """Guerilla Warfare, Teemo: "Return up to two cards with [Hidden] from your trash to your hand. You can hide ignoring
+    costs this turn." The trash cards are targets (CR 355.10.a); afterwards hiding (CR 811.1.b, normally [A]) is free."""
+    g = _fresh(db)
+    put(g, db, 0, "Shipyard Skulker", ("bf", 1))
+    g.set_bf_controller(1, 0)
+    ps = g.players[0]
+    for r in list(ps.runes):                # no runes to pay [A] with (recycling an exhausted rune still adds Power)
+        ps.runes.remove(r)
+        ps.rune_deck.append(r)
+        g.objects[r].zone = "rune_deck"
+    ps.energy, ps.power = 0, []
+    cards = [give(g, 0, n, db) for n in ("Block", "Hidden Blade", "Consult the Past")]
+    for u in cards:
+        g._to_zone(g.objects[u], "trash")
+    g.bump()
+    assert not g.can_pay(0, 0, ["any"], purpose={"kind": "hide"})
+    assert not [o for o in g.legal_actions(0) if o[0] == "hide"]
+    seen = []
+
+    def pick(d):
+        if d.kind != "choose_many":
+            return None
+        seen.append(d.kind)
+        return next(o for o in d.options if isinstance(o, tuple) and set(o) == set(cards[:2]))
+    _run_effect(g, db, "Guerilla Warfare, Teemo", pick)
+    assert seen == ["choose_many"]
+    assert set(cards[:2]) <= set(g.players[0].hand) and g.objects[cards[2]].zone == "trash"
+    hides = [o for o in g.legal_actions(0) if o[0] == "hide"]
+    assert ("hide", cards[0], 1) in hides and ("hide", cards[1], 1) in hides
+    d = g.run()
+    assert d.kind == "action" and d.player == 0
+    g.choose(("hide", cards[0], 1))
+    d = g.run()
+    assert g.objects[cards[0]].zone == "facedown"

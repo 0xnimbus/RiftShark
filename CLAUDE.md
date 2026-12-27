@@ -782,6 +782,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   Encore ("Choose two — ...") hand-scripted as the six pairs of two different modes, picked with their targets as it is
   played (CR 355.3, 355.5), run in printed order. Neither is in an active list; smoke unchanged; rules_audit (2x40 random
   + 2x20 greedy) clean.
+  2026-12-27 00:20: Guerilla Warfare, Teemo was unscripted: "Return up to two cards with [Hidden] from your trash to your
+  hand. You can hide ignoring costs this turn" (cards_common.py: the trash cards are targets, CR 355.10.a; turn_memo
+  `("hide_free", p)` makes `flow._hide_costs` offer a free hide, rules_audit knows it). Not in any active list; smoke
+  unchanged; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
