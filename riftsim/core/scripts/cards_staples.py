@@ -2222,3 +2222,12 @@ def alpha_wildclaw(defn):
     #   rechecked on resolution, CR 359.3.e)
     return {"abilities": [Static("self", "rule", ("weaker_friends_here_untargetable",), label=defn.name,
                                  source_text=defn.text)]}
+
+
+@script("Firebrand Raider")
+def firebrand_raider(defn):
+    # I enter ready. / When you play me, ready all enemy units. / Other units enter ready.  (auto-scripted)
+    # Units don't ready during the Awaken Phase.  (rule `units_dont_awaken`, read by flow._awaken: every player's units,
+    #   while I'm on the board; runes, gear and legends still ready)
+    return {"abilities": [Static("self", "rule", ("units_dont_awaken",), label=defn.name, source_text=defn.text)],
+            "replace": False}
