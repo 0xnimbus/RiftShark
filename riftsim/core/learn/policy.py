@@ -145,7 +145,7 @@ class LearnedGreedy(GreedyPolicy):
     look, so a game costs a few times a plain one instead of a hundred times."""
 
     def __init__(self, net, seed=0, samples=3, deep=False, margin=0.04, deep_samples=2, react=False, window=None,
-                 hold=False, hold_k=3, pnet=None, pk=3, blend=None, pstrong=0, crn=False, adapt=0, adapt_gap=15.0, holdup=0.0, infer=0.0, infer_mult=2, hand_model=None, mulligan_threshold=5, hidden_bonus=0.0, **kw):
+                 hold=False, hold_k=3, pnet=None, pk=3, blend=None, pstrong=0, crn=False, adapt=0, adapt_gap=15.0, holdup=0.0, infer=0.0, infer_mult=2, hand_model=None, mulligan_threshold=5, hidden_bonus=0.0, horizon=0, **kw):
         self.hidden_bonus = hidden_bonus
         super().__init__(seed, samples=samples, **kw)
         # mul=N|none ('mul=4'): the mulligan sets aside up to two cards costing N or more (energy + power); none keeps
@@ -180,6 +180,9 @@ class LearnedGreedy(GreedyPolicy):
         # crn ('crn'): every candidate is played out on the same determinised copies with the same random seeds
         # (common random numbers), so the comparison between candidates is not drowned by which hands were sampled
         self.crn = crn
+        # horizon ('hN'): after the opponent's turn, N more full rounds (our turn with the fast policy net, the
+        # opponent answering; then the opponent's turn) are played before judging: depth instead of more samples
+        self.horizon = horizon
         self.adapt, self.adapt_gap = adapt, adapt_gap      # 'aN[:gX]': adaptive sample count (needs crn)
         if pnet:
             from .policy_net import PolicyNet, PolicyNetPlayer
@@ -283,6 +286,8 @@ class LearnedGreedy(GreedyPolicy):
                             to_turn_end(g, d.player, self.helper, opp=them)
                         if not g.over:
                             opponent_turn(g, d.player, them, respond=me)
+                        if self.horizon:
+                            self._extra_rounds(g, d.player, me, them)
                         v += self._judge(g, d.player)
                     dv = 1000.0 * (v / self.deep_samples - 0.5)
                     if rec is not None and rec[i]:
@@ -340,7 +345,20 @@ class LearnedGreedy(GreedyPolicy):
             to_turn_end(g, d.player, self.helper, opp=them)
         if not g.over:
             opponent_turn(g, d.player, them, respond=me)
+        if self.horizon:
+            self._extra_rounds(g, d.player, me, them)
         return self.net.predict(g, d.player)
+
+    def _extra_rounds(self, g, p, me, them):
+        """`hN`: N more rounds from the start of p's turn: p's turn played by `me` (the opponent answering with
+        `them`), then the opponent's turn (p answering with `me`)."""
+        for _ in range(self.horizon):
+            if g.over:
+                return
+            opponent_turn(g, 1 - p, me, respond=them)
+            if g.over:
+                return
+            opponent_turn(g, p, them, respond=me)
 
     def _adaptive_deep(self, game, d, opts, vals, cand, mine, me, them):
         """`aN` (with crn): N shared samples per candidate first; while the best two blended values are within
@@ -433,6 +451,8 @@ def make_learned(kind, arg, seed=0):
                 kw["adapt"] = int(f[1:])
             elif f.startswith("g") and f[1:].replace(".", "", 1).isdigit():
                 kw["adapt_gap"] = float(f[1:])
+            elif f.startswith("h") and f[1:].isdigit():
+                kw["horizon"] = int(f[1:])
             elif f.startswith("inf="):
                 kw["infer"] = float(f[4:])
             elif f.startswith("hm="):
