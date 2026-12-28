@@ -2212,3 +2212,13 @@ def piltovan_forge(defn):
     #   (rule `first_gear_ability_less`, read by `Game.ability_energy`; the turn's gear abilities are counted per player)
     return {"abilities": [Static("self", "rule", ("first_gear_ability_less",), label=defn.name, source_text=defn.text)],
             "replace": True}
+
+
+@script("Alpha Wildclaw")
+def alpha_wildclaw(defn):
+    # [Tank]
+    # Your units here with less Might than me can't be chosen by enemy spells and abilities.
+    #   (rule `weaker_friends_here_untargetable`, read by `Game.untargetable_by_enemies` wherever targets are offered and
+    #   rechecked on resolution, CR 359.3.e)
+    return {"abilities": [Static("self", "rule", ("weaker_friends_here_untargetable",), label=defn.name,
+                                 source_text=defn.text)]}

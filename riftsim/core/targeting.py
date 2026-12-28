@@ -184,7 +184,7 @@ class _Recheck(Instr):
                 if rec["at_bf"].get(u) and game.hidden_source_gone(ctx, rec.get("src_stamp")):
                     continue       # its permanent left the board: it can't tell where it was played from (811.1.d.3.a)
                 if rec["targeted"] and o.zone == "board" and not game.is_friendly(o.controller, ctx.controller) \
-                        and game.chars(u).keywords.get("untargetable"):
+                        and game.untargetable_by_enemies(u):
                     continue
                 keep.append(u)
             ctx.vars[name] = tuple(keep) if many else (keep[0] if keep else None)

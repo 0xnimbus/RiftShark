@@ -5437,3 +5437,30 @@ def test_piltovan_forge_makes_the_first_friendly_gear_ability_each_turn_cost_one
     assert ("activate", s2, 0) not in g.run().options      # only the first one each turn
     _set_runes(g, db, 0, [("fury", False)])
     assert ("activate", s2, 0) in g.run().options          # its full [1] can be paid
+
+
+def test_alpha_wildclaw_shields_weaker_friendly_units_there_from_enemy_choices(db):
+    """Alpha Wildclaw: "Your units here with less Might than me can't be chosen by enemy spells and abilities." An enemy
+    Hextech Ray can choose Wildclaw itself and its controller's units elsewhere, but not its weaker units at its
+    battlefield; the caster's own unit there can still be chosen."""
+    g = main_phase(db, [_deck(db, "sett_the_boss"), _deck(db, "kennen_tempest")])
+    _clear_bfs(g, db)
+    _set_runes(g, db, 0, [("fury", False)] * 4)
+    wc = put(g, db, 1, "Alpha Wildclaw", ("bf", 0))
+    shielded = put(g, db, 1, "Forecaster", ("bf", 0))
+    elsewhere = put(g, db, 1, "Forecaster", ("bf", 1))
+    mine = put(g, db, 0, "Forecaster", ("bf", 0))
+    hr = give(g, 0, "Hextech Ray", db)
+    g.pending = None
+    g.run()
+    g.choose(("play", hr))
+    offered = []
+
+    def pick(d):
+        if d.kind == "choose" and not offered:
+            offered.extend(d.options)
+            return elsewhere
+        return None
+    _drive(g, pick)
+    assert wc in offered and elsewhere in offered and mine in offered
+    assert shielded not in offered

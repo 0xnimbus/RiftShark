@@ -812,6 +812,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   abilities are counted per player per turn (turn_memo ("gear_ability", p), `Game.note_gear_ability`: activations and
   gear Adds used in payment plans), whether or not the Forge was controlled then, so only the turn's first is cheaper.
   Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  05:20: Alpha Wildclaw was unscripted: "Your units here with less Might than me can't be chosen by enemy spells and
+  abilities" (rule `weaker_friends_here_untargetable`). `Game.untargetable_by_enemies(u)` (the untargetable keyword or
+  that rule) replaces the keyword check in the target filter and in `_Recheck` on resolution (CR 359.3.e). Not in any
+  active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

@@ -2278,6 +2278,21 @@ class Game(flow.FlowMixin):
         self.dirty = True
         return moved
 
+    def untargetable_by_enemies(self, u):
+        """"Can't be chosen by enemy spells and abilities": the unit's own keyword, or Alpha Wildclaw's "Your units here
+        with less Might than me can't be chosen by enemy spells and abilities." (rule `weaker_friends_here_untargetable`)"""
+        if self.chars(u).keywords.get("untargetable"):
+            return True
+        o = self.objects[u]
+        if o.zone != "board" or o.location is None or o.location[0] not in ("bf", "base"):
+            return False
+        for src, _ in self.rules("weaker_friends_here_untargetable"):
+            s = self.objects[src]
+            if src != u and s.controller == o.controller and s.location == o.location \
+                    and "unit" in self.chars(u).types and self.chars(u).might < self.chars(src).might:
+                return True
+        return False
+
     def _apply_contested(self, dest, player):
         if dest[0] != "bf":
             return
@@ -2740,7 +2755,7 @@ class Game(flow.FlowMixin):
             for u in cands:
                 o = self.objects[u]
                 if o.zone == "board" and not self.is_friendly(o.controller, ctx.controller):
-                    if self.chars(u).keywords.get("untargetable"):
+                    if self.untargetable_by_enemies(u):
                         continue
                     # CR 755: new choices made for a finalized item (Mystic Reversal, Rebuttal) incur no costs
                     d = 0 if ctx.vars.get("__new_choices") or self.deflect_ignored_for(chosen + [u]) \
