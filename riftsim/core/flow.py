@@ -790,9 +790,13 @@ class FlowMixin:
     def _awaken(self):
         p = self.turn_player
         readied = []
+        # Firebrand Raider: "Units don't ready during the Awaken Phase." (runes, gear and legends still do)
+        no_units = bool(self.rules("units_dont_awaken"))
         for u, o in list(self.objects.items()):
             if o.zone == "board" and o.controller == p and o.exhausted:
                 if any(src == u for src, _ in self.rules("cant_ready")):
+                    continue
+                if no_units and "unit" in self.chars(u).types:
                     continue
                 o.exhausted = False
                 readied.append((u, o.location))

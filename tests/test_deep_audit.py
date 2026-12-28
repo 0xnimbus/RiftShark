@@ -5464,3 +5464,21 @@ def test_alpha_wildclaw_shields_weaker_friendly_units_there_from_enemy_choices(d
     _drive(g, pick)
     assert wc in offered and elsewhere in offered and mine in offered
     assert shielded not in offered
+
+
+def test_firebrand_raider_stops_every_players_units_readying_in_the_awaken_phase(db):
+    """Firebrand Raider: "Units don't ready during the Awaken Phase." With P0's Raider on the board, P1's exhausted
+    unit stays exhausted at the start of P1's turn, while P1's runes still ready (they are not units)."""
+    g = main_phase(db, [_deck(db, "riven_exile"), _deck(db, "vex_gloomist")])
+    _clear_bfs(g, db)
+    put(g, db, 0, "Firebrand Raider", ("base", 0))
+    cat = put(g, db, 1, "Fretful Feline", ("base", 1))
+    g.objects[cat].exhausted = True
+    for r in g.players[1].runes:
+        g.objects[r].exhausted = True
+    g.restruct()
+    g.run()
+    g.choose(("end_turn",))
+    _drive(g, stop=lambda d: g.turn_player == 1 and g.phase == "main" and d.kind == "action" and not g.chain)
+    assert g.objects[cat].exhausted
+    assert not any(g.objects[r].exhausted for r in g.players[1].runes)
