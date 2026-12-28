@@ -3069,3 +3069,22 @@ def guerilla_warfare(defn):
     return [SpellEffect([O.Choose(hidden, out="__gw", n=2, up_to=True),
                          O.ToHand(lambda g, c: list(c.vars.get("__gw") or ())),
                          O.Do(free, label="you can hide ignoring costs this turn")], label=defn.name, source_text=defn.text)]
+
+
+@script("Undying Loyalty")
+def undying_loyalty(defn):
+    # This costs [2] less if you choose a Bird, Cat, Dog, or Poro.
+    #   (abilities.CHOSEN_ENERGY_LESS: applied as the spell's cost is finalized; with that reduction only, the spell is
+    #   playable if such a unit can be chosen, and then the choice must be one, CR 355.16)
+    # Play a unit with cost no more than [2] and no more than [A] from your trash, ignoring its cost.
+    #   The unit is in a public zone and named in the text, so it is a target chosen as the spell is played
+    #   (CR 355.10.a); only units that can be played are picks (the play is mandatory), like The Harrowing.
+    from ..abilities import CHOSEN_ENERGY_LESS
+    pets = {"bird", "cat", "dog", "poro"}
+    CHOSEN_ENERGY_LESS[defn.name.lower()] = (
+        2, lambda g, u: any(t.lower() in pets for t in g.chars(u).tags if isinstance(t, str)))
+    units = Sel("unit", zone="trash", pred=lambda g, c, u: g.objects[u].owner == c.controller
+                and (g.objects[u].base_defn().energy or 0) <= 2 and (g.objects[u].base_defn().power or 0) <= 1
+                and g.can_limited_play(c.controller, u, c, ignore="all"))
+    return [SpellEffect([O.Choose(units, out="__ul", label="play a unit from your trash"),
+                         O.If(Ref("__ul"), [O.PlayCard(Ref("__ul"), ignore="all")])], label=defn.name, source_text=defn.text)]

@@ -61,6 +61,10 @@ def _first_in_batch(g, src, ev, key):
     return True
 
 
+# "This costs [N] less if you choose <X>" (Undying Loyalty): card name (lower case) -> (N, pred(g, uid) on a chosen
+# object). Read by FlowMixin: legal actions (playable if a qualifying target exists), the target filter and finalize.
+CHOSEN_ENERGY_LESS = {}
+
 TRIGGERS = {
     # ---- self events
     "play_self": lambda g, s, ev: _ev_is(ev, "play") and ev.get("uid") == s,

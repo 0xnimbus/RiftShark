@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import itertools
 
-from .abilities import Activated, PlayPermission, Static
+from .abilities import Activated, PlayPermission, Static, CHOSEN_ENERGY_LESS
 from .objects import ChainItem
 from .vm import Context, Decision, Frame, Instr, Ref, compile_effect, relocate, run_vm, resume_vm, val, _copy_containers
 from .ops import Choose, ChooseMode, May, SetVar, Do, PayResources, ChooseFromList, Exhaust, Recycle
@@ -190,6 +190,9 @@ class _FinalizeCosts(Instr):
                         it.cost = dict(it.cost, power=list(it.cost["power"])[1:])
                     else:
                         ctx.vars["__cost_reduce"] = ctx.vars.get("__cost_reduce", 0) + n
+            n_less = game._chosen_energy_less(it, chosen)     # "This costs [2] less if you choose a Poro" (Undying Loyalty)
+            if n_less:
+                ctx.vars["__cost_reduce"] = ctx.vars.get("__cost_reduce", 0) + n_less
             k = game._tomb_less(it.controller, chosen)        # Sandswept Tomb: [A] less per Tomb, the payer's pick
             if k and it.cost["power"]:
                 base = it.cost.get("variants") or [(it.cost["energy"], list(it.cost["power"]))]
@@ -1759,6 +1762,59 @@ class FlowMixin:
                     out.append((e, pw))
         return out
 
+    def _chosen_less_spec(self, uid):
+        o = self.objects.get(uid)
+        return CHOSEN_ENERGY_LESS.get(o.base_defn().name.lower()) if o is not None else None
+
+    def _chosen_energy_less(self, it, chosen):
+        """Energy off chain item `it`'s cost for its choices ("This costs [2] less if you choose a Bird, Cat, Dog, or
+        Poro", Undying Loyalty)."""
+        spec = self._chosen_less_spec(it.uid) if it.kind == "spell" else None
+        if spec and any(u in self.objects and spec[1](self, u) for u in chosen):
+            return spec[0]
+        return 0
+
+    def _chosen_less_possible(self, p, uid, z, e, pw, purpose):
+        """Playable only with that reduction: some targeted choice can pick a qualifying object (CR 357, 355.16)."""
+        spec = self._chosen_less_spec(uid)
+        if not spec or not self.can_pay(p, max(0, e - spec[0]), pw, purpose=purpose):
+            return False
+        ctx = Context(p, uid, here=None)
+        ctx.vars["__new_choices"] = True
+        if z == "facedown":
+            ctx.target_bf = self.objects[uid].hidden_at
+        for ab in self.objects[uid].base_defn().abilities:
+            t = getattr(ab, "targets", None)
+            for ins in (t if isinstance(t, list) else (getattr(ab, "target_code", None) or [])):
+                if isinstance(ins, Choose) and ins.targeted and isinstance(ins.sel, Sel):
+                    try:
+                        if any(spec[1](self, u) for u in self.choice_candidates(ctx, ins.sel, targeted=True)):
+                            return True
+                    except (KeyError, AttributeError, TypeError):
+                        pass
+        return False
+
+    def _chosen_less_filter(self, ctx, cands):
+        """A spell only affordable with its "costs [N] less if you choose X" reduction must choose X (CR 355.16)."""
+        if ctx.item is None or ctx.vars.get("__new_choices"):
+            return cands
+        it = next((x for x in self.chain if x.id == ctx.item), None)
+        if it is None or it.kind != "spell" or it.finalized or not it.cost or it.cost.get("paid") is not None:
+            return cands
+        spec = self._chosen_less_spec(it.uid)
+        if not spec:
+            return cands
+        p = it.controller
+        e = max(0, it.cost["energy"] - ctx.vars.get("__cost_reduce", 0))
+        purpose = self.item_purpose(it)
+        if self.can_pay(p, e, list(it.cost["power"]), purpose=purpose):
+            return cands
+        chosen = [u for u in self._target_uids(ctx) if u is not None]
+        if any(u in self.objects and spec[1](self, u) for u in chosen):
+            return cands
+        good = [u for u in cands if spec[1](self, u)]
+        return good or cands
+
     def _tomb_sources(self):
         return [src for src, _ in self.rules("friendly_target_spell_power_less_here")
                 if self.objects[src].place is not None and self.objects[src].place[0] == "bf"]
@@ -2305,7 +2361,8 @@ class FlowMixin:
                             and not self._free_with_cost(p, u) \
                             and self._variable_reduce_min(p, u, e, pw, purpose) is None \
                             and not (loc is None and pw and any(self.can_pay(p, ve, vp, purpose=purpose) for ve, vp in
-                                     self.any_less_variants(e, pw, self._tomb_less_possible(p, u, z)))):
+                                     self.any_less_variants(e, pw, self._tomb_less_possible(p, u, z)))) \
+                            and not (loc is None and self._chosen_less_possible(p, u, z, e, pw, purpose)):
                         continue
                 if loc is None:
                     direct = self.can_pay(p, e, pw, purpose=purpose) and not self._variable_reduce_perm(u) \

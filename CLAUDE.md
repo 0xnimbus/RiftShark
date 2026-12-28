@@ -823,6 +823,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   (partial): new event "attack_group" (the attackers as the combat starts, or late arrivals designated in one cleanup,
   CR 466.2.c.3.a) triggers it once per group; "one of them" is a target among that group (CR 355.10). Not in any
   active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  20:20: Undying Loyalty was unscripted: "This costs [2] less if you choose a Bird, Cat, Dog, or Poro" (registry
+  `abilities.CHOSEN_ENERGY_LESS`: applied as the spell's cost is finalized; playable with only that reduction when such
+  a unit can be chosen, and then the choice must be one, CR 355.16) and "Play a unit with cost no more than [2] and no
+  more than [A] from your trash, ignoring its cost" (the unit is a target, CR 355.10.a, only playable units). Not in any
+  active list; one smoke game changes (it is in the random Darius deck), fingerprint 6/6 identical; rules_audit (2x40
+  random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
