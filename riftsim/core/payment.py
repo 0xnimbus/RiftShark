@@ -427,6 +427,7 @@ def apply_plan(game, p, plan, ctx=None, purpose=None):
             if ab.cost.get("kill_self"):
                 game.do_kill([u], ctx, by="cost")          # Gold: "Kill this, [T]: [Add] [A]"
             game.log("activate", uid=u, name=game.objects[u].defn.name, player=p, label=ab.label)
+            game.note_gear_ability(u, p)
             game.add_resources(p, src[2], src[3], restriction=src[4], ctx=ctx)
     energy, power = 0, []
     for (r, txt), n in spend:

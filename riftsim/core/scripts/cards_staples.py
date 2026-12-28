@@ -2204,3 +2204,11 @@ def black_market(defn):
     return {"abilities": [Activated({"energy": 0, "power": ["any", "any"]}, [O.Draw(1)], once_per_turn=True, any_player=True,
                                     label="[A][A]: Draw 1.", source_text=defn.text)],
             "replace": True}
+
+
+@script("Piltovan Forge")
+def piltovan_forge(defn):
+    # While you control this battlefield, the first friendly gear activated ability played each turn costs [1] less.
+    #   (rule `first_gear_ability_less`, read by `Game.ability_energy`; the turn's gear abilities are counted per player)
+    return {"abilities": [Static("self", "rule", ("first_gear_ability_less",), label=defn.name, source_text=defn.text)],
+            "replace": True}

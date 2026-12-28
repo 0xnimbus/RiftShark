@@ -5406,3 +5406,34 @@ def test_black_market_each_player_may_draw_once_on_their_turn_even_without_contr
     _set_runes(g, db, 1, [("calm", False)] * 4)
     g.pending = None
     assert use in g.run().options                           # its controller may use it on their turn too
+
+
+def test_piltovan_forge_makes_the_first_friendly_gear_ability_each_turn_cost_one_less(db):
+    """Piltovan Forge: "While you control this battlefield, the first friendly gear activated ability played each turn
+    costs [1] less." With no runes, The Syren's "[1], [T]: Move a friendly unit at a battlefield to your base" can be
+    activated only while you control the Forge, and a second Syren that turn costs its full [1]."""
+    g = main_phase(db, [_deck(db, "sett_the_boss"), _deck(db, "kennen_tempest")])
+    _clear_bfs(g, db)
+    forge = g.battlefields[0].uid
+    g.objects[forge].defn = _card(db, "Piltovan Forge")
+    g.restruct()
+    _set_runes(g, db, 0, [])
+    s1 = put(g, db, 0, "The Syren", ("base", 0))
+    s2 = put(g, db, 0, "The Syren", ("base", 0))
+    u = put(g, db, 0, "Forecaster", ("bf", 1))
+    put(g, db, 0, "Forecaster", ("bf", 1))
+    g.set_bf_controller(0, 1)
+    g.pending = None
+    opts = g.run().options
+    assert ("activate", s1, 0) not in opts                 # the opponent controls the Forge: [1] can't be paid
+    g.set_bf_controller(0, 0)
+    g.pending = None
+    opts = g.run().options
+    assert ("activate", s1, 0) in opts and ("activate", s2, 0) in opts
+    g.choose(("activate", s1, 0))
+    _drive(g, lambda d: u if d.kind == "choose" and u in d.options else None)
+    assert g.objects[u].location == ("base", 0)
+    g.pending = None
+    assert ("activate", s2, 0) not in g.run().options      # only the first one each turn
+    _set_runes(g, db, 0, [("fury", False)])
+    assert ("activate", s2, 0) in g.run().options          # its full [1] can be paid
