@@ -234,6 +234,7 @@ class Choose(Instr):
         cands = game.choice_candidates(ctx, sel, targeted=self.targeted)
         if self.targeted and isinstance(sel, Sel):
             cands = game._tomb_filter(ctx, cands)        # Sandswept Tomb (FlowMixin._tomb_filter)
+            cands = game._chosen_less_filter(ctx, cands)  # "costs [N] less if you choose X" (Undying Loyalty)
         if isinstance(sel, Sel) and sel.other:
             # "another unit": not one already chosen by this spell/ability (nor its source)
             picked = ctx.vars.get("__picked", ())

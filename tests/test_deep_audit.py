@@ -5511,3 +5511,41 @@ def test_demacian_standard_gives_one_of_the_units_attacking_together_plus_two(db
     assert len(offered) == 1 and set(offered[0]) == {a1, a2}
     assert g.chars(a2).might == base + 2 and g.chars(a1).might == base
     assert home not in offered[0] and foe not in offered[0]
+
+
+def test_undying_loyalty_costs_two_less_when_it_chooses_a_poro(db):
+    """Undying Loyalty ([2][Order]): "This costs [2] less if you choose a Bird, Cat, Dog, or Poro. Play a unit with cost
+    no more than [2] and no more than [A] from your trash, ignoring its cost." With one Order rune it is playable only
+    by choosing the Poro (CR 355.16); with three runes either unit can be chosen and the full cost is paid for the
+    Forecaster, [Order] only for the Poro."""
+    def setup(runes):
+        g = _fresh(db, "kennen_tempest")
+        poro, fc = give(g, 0, "Pouty Poro", db), give(g, 0, "Forecaster", db)
+        for u in (poro, fc):
+            g._to_zone(g.objects[u], "trash")
+        ul = give(g, 0, "Undying Loyalty", db)
+        _set_runes(g, db, 0, runes)
+        g.restruct()
+        return g, poro, fc, ul
+
+    for runes, want in (([("order", False)], "poro"), ([("order", False)] * 3, "fc"), ([("order", False)] * 3, "poro")):
+        g, poro, fc, ul = setup(runes)
+        d = g.run()
+        assert ("play", ul) in d.options
+        g.choose(("play", ul))
+        offered = []
+        pick_u = poro if want == "poro" else fc
+
+        def pick(d):
+            if d.kind == "choose" and pick_u in d.options and not offered:
+                offered.extend(d.options)
+                return pick_u
+            return None
+        _drive(g, pick)
+        if len(runes) == 1:
+            assert not offered and g.objects[fc].zone == "trash"     # the Poro is the only legal choice
+        else:
+            assert fc in offered and poro in offered
+        assert g.objects[pick_u].zone == "board"
+        pay = [e for e in g.events if e.get("kind") == "pay" and e.get("player") == 0 and e.get("power")][-1]
+        assert (pay["energy"], list(pay["power"])) == ((0 if want == "poro" else 2), ["order"]), (runes, want, pay)
