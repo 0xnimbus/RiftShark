@@ -2801,6 +2801,7 @@ class FlowMixin:
             c["target_energy_reduction"] = cost["target_energy_reduction"]
         if ab.once_per_turn:
             o.temp[("act", idx, p) if ab.any_player else ("act", idx)] = self.turn
+        self.note_gear_ability(uid, p)          # after its cost was set: it may be the turn's first (Piltovan Forge)
         kind = "add" if ab.is_add else "ability"
         item = ChainItem(self.next_item_id, kind, p, uid, ab, ctx, label=f"{o.defn.name}: {ab.label or ab.source_text[:30]}",
                          code=ab.code, target_code=list(ab.cost_code) + list(self._cost_choices(ab, uid)) + list(ab.target_code), cost=c)
@@ -2841,7 +2842,33 @@ class FlowMixin:
         fb = ab.cost.get("energy_reduction_max")
         if best and fb is not None:
             e = max(0, e - fb(self, uid))
+        if e > 0 and self._first_gear_ability_less(uid):
+            e -= 1
         return e
+
+    def _first_gear_ability_less(self, uid):
+        """Piltovan Forge: "While you control this battlefield, the first friendly gear activated ability played each turn
+        costs [1] less." (rule `first_gear_ability_less`; the turn's gear abilities are counted in turn_memo
+        ("gear_ability", player) whether or not the Forge was controlled then, so only the turn's first one is cheaper)"""
+        o = self.objects.get(uid)
+        if o is None or o.zone != "board" or o.controller is None or "gear" not in self.chars(uid).types:
+            return False
+        p = o.controller
+        if self.turn_memo.get(("gear_ability", p), 0):
+            return False
+        for src, _ in self.rules("first_gear_ability_less"):
+            s = self.objects[src]
+            if s.location is not None and s.location[0] == "bfcard" and self.battlefields[s.location[1]].controller == p:
+                return True
+        return False
+
+    def note_gear_ability(self, uid, p):
+        """Count a gear activated ability played this turn (Piltovan Forge's "first ... each turn")."""
+        o = self.objects.get(uid)
+        if o is not None and "gear" in self.chars(uid).types:
+            k = ("gear_ability", p)
+            self.turn_memo[k] = self.turn_memo.get(k, 0) + 1
+            self.bump()
 
     def _cost_choices(self, ab, uid):
         """Costs that need a choice (discard N, sacrifice a unit, recycle N) become choose instructions."""

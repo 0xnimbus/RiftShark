@@ -807,6 +807,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   don't control this battlefield)". New `Activated(any_player=True)`: legal actions offer it to every player (main
   timing, so only on their own turn), once each turn per player (temp key ("act", idx, player)); the user pays and
   draws. Not in any active list; smoke unchanged; rules_audit (2x40 random + 2x20 greedy) clean, fuzz 40 no crash.
+  2026-12-28 00:20: Piltovan Forge was unscripted: "While you control this battlefield, the first friendly gear activated
+  ability played each turn costs [1] less" (rule `first_gear_ability_less`, read by `Game.ability_energy`). Gear
+  abilities are counted per player per turn (turn_memo ("gear_ability", p), `Game.note_gear_ability`: activations and
+  gear Adds used in payment plans), whether or not the Forge was controlled then, so only the turn's first is cheaper.
+  Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
