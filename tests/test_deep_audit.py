@@ -5482,3 +5482,32 @@ def test_firebrand_raider_stops_every_players_units_readying_in_the_awaken_phase
     _drive(g, stop=lambda d: g.turn_player == 1 and g.phase == "main" and d.kind == "action" and not g.chain)
     assert g.objects[cat].exhausted
     assert not any(g.objects[r].exhausted for r in g.players[1].runes)
+
+
+def test_demacian_standard_gives_one_of_the_units_attacking_together_plus_two(db):
+    """Demacian Standard: "When one or more friendly units attack here, give one of them +2 [M] this turn." Two units
+    attacking together trigger it once; the target is one of them (not the defender, not a unit elsewhere)."""
+    g = main_phase(db, [_deck(db, "sett_the_boss"), _deck(db, "kennen_tempest")])
+    _clear_bfs(g, db)
+    std = put(g, db, 0, "Demacian Standard", ("bf", 0))
+    a1 = put(g, db, 0, "Forecaster", ("base", 0))
+    a2 = put(g, db, 0, "Forecaster", ("base", 0))
+    home = put(g, db, 0, "Forecaster", ("base", 0))
+    foe = put(g, db, 1, "Forecaster", ("bf", 0))
+    assert g.objects[std].controller == 0
+    base = g.chars(a2).might
+    g.pending = None
+    g.restruct()
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "move" and set(o[1]) == {a1, a2} and o[-1] == ("bf", 0)))
+    offered = []
+
+    def pick(d):
+        if d.kind == "choose" and a2 in d.options:
+            offered.append(list(d.options))
+            return a2
+        return None
+    _drive(g, pick, stop=lambda d: g.objects[a2].mods and offered)
+    assert len(offered) == 1 and set(offered[0]) == {a1, a2}
+    assert g.chars(a2).might == base + 2 and g.chars(a1).might == base
+    assert home not in offered[0] and foe not in offered[0]

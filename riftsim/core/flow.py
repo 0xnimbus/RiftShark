@@ -868,6 +868,7 @@ class FlowMixin:
         # 2. designations
         if self.combat is not None:
             bfl = ("bf", self.combat["bf"])
+            late = []
             for u, o in self.board_items():
                 if o.zone != "board" or not self.is_unit(u):
                     continue
@@ -880,9 +881,14 @@ class FlowMixin:
                         # combat (CR 383.4.e.2.a / 383.4.f.2.a)
                         if want is not None and self._first_designation(u, want):
                             self.emit("attack" if want == "attacker" else "defend", uid=u, player=o.controller, loc=bfl)
+                            if want == "attacker":
+                                late.append(u)
                 elif o.designation is not None:
                     o.designation = None
                     self.bump()
+            if late:
+                # "When one or more friendly units attack here" (Demacian Standard): once per group that attacks together
+                self.emit("attack_group", uids=tuple(late), player=self.combat["attacker"], loc=bfl)
         # 3a. lethal damage
         dead = [u for u, o in self.board_items() if o.damage > 0 and self.is_unit(u) and self.lethal_damage(u)]
         if dead:
@@ -1003,8 +1009,11 @@ class FlowMixin:
             self._first_designation(u, o.designation)
         self.bump()
         # attack / defend triggers: attacker's first (CR 466.2.d.1)
-        for u in self.units_at(loc, attacker):
+        atk = list(self.units_at(loc, attacker))
+        for u in atk:
             self.emit("attack", uid=u, player=attacker, loc=loc)
+        if atk:
+            self.emit("attack_group", uids=tuple(atk), player=attacker, loc=loc)
         for u in self.units_at(loc, defender):
             self.emit("defend", uid=u, player=defender, loc=loc)
         if self.chain:
