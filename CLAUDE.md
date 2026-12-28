@@ -819,6 +819,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   10:20: Firebrand Raider's "Units don't ready during the Awaken Phase." was missing (partial): rule `units_dont_awaken`,
   read by `flow._awaken` (every player's units while the Raider is on the board; runes, gear and legends still ready).
   Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  15:20: Demacian Standard's "When one or more friendly units attack here, give one of them +2 [M] this turn" was missing
+  (partial): new event "attack_group" (the attackers as the combat starts, or late arrivals designated in one cleanup,
+  CR 466.2.c.3.a) triggers it once per group; "one of them" is a target among that group (CR 355.10). Not in any
+  active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

@@ -2231,3 +2231,23 @@ def firebrand_raider(defn):
     #   while I'm on the board; runes, gear and legends still ready)
     return {"abilities": [Static("self", "rule", ("units_dont_awaken",), label=defn.name, source_text=defn.text)],
             "replace": False}
+
+
+@script("Demacian Standard")
+def demacian_standard(defn):
+    # [Deploy] / When you hold here, you may return this to its owner's hand.  (keyword + auto-scripted)
+    # When one or more friendly units attack here, give one of them +2 [M] this turn.
+    #   One trigger per group of units that attack together (event "attack_group": the units attacking as the combat
+    #   starts, or late arrivals designated in one cleanup, CR 466.2.c.3.a); "one of them" is a target among that group
+    #   (CR 355.10), chosen as the trigger goes on the chain.
+    def attack_here(g, s, ev):
+        o = g.objects.get(s)
+        return ev.get("kind") == "attack_group" and o is not None and o.location is not None \
+            and ev.get("loc") == o.place and ev.get("player") == o.controller
+
+    def among(g, c, u):
+        return u in (c.vars.get("ev") or {}).get("uids", ())
+    return {"abilities": [Triggered(attack_here, [O.GiveMight(Ref("t"), 2, duration="turn")],
+                                    targets=[O.Choose(Sel("unit", pred=among), out="t")],
+                                    label="give an attacking unit +2", source_text=defn.text)],
+            "replace": False}
