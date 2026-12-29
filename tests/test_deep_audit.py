@@ -5646,3 +5646,38 @@ def test_atakhan_attack_makes_the_defender_kill_one_of_their_units_here(db):
     end = next(j for j, e in enumerate(g.events) if j > start and e.get("kind") == "combat_result")
     assert start < i < end
     assert not any("damage" in str(e.get("kind")) for e in g.events[start:end])
+
+
+def test_conscription_takes_a_bigger_unit_only_when_5_xp_were_spent(db):
+    """Conscription: "You may spend 5 XP as an additional cost to play this. Choose an enemy unit at a battlefield with
+    3 [M] or less. If you paid the additional cost, choose any enemy unit at a battlefield instead. Take control of it,
+    exhaust it, and recall it." With only a 4 [M] enemy at a battlefield it is playable with 5 XP (and then takes it to
+    P0's base, exhausted), not with 0 XP; a 2 [M] enemy can be taken without paying."""
+    def setup(xp, name):
+        g = _fresh(db, "kennen_tempest")
+        u = put(g, db, 1, name, ("bf", 0))
+        cs = give(g, 0, "Conscription", db)
+        g.players[0].xp = xp
+        _set_runes(g, db, 0, [("chaos", False)] * 7)
+        g.restruct()
+        return g, u, cs
+
+    g, u, cs = setup(0, "Momentary Companion")
+    assert ("play", cs) not in g.run().options
+    for xp, name in ((5, "Momentary Companion"), (0, "Forecaster")):
+        g, u, cs = setup(xp, name)
+        assert ("play", cs) in g.run().options
+        g.choose(("play", cs))
+        _drive(g, lambda d: True if d.kind == "yesno" and d.player == 0 else None)
+        o = g.objects[u]
+        assert (o.controller, o.location, o.exhausted) == (0, ("base", 0), True), (name, o.controller, o.location)
+        assert g.players[0].xp == 0
+    # 5 XP but the cost declined: only the 3 [M] or less unit can be chosen
+    g, big, cs = setup(5, "Momentary Companion")
+    small = put(g, db, 1, "Forecaster", ("bf", 1))
+    g.restruct()
+    g.run()
+    g.choose(("play", cs))
+    seen = []
+    _drive(g, lambda d: False if d.kind == "yesno" and d.player == 0 else (seen.append(d.options) if d.kind == "choose" else None))
+    assert not seen and g.objects[small].controller == 0 and g.objects[big].controller == 1 and g.players[0].xp == 5
