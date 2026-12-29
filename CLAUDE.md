@@ -829,6 +829,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   more than [A] from your trash, ignoring its cost" (the unit is a target, CR 355.10.a, only playable units). Not in any
   active list; one smoke game changes (it is in the random Darius deck), fingerprint 6/6 identical; rules_audit (2x40
   random + 2x20 greedy) clean.
+  2026-12-29 00:20: Gutter Palace's "At the start of your Beginning Phase, if you have exactly 4 cards in hand and exactly
+  4 units at battlefields, you win the game" was missing (partial): an intervening condition checked as the phase starts
+  (CR 383.2.a.1), cards_common.py. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit
+  (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

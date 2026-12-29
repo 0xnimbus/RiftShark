@@ -3088,3 +3088,19 @@ def undying_loyalty(defn):
                 and g.can_limited_play(c.controller, u, c, ignore="all"))
     return [SpellEffect([O.Choose(units, out="__ul", label="play a unit from your trash"),
                          O.If(Ref("__ul"), [O.PlayCard(Ref("__ul"), ignore="all")])], label=defn.name, source_text=defn.text)]
+
+
+@script("Gutter Palace")
+def gutter_palace(defn):
+    # At the start of your Beginning Phase, if you have exactly 4 cards in hand and exactly 4 units at battlefields, you
+    # win the game.  (intervening condition, checked as the phase starts, CR 383.2.a.1)
+    # Discard 1, [T]: Play a 1 [M] Bird unit token with [Deflect].  (auto-scripted)
+    def four_and_four(g, c):
+        p = c.controller
+        at_bfs = sum(1 for u, o in g.board_items() if o.controller == p and o.location is not None
+                     and o.location[0] == "bf" and g.is_unit(u))
+        return len(g.players[p].hand) == 4 and at_bfs == 4
+    return {"abilities": [Triggered("start_beginning", [O.Do(lambda g, c: g._end_game(c.controller, "Gutter Palace"),
+                                                             label="4 cards and 4 units: win the game")],
+                                    intervening=four_and_four, label=defn.name, source_text=defn.text)],
+            "replace": False}
