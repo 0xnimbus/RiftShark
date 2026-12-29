@@ -3104,3 +3104,27 @@ def gutter_palace(defn):
                                                              label="4 cards and 4 units: win the game")],
                                     intervening=four_and_four, label=defn.name, source_text=defn.text)],
             "replace": False}
+
+
+@script("Shard of Undoing")
+def shard_of_undoing(defn):
+    # The first time a friendly unit dies during your Beginning Phase each turn, each opponent must kill one of their
+    # units.
+    #   "The first time" counts every friendly death in your Beginning Phase this turn, including ones before this gear
+    #   was on the board, and units dying together are one instance (CR 383.1.b): the trigger needs the turn's first
+    #   batch of friendly unit deaths in the Beginning Phase (turn_memo "first_unit_die_batch_beginning"; hold and
+    #   [Temporary] deaths in the Scoring Step count, CR 315.2.b). "Must" chooses nothing (CR 355.10.f): each opponent
+    #   picks one of their units as it resolves, then they die together.
+    from ..abilities import TRIGGERS
+
+    def first_in_beginning(g, s, ev):
+        o = g.objects.get(s)
+        if o is None or not TRIGGERS["friendly_units_die_batch"](g, s, ev):
+            return False
+        return getattr(g, "phase", None) in ("beginning", "scoring") and g.turn_player == o.controller \
+            and g.turn_memo.get(("first_unit_die_batch_beginning", o.controller)) == ev.get("batch")
+    pick = O.Choose(Sel("unit", side="enemy"), out="__k", targeted=False, player="opponent",
+                    label="kill one of your units")
+    pick.at_resolution = True
+    return [Triggered(first_in_beginning, [pick, O.Kill(lambda g, c: [c.vars["__k"]] if c.vars.get("__k") else [])],
+                      label=defn.name, source_text=defn.text)]

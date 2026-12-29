@@ -2093,6 +2093,7 @@ class Game(flow.FlowMixin):
             self.turn_memo[key] = self.turn_memo.get(key, 0) + 1
         if ev["card_type"] == "unit" and getattr(self, "phase", None) in ("beginning", "scoring"):
             self.turn_memo[("died_in_beginning", ev["player"])] = True      # Shadow Watcher
+            self.turn_memo.setdefault(("first_unit_die_batch_beginning", ev["player"]), ev.get("batch"))  # Shard of Undoing
         key = ("perms_died", ev["player"])               # "if a friendly unit or gear died this turn"
         self.turn_memo[key] = self.turn_memo.get(key, 0) + 1
         self.emit("die", ctx=ctx, **{k: v for k, v in ev.items() if k != "kind"})
