@@ -5549,3 +5549,25 @@ def test_undying_loyalty_costs_two_less_when_it_chooses_a_poro(db):
         assert g.objects[pick_u].zone == "board"
         pay = [e for e in g.events if e.get("kind") == "pay" and e.get("player") == 0 and e.get("power")][-1]
         assert (pay["energy"], list(pay["power"])) == ((0 if want == "poro" else 2), ["order"]), (runes, want, pay)
+
+
+def test_gutter_palace_wins_with_exactly_four_cards_and_four_units_at_battlefields(db):
+    """Gutter Palace: "At the start of your Beginning Phase, if you have exactly 4 cards in hand and exactly 4 units at
+    battlefields, you win the game." P1 has 4 units at battlefields: with 4 cards in hand P1 wins as their turn starts,
+    with 5 cards nothing happens."""
+    for hand, wins in ((4, True), (5, False)):
+        g = main_phase(db, [_deck(db, "riven_exile"), _deck(db, "vex_gloomist")])
+        _clear_bfs(g, db)
+        put(g, db, 1, "Gutter Palace", ("base", 1))
+        for i in range(4):
+            put(g, db, 1, "Forecaster", ("bf", i % 2))
+        p1 = g.players[1]
+        while len(p1.hand) > hand:
+            g._to_zone(g.objects[p1.hand[0]], "trash")
+        while len(p1.hand) < hand:
+            give(g, 1, "Forecaster", db)
+        g.restruct()
+        g.run()
+        g.choose(("end_turn",))
+        _drive(g, stop=lambda d: g.turn_player == 1 and g.phase == "main" and d.kind == "action" and not g.chain)
+        assert (g.winner == 1) == wins, (hand, g.winner, g.reason)
