@@ -5571,3 +5571,23 @@ def test_gutter_palace_wins_with_exactly_four_cards_and_four_units_at_battlefiel
         g.choose(("end_turn",))
         _drive(g, stop=lambda d: g.turn_player == 1 and g.phase == "main" and d.kind == "action" and not g.chain)
         assert (g.winner == 1) == wins, (hand, g.winner, g.reason)
+
+
+def test_shard_of_undoing_first_beginning_phase_death_makes_each_opponent_kill_a_unit(db):
+    """Shard of Undoing: "The first time a friendly unit dies during your Beginning Phase each turn, each opponent must
+    kill one of their units." Two [Temporary] Sprites of P1 die together as P1's Beginning Phase starts: one instance
+    (CR 383.1.b), so P0 kills exactly one of their two units. Without the Shard nothing of P0's dies."""
+    for shard in (True, False):
+        g = main_phase(db, [_deck(db, "riven_exile"), _deck(db, "vex_gloomist")])
+        _clear_bfs(g, db)
+        if shard:
+            put(g, db, 1, "Shard of Undoing", ("base", 1))
+        sprites = [put(g, db, 1, "Sprite", ("base", 1)) for _ in range(2)]
+        mine = [put(g, db, 0, "Forecaster", ("base", 0)) for _ in range(2)]
+        g.restruct()
+        g.run()
+        g.choose(("end_turn",))
+        _drive(g, stop=lambda d: g.turn_player == 1 and g.phase == "main" and d.kind == "action" and not g.chain)
+        assert all(g.objects[u].zone == "trash" for u in sprites)
+        alive = [u for u in mine if g.objects[u].zone == "board"]
+        assert len(alive) == (1 if shard else 2), (shard, [g.objects[u].zone for u in mine])

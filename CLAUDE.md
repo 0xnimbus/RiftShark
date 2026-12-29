@@ -833,6 +833,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   4 units at battlefields, you win the game" was missing (partial): an intervening condition checked as the phase starts
   (CR 383.2.a.1), cards_common.py. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit
   (2x40 random + 2x20 greedy) clean.
+  05:20: Shard of Undoing was unscripted: "The first time a friendly unit dies during your Beginning Phase each turn, each
+  opponent must kill one of their units" needs the turn's first batch of friendly unit deaths in your Beginning Phase
+  (turn_memo `first_unit_die_batch_beginning`; [Temporary] and hold-trigger deaths in the Scoring Step count, CR 383.1.b,
+  315.2.b); "must" chooses nothing (CR 355.10.f), each opponent picks as it resolves (cards_common.py). Not in any active
+  list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
