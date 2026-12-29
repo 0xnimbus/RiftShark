@@ -851,6 +851,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   has 5 XP. The script keeps the auto additional-cost line via `auto_grammar.script_line` (a returned list replaces the
   auto abilities). Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20
   greedy) clean.
+  20:20: "You may <pick and kill/return/exhaust something> as an additional cost" (Shimmering Swimmer in the Rek'Sai
+  list; Zaun Punk, Dune Devourer, Atakhan, Skystrike Squadron, Bard, Mercurial) was offered with nothing to pick, and yes
+  counted as paid though nothing was killed/returned (Swimmer then dealt 2 for free, Dune Devourer cost [2] less):
+  `flow._finalize` now offers it only while each untargeted pick has candidates and counts it paid only if picked.
+  Spirit of the Forge scripted (cards_common.py: the returned gear's printed Energy cost goes in the play's `paid`
+  record, the play trigger readies it and gives that much +[M]). One smoke game and one fingerprint game (Rek'Sai vs
+  Ornn) change; rules_audit (2x40 random + 2x20 greedy) clean. Round-robins before this overrate Rek'Sai slightly.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

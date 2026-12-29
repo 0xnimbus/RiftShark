@@ -11,7 +11,7 @@ import itertools
 from .abilities import Activated, PlayPermission, Static, CHOSEN_ENERGY_LESS
 from .objects import ChainItem
 from .vm import Context, Decision, Frame, Instr, Ref, compile_effect, relocate, run_vm, resume_vm, val, _copy_containers
-from .ops import Choose, ChooseMode, May, SetVar, Do, PayResources, ChooseFromList, Exhaust, Recycle, SpendXP
+from .ops import Choose, ChooseMode, May, SetVar, Do, PayResources, ChooseFromList, Exhaust, Recycle, SpendXP, If as _If
 from .selectors import Sel
 from .payment import plan_label
 from . import payment
@@ -1374,12 +1374,19 @@ class FlowMixin:
                         pass                      # "you may spend N XP": not offered without N XP (CR 357, 105.4)
                     else:
                         # non-resource costs (exhaust a unit, spend a buff) set __addok False when they could not be done;
-                        # SpendXP reports in its out var whether the XP was spent
-                        outs = [i.out for i in ins if isinstance(i, (PayResources, SpendXP))]
-                        pre.append(May([SetVar("__optional_cost", True)] + list(ins) + [SetVar("__optional_cost", False),
-                                        Do(lambda g, c, outs=tuple(outs): c.paid.__setitem__(
-                                            "add", all(c.vars.get(o) for o in outs) and c.vars.get("__addok", True)))],
-                                       label="pay the additional cost", out="__addq"))
+                        # SpendXP reports in its out var whether the XP was spent; a cost that picks something ("kill a
+                        # friendly unit", "return a friendly gear") is offered only while there is something to pick, and
+                        # counts as paid only if something was picked (CR 357: a cost that can't be paid can't be chosen)
+                        picks = tuple(i for i in ins if isinstance(i, Choose) and not i.up_to and not i.targeted)
+                        outs = [i.out for i in ins if isinstance(i, (PayResources, SpendXP))] + [i.out for i in picks]
+                        may = May([SetVar("__optional_cost", True)] + list(ins) + [SetVar("__optional_cost", False),
+                                   Do(lambda g, c, outs=tuple(outs): c.paid.__setitem__(
+                                       "add", all(c.vars.get(o) for o in outs) and c.vars.get("__addok", True)))],
+                                  label="pay the additional cost", out="__addq")
+                        if picks:
+                            may = _If(lambda g, c, picks=picks: all(
+                                len(p.sel.candidates(g, c)) >= (p.n if isinstance(p.n, int) else 1) for p in picks), [may])
+                        pre.append(may)
                 if isinstance(ab, PlayPermission) and ab.perm == "variable_reduce":
                     pre += self._variable_reduce_code(it, ab)
                 if isinstance(ab, PlayPermission) and ab.perm == "free_with_cost":

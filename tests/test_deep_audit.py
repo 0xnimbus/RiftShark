@@ -5681,3 +5681,52 @@ def test_conscription_takes_a_bigger_unit_only_when_5_xp_were_spent(db):
     seen = []
     _drive(g, lambda d: False if d.kind == "yesno" and d.player == 0 else (seen.append(d.options) if d.kind == "choose" else None))
     assert not seen and g.objects[small].controller == 0 and g.objects[big].controller == 1 and g.players[0].xp == 5
+
+
+def _clear_own_board(g, p):
+    for uid, o in list(g.objects.items()):
+        if o.zone == "board" and o.controller == p and o.location and o.location[0] in ("base", "bf") \
+                and (g.is_unit(uid) or o.defn.type == "gear"):
+            g._to_zone(o, "trash")
+
+
+def test_spirit_of_the_forge_gets_the_returned_gears_energy_cost(db):
+    """Spirit of the Forge: "You may return a friendly gear to its owner's hand as an additional cost to play me. When
+    you play me, if you paid the additional cost, ready me and give me +[M] this turn equal to the Energy cost of the gear
+    you returned." Returning Hunting Blind ([4]) makes it a ready 8 [M] unit; with no gear the cost isn't offered."""
+    for with_gear in (True, False):
+        g = _fresh(db, "kennen_tempest")
+        _clear_own_board(g, 0)
+        hb = put(g, db, 0, "Hunting Blind", ("base", 0)) if with_gear else None
+        sf = give(g, 0, "Spirit of the Forge", db)
+        _set_runes(g, db, 0, [("mind", False)] * 7)
+        g.restruct()
+        d = g.run()
+        g.choose(next(o for o in d.options if o[:2] == ("play", sf)))
+        asked = []
+        _drive(g, lambda d: (asked.append(1) or True) if d.kind == "yesno" and d.player == 0 else None)
+        o = g.objects[sf]
+        assert o.zone == "board" and bool(asked) == with_gear
+        if with_gear:
+            assert g.objects[hb].zone == "hand"
+            assert (o.exhausted, g.chars(sf).might) == (False, 8)
+        else:
+            assert (o.exhausted, g.chars(sf).might) == (True, 4)
+
+
+def test_optional_pick_cost_is_not_offered_or_paid_with_nothing_to_pick(db):
+    """Shimmering Swimmer (Rek'Sai list): "You may kill a friendly unit or gear as an additional cost to play me. When you
+    play me, if you paid the additional cost, deal 2 to a unit." With no friendly unit or gear on the board the cost was
+    offered, and yes counted as paid with nothing killed, so it dealt 2 for free. Now it isn't offered."""
+    g = _fresh(db, "kennen_tempest")
+    _clear_own_board(g, 0)
+    put(g, db, 1, "Forecaster", ("base", 1))
+    sw = give(g, 0, "Shimmering Swimmer", db)
+    _set_runes(g, db, 0, [("fury", False)] * 4)
+    g.restruct()
+    d = g.run()
+    g.choose(next(o for o in d.options if o[:2] == ("play", sw)))
+    asked = []
+    _drive(g, lambda d: (asked.append(d.kind) or True) if d.kind == "yesno" else None)
+    assert not asked and g.objects[sw].zone == "board" and g.objects[sw].damage == 0
+    assert not any(e.get("kind") == "deal" for e in g.events[-20:])

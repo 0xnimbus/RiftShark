@@ -3182,3 +3182,23 @@ def conscription(defn):
     return {"abilities": add_cost + [SpellEffect([O.Choose(Sel("unit", side="enemy", where="battlefield", pred=legal), out="t"),
                                        O.TakeControl(t), O.Exhaust(t), O.Recall(t)], label=defn.name, source_text=defn.text)],
             "replace": False}
+
+
+@script("Spirit of the Forge")
+def spirit_of_the_forge(defn):
+    # You may return a friendly gear to its owner's hand as an additional cost to play me.
+    #   The gear is picked as the cost is paid (a cost, not a target, CR 355.10.c); its Energy cost (as the card in hand,
+    #   its printed cost) is kept in the play's `paid` record, which the play trigger reads.
+    # When you play me, if you paid the additional cost, ready me and give me +[M] this turn equal to the Energy cost of
+    # the gear you returned.
+    def note(g, c):
+        u = c.vars.get("__sfg")
+        if u in g.objects:
+            c.paid["forge_energy"] = g.objects[u].base_defn().energy or 0
+    cost = [O.Choose(Sel("gear", side="friendly"), out="__sfg", targeted=False, label="return a friendly gear"),
+            O.Do(note), O.ToHand(Ref("__sfg"))]
+    me = Ref("self")
+    return [PlayPermission("additional_cost", value=(None, cost, False), label=defn.text.split("\n")[0]),
+            Triggered("play_self", [O.Ready(me), O.GiveMight(me, lambda g, c: c.paid.get("forge_energy", 0))],
+                      filt=lambda g, s, ev: bool((ev.get("paid") or {}).get("add")), label=defn.name,
+                      source_text=defn.text)]
