@@ -3162,3 +3162,23 @@ def atakhan(defn):
     pick.at_resolution = True
     return {"abilities": [Triggered("attack_self", [pick, O.Kill(lambda g, c: [c.vars["__k"]] if c.vars.get("__k") else [])],
                                     label=defn.name, source_text=defn.text)], "replace": False}
+
+
+@script("Conscription")
+def conscription(defn):
+    # You may spend 5 XP as an additional cost to play this.  (auto-scripted, decided before the targets)
+    # Choose an enemy unit at a battlefield with 3 [M] or less. If you paid the additional cost, choose any enemy unit at
+    # a battlefield instead. Take control of it, exhaust it, and recall it.
+    #   The unit is a target chosen as the spell is played, after the additional cost is decided (CR 357, 355.5). For
+    #   legality before then (`__addq` not asked yet), a bigger unit counts while the caster has 5 XP, so the spell is
+    #   playable when only the paid mode has a target. The Might limit is checked again as it resolves (CR 359.3.e).
+    def legal(g, c, u):
+        if g.chars(u).might <= 3 or c.paid.get("add"):
+            return True
+        return "__addq" not in c.vars and g.players[c.controller].xp >= 5
+    from .auto_grammar import script_line
+    t = Ref("t")
+    add_cost = script_line(defn, defn.text.split("\n")[0])
+    return {"abilities": add_cost + [SpellEffect([O.Choose(Sel("unit", side="enemy", where="battlefield", pred=legal), out="t"),
+                                       O.TakeControl(t), O.Exhaust(t), O.Recall(t)], label=defn.name, source_text=defn.text)],
+            "replace": False}

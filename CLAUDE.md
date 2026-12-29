@@ -844,6 +844,13 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   355.10.f, picked as they resolve): Safety Inspector (each player kills one of their units, the controller not if the
   cost was paid; killed together) and Atakhan ("When I attack, the defender must kill one of their units here").
   None is in an active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  15:20: Conscription was unscripted: "You may spend 5 XP as an additional cost. Choose an enemy unit at a battlefield with
+  3 [M] or less. If you paid the additional cost, choose any enemy unit at a battlefield instead. Take control of it,
+  exhaust it, and recall it" (cards_common.py). The cost is decided before the target (CR 357, 355.5), so the target's
+  Might limit reads `ctx.paid`; for legality before then (`__addq` not yet asked) a bigger unit counts while the caster
+  has 5 XP. The script keeps the auto additional-cost line via `auto_grammar.script_line` (a returned list replaces the
+  auto abilities). Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20
+  greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
