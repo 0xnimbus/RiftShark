@@ -5591,3 +5591,58 @@ def test_shard_of_undoing_first_beginning_phase_death_makes_each_opponent_kill_a
         assert all(g.objects[u].zone == "trash" for u in sprites)
         alive = [u for u in mine if g.objects[u].zone == "board"]
         assert len(alive) == (1 if shard else 2), (shard, [g.objects[u].zone for u in mine])
+
+
+def test_safety_inspector_each_player_kills_a_unit_unless_the_additional_cost_was_paid(db):
+    """Safety Inspector: "You may spend 3 XP as an additional cost to play me. When you play me, each player must kill one
+    of their units. If you paid my additional cost, you don't kill a unit this way." Unpaid: P0 kills its Forecaster and
+    P1 one of its two units. Paid (3 XP spent): P0 keeps its Forecaster, P1 still kills one. With 0 XP the additional
+    cost isn't offered (it was, and choosing it counted as paid without spending anything)."""
+    for paid in (False, True):
+        g = _fresh(db, "kennen_tempest")
+        fc = put(g, db, 0, "Forecaster", ("base", 0))
+        theirs = [put(g, db, 1, "Forecaster", ("base", 1)) for _ in range(2)]
+        si = give(g, 0, "Safety Inspector", db)
+        g.players[0].xp = 3 if paid else 0
+        _set_runes(g, db, 0, [("order", False)] * 6)
+        g.restruct()
+        d = g.run()
+        assert ("play", si, ("base", 0)) in d.options
+        g.choose(("play", si, ("base", 0)))
+        offered = []
+
+        def pick(d):
+            if d.kind == "yesno" and d.player == 0 and not offered:
+                offered.append(True)       # the additional cost is offered only with 3 XP
+                return paid
+            if d.kind == "choose" and fc in d.options:
+                return fc
+            return None
+        _drive(g, pick)
+        assert g.objects[si].zone == "board"
+        assert (g.objects[fc].zone == "board") == paid, (paid, g.objects[fc].zone)
+        assert sum(g.objects[u].zone == "board" for u in theirs) == 1
+        assert g.players[0].xp == 0 and bool(offered) == paid
+
+
+def test_atakhan_attack_makes_the_defender_kill_one_of_their_units_here(db):
+    """Atakhan: "When I attack, the defender must kill one of their units here." P1 has a unit at the attacked
+    battlefield and one in base: only the one here dies, killed by the trigger before combat damage."""
+    g = _fresh(db, "kennen_tempest")
+    at = put(g, db, 0, "Atakhan", ("base", 0))
+    here = put(g, db, 1, "Forecaster", ("bf", 0))
+    base = put(g, db, 1, "Forecaster", ("base", 1))
+    g.restruct()
+    d = g.run()
+    mv = next(o for o in d.options if o[0] == "move" and at in (o[1] if isinstance(o[1], (list, tuple)) else [o[1]])
+              and o[-1] == ("bf", 0))
+    g.choose(mv)
+    _drive(g)
+    assert g.objects[base].zone == "board"
+    assert g.objects[here].zone == "trash"
+    # killed by the trigger, before combat damage (Atakhan's 7 [M] would kill it in combat too)
+    i = next(i for i, e in enumerate(g.events) if e.get("kind") == "die" and e.get("uid") == here)
+    start = max(j for j, e in enumerate(g.events) if e.get("kind") == "event:combat_start")
+    end = next(j for j, e in enumerate(g.events) if j > start and e.get("kind") == "combat_result")
+    assert start < i < end
+    assert not any("damage" in str(e.get("kind")) for e in g.events[start:end])
