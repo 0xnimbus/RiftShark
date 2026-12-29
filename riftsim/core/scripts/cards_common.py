@@ -3128,3 +3128,37 @@ def shard_of_undoing(defn):
     pick.at_resolution = True
     return [Triggered(first_in_beginning, [pick, O.Kill(lambda g, c: [c.vars["__k"]] if c.vars.get("__k") else [])],
                       label=defn.name, source_text=defn.text)]
+
+
+@script("Safety Inspector")
+def safety_inspector(defn):
+    # You may spend 3 XP as an additional cost to play me.  (auto-scripted)
+    # When you play me, each player must kill one of their units. If you paid my additional cost, you don't kill a unit
+    # this way.
+    #   "Must" chooses nothing (CR 355.10.f): each player picks one of their own units as the trigger resolves, the
+    #   controller first, and the picked units die at the same time. Safety Inspector itself is on the board then and
+    #   can be the controller's pick.
+    mine = O.Choose(Sel("unit", side="friendly"), out="__k1", targeted=False, label="kill one of your units")
+    theirs = O.Choose(Sel("unit", side="enemy"), out="__k2", targeted=False, player="opponent",
+                      label="kill one of your units")
+    mine.at_resolution = theirs.at_resolution = True
+    eff = [O.If(lambda g, c: not c.paid.get("add"), [mine]), theirs,
+           O.Kill(lambda g, c: [u for u in (c.vars.get("__k1"), c.vars.get("__k2")) if u is not None])]
+    return {"abilities": [Triggered("play_self", eff, label=defn.name, source_text=defn.text)], "replace": False}
+
+
+@script("Atakhan")
+def atakhan(defn):
+    # You may kill a friendly unit as an additional cost to play me. If you do, I cost [1] less for each Energy it costs
+    # and [Order] less for each Power it costs.  [Ganking]  (auto-scripted / keyword)
+    # When I attack, the defender must kill one of their units here.
+    #   "Must" chooses nothing (CR 355.10.f): the defending player picks one of their units at Atakhan's battlefield as
+    #   the trigger resolves (none there, nothing dies).
+    def theirs_here(g, c, u):
+        o = g.objects.get(c.source)
+        return o is not None and o.location is not None and g.objects[u].location == o.location
+    pick = O.Choose(Sel("unit", side="enemy", pred=theirs_here), out="__k", targeted=False, player="opponent",
+                    label="kill one of your units here")
+    pick.at_resolution = True
+    return {"abilities": [Triggered("attack_self", [pick, O.Kill(lambda g, c: [c.vars["__k"]] if c.vars.get("__k") else [])],
+                                    label=defn.name, source_text=defn.text)], "replace": False}

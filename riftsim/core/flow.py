@@ -11,7 +11,7 @@ import itertools
 from .abilities import Activated, PlayPermission, Static, CHOSEN_ENERGY_LESS
 from .objects import ChainItem
 from .vm import Context, Decision, Frame, Instr, Ref, compile_effect, relocate, run_vm, resume_vm, val, _copy_containers
-from .ops import Choose, ChooseMode, May, SetVar, Do, PayResources, ChooseFromList, Exhaust, Recycle
+from .ops import Choose, ChooseMode, May, SetVar, Do, PayResources, ChooseFromList, Exhaust, Recycle, SpendXP
 from .selectors import Sel
 from .payment import plan_label
 from . import payment
@@ -1369,9 +1369,13 @@ class FlowMixin:
                         pass                      # paid with the rest of the cost in _FinalizeCosts (CR 357)
                     elif mandatory:
                         pre += list(ins) + [SetVar("__add", True), Do(lambda g, c: c.paid.__setitem__("add", True))]
+                    elif any(isinstance(i, SpendXP) and self.players[it.controller].xp < (i.n if isinstance(i.n, int) else 0)
+                             for i in ins):
+                        pass                      # "you may spend N XP": not offered without N XP (CR 357, 105.4)
                     else:
-                        # non-resource costs (exhaust a unit, spend a buff) set __addok False when they could not be done
-                        outs = [i.out for i in ins if isinstance(i, PayResources)]
+                        # non-resource costs (exhaust a unit, spend a buff) set __addok False when they could not be done;
+                        # SpendXP reports in its out var whether the XP was spent
+                        outs = [i.out for i in ins if isinstance(i, (PayResources, SpendXP))]
                         pre.append(May([SetVar("__optional_cost", True)] + list(ins) + [SetVar("__optional_cost", False),
                                         Do(lambda g, c, outs=tuple(outs): c.paid.__setitem__(
                                             "add", all(c.vars.get(o) for o in outs) and c.vars.get("__addok", True)))],

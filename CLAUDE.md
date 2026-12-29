@@ -838,6 +838,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   (turn_memo `first_unit_die_batch_beginning`; [Temporary] and hold-trigger deaths in the Scoring Step count, CR 383.1.b,
   315.2.b); "must" chooses nothing (CR 355.10.f), each opponent picks as it resolves (cards_common.py). Not in any active
   list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  10:20: "You may spend N XP as an additional cost" (Safety Inspector, Conscription, Poppy, Defender of the Meek) was
+  offered with too little XP, and saying yes counted as paid though nothing was spent (Poppy then cost [3] less for
+  free): `flow._finalize` now offers it only with N XP and reads SpendXP's result. Scripted the "must kill" lines (CR
+  355.10.f, picked as they resolve): Safety Inspector (each player kills one of their units, the controller not if the
+  cost was paid; killed together) and Atakhan ("When I attack, the defender must kill one of their units here").
+  None is in an active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
