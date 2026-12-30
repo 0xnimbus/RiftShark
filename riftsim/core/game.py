@@ -2061,7 +2061,11 @@ class Game(flow.FlowMixin):
     def _ask_optional_replacement(self, u, ev, ctx):
         """Keep u on the board and push a frame that asks the replacement's controller (runs before anything else)."""
         src = ev["deferred"][0]
-        c = Context(self.objects[src].controller, src, here=self.objects[src].place)
+        ab = self._optional_replacement_ability(ev["deferred"])
+        who = self.objects[src].controller
+        if ab is not None and ab.decider is not None:
+            who = ab.decider(self, src, ev)
+        c = Context(who, src, here=self.objects[src].place)
         c.vars["__orep"] = {"uid": u, "ev": ev, "ctx_controller": ctx.controller if ctx is not None else None,
                             "ctx_source": ctx.source if ctx is not None else None}
         self.vm_frames.append(Frame([_OptionalReplacementStep()], c))

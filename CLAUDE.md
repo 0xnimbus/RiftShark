@@ -858,6 +858,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   Spirit of the Forge scripted (cards_common.py: the returned gear's printed Energy cost goes in the play's `paid`
   record, the play trigger readies it and gives that much +[M]). One smoke game and one fingerprint game (Rek'Sai vs
   Ornn) change; rules_audit (2x40 random + 2x20 greedy) clean. Round-robins before this overrate Rek'Sai slightly.
+  2026-12-30 00:20: Altar of Blood was unscripted: "If a unit here would die during combat, its controller may pay
+  [A][A][A] to heal it, exhaust it, and recall it instead" is an optional die replacement decided by the dying unit's
+  controller, not the battlefield's (new `Replacement(decider=)`, read by `Game._ask_optional_replacement`); deaths
+  there outside combat are not offered. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit
+  (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

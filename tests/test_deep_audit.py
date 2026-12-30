@@ -5730,3 +5730,42 @@ def test_optional_pick_cost_is_not_offered_or_paid_with_nothing_to_pick(db):
     _drive(g, lambda d: (asked.append(d.kind) or True) if d.kind == "yesno" else None)
     assert not asked and g.objects[sw].zone == "board" and g.objects[sw].damage == 0
     assert not any(e.get("kind") == "deal" for e in g.events[-20:])
+
+
+def test_altar_of_blood_lets_each_dying_units_controller_pay_to_recall_it_in_combat(db):
+    """Altar of Blood: "If a unit here would die during combat, its controller may pay [A][A][A] to heal it, exhaust it,
+    and recall it instead." Two 2 [M] Forecasters trade at the Altar: each controller (not the battlefield's, which has
+    none) is asked for their own unit; P0 pays and keeps a healed, exhausted Forecaster in base, P1 declines. A unit
+    dying there outside combat isn't offered the replacement."""
+    g = _fresh(db, "kennen_tempest")
+    g.objects[g.battlefields[0].uid].defn = _card(db, "Altar of Blood")
+    _clear_own_board(g, 0)
+    mine = put(g, db, 0, "Forecaster", ("base", 0))
+    theirs = put(g, db, 1, "Forecaster", ("bf", 0))
+    _set_runes(g, db, 0, [("chaos", False)] * 3)
+    _set_runes(g, db, 1, [("calm", False)] * 3)
+    g.restruct()
+    d = g.run()
+    mv = next(o for o in d.options if o[0] == "move" and mine in (o[1] if isinstance(o[1], (list, tuple)) else [o[1]])
+              and o[-1] == ("bf", 0))
+    g.choose(mv)
+    asked = []
+
+    def pick(d):
+        if d.kind == "optional_replacement":
+            asked.append((d.player, d.info["uid"]))
+            return d.options[1] if d.player == 0 else "decline"
+        return None
+    _drive(g, pick)
+    assert sorted(asked) == [(0, mine), (1, theirs)]
+    o = g.objects[mine]
+    assert (o.zone, o.location, o.exhausted, o.damage) == ("board", ("base", 0), True, 0)
+    assert g.objects[theirs].zone == "trash"
+    assert all(g.objects[r].exhausted for r in g.players[0].runes)
+    assert not any(g.objects[r].exhausted for r in g.players[1].runes)
+    # outside combat: no offer, the unit dies
+    other = put(g, db, 1, "Forecaster", ("bf", 0))
+    g.restruct()
+    assert g.combat is None
+    g.do_kill([other], None)
+    assert g.objects[other].zone == "trash"

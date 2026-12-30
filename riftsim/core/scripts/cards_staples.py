@@ -2251,3 +2251,41 @@ def demacian_standard(defn):
                                     targets=[O.Choose(Sel("unit", pred=among), out="t")],
                                     label="give an attacking unit +2", source_text=defn.text)],
             "replace": False}
+
+
+@script("Altar of Blood")
+def altar_of_blood(defn):
+    # If a unit here would die during combat, its controller may pay [A][A][A] to heal it, exhaust it, and recall it
+    # instead. An optional replacement (CR 369-372) decided by the dying unit's controller, not the battlefield's
+    # (`Replacement.decider`); each option is one distinct way to pay three Power of any domain, paid as it applies.
+    from .. import payment
+
+    def purpose(g, s):
+        return {"kind": "ability", "types": {"battlefield"}, "uid": s}
+
+    def applies(g, s, ev):
+        o = g.objects.get(ev.get("uid"))
+        return (not ev.get("replaced_with") and ev.get("in_combat") and o is not None and o.zone == "board"
+                and "unit" in g.chars(ev["uid"]).types and ev.get("loc") == g.objects[s].place)
+
+    def decider(g, s, ev):
+        return g.objects[ev["uid"]].controller
+
+    def options(g, s, ev):
+        seen, out = set(), []
+        for pl in g.payment_plans(decider(g, s, ev), 0, ["any"] * 3, purpose=purpose(g, s)):
+            if pl not in seen:
+                seen.add(pl)
+                out.append(pl)
+        return out
+
+    def option_label(g, s, plan):
+        return "pay [A][A][A] to recall it (" + payment.plan_label(g, plan) + ")"
+
+    def replace(g, s, ev, plan):
+        g.apply_payment(decider(g, s, ev), plan, None, purpose=purpose(g, s))
+        return dict(ev, replaced_with="recall", exhaust=True)
+
+    return [Replacement("die", applies, replace, optional=True, options=options, option_label=option_label,
+                        decider=decider, label="Altar of Blood: pay [A][A][A] to heal, exhaust and recall it instead",
+                        source_text=defn.text)]
