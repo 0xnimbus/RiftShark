@@ -863,6 +863,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   controller, not the battlefield's (new `Replacement(decider=)`, read by `Game._ask_optional_replacement`); deaths
   there outside combat are not offered. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit
   (2x40 random + 2x20 greedy) clean.
+  05:20: Cursed Sarcophagus had only "banish all units from your trash" (partial): "[T]: Play a unit banished with this.
+  (You must pay its costs.)" now works (cards_staples.py). "Banished with this" is the set this object banished, kept with
+  each card's entry stamp (CR 124); the unit is a target (CR 355.10.a) chosen as the ability goes on the chain, only
+  playable units are picks. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40
+  random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

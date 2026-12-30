@@ -5769,3 +5769,50 @@ def test_altar_of_blood_lets_each_dying_units_controller_pay_to_recall_it_in_com
     assert g.combat is None
     g.do_kill([other], None)
     assert g.objects[other].zone == "trash"
+
+
+def test_cursed_sarcophagus_banishes_trash_units_and_plays_them_paying_costs(db):
+    """Cursed Sarcophagus: "When you play this, banish all units from your trash. [T]: Play a unit banished with this.
+    (You must pay its costs.)" Its play trigger banishes P0's two trash units (not the spell there); [T] plays one of
+    them, paying its [2]; a unit that reaches the banishment another way or the trash later is never a pick, and with
+    no rune left to pay the ability isn't offered."""
+    g = _fresh(db, "kennen_tempest")
+    _clear_own_board(g, 0)
+    for u in list(g.players[0].trash):
+        g._to_zone(g.objects[u], "deck")
+    a, b = give(g, 0, "Forecaster", db), give(g, 0, "Forecaster", db)
+    sp = give(g, 0, "Conscription", db)
+    for u in (a, b, sp):
+        g._to_zone(g.objects[u], "trash")
+    other = give(g, 0, "Forecaster", db)
+    g._to_zone(g.objects[other], "banish")
+    sar = give(g, 0, "Cursed Sarcophagus", db)
+    _set_runes(g, db, 0, [("chaos", False)] * 6)
+    g.restruct()
+    assert ("play", sar, ("base", 0)) in g.run().options
+    g.choose(("play", sar, ("base", 0)))
+    _drive(g, stop=lambda d: d.player == 0 and d.kind == "action" and not g.chain)
+    assert g.objects[sar].zone == "board"
+    assert (g.objects[a].zone, g.objects[b].zone, g.objects[sp].zone) == ("banish", "banish", "trash")
+    late = give(g, 0, "Forecaster", db)
+    g._to_zone(g.objects[late], "trash")
+    g.restruct()
+    d = g.run()
+    act = [o for o in d.options if o[0] == "activate" and o[1] == sar]
+    assert act
+    g.choose(act[0])
+    picks = []
+
+    def pick(d):
+        if d.kind == "choose" and d.player == 0:
+            picks.append(set(d.options))
+            return a if a in d.options else None
+        return None
+    _drive(g, pick, stop=lambda d: d.player == 0 and d.kind == "action" and not g.chain)
+    assert picks and picks[0] == {a, b}
+    assert g.objects[a].zone == "board" and g.objects[b].zone == "banish"
+    assert sum(1 for r in g.players[0].runes if not g.objects[r].exhausted) == 0
+    # the Sarcophagus is exhausted; readied with no runes left, b can't be paid for
+    g.objects[sar].exhausted = False
+    g.bump()
+    assert not [o for o in g.run().options if o[0] == "activate" and o[1] == sar]

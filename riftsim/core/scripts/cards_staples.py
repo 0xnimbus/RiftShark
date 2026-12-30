@@ -2289,3 +2289,40 @@ def altar_of_blood(defn):
     return [Replacement("die", applies, replace, optional=True, options=options, option_label=option_label,
                         decider=decider, label="Altar of Blood: pay [A][A][A] to heal, exhaust and recall it instead",
                         source_text=defn.text)]
+
+
+@script("Cursed Sarcophagus")
+def cursed_sarcophagus(defn):
+    # When you play this, banish all units from your trash.
+    # [T]: Play a unit banished with this. (You must pay its costs.)
+    # "Banished with this" are the cards this object banished, still the same objects in the banishment (CR 124: a
+    # card that left and came back is a new object). A banished card is public and named in the text, so the unit is a
+    # target (CR 355.10.a), chosen as the ability goes on the chain; only units that can be played are picks, so the
+    # ability can't be activated without one (CR 355.8).
+    def banish_all(g, c):
+        src = g.objects.get(c.source)
+        us = [u for u in g.players[c.controller].trash if "unit" in g.objects[u].base_defn().types]
+        if not us:
+            return
+        g.do_banish(us, c)
+        if src is not None and src.zone == "board":
+            rec = src.temp.setdefault("banished_with", {})
+            for u in us:
+                o = g.objects[u]
+                if o.zone == "banish":
+                    rec[u] = o.entered_stamp
+
+    def banished_with(g, c, u):
+        src = g.objects.get(c.source)
+        o = g.objects[u]
+        return (src is not None and src.temp.get("banished_with", {}).get(u) == o.entered_stamp and o.zone == "banish"
+                and g.can_limited_play(c.controller, u, c))
+
+    units = Sel("unit", zone="banish", pred=banished_with)
+    return {"abilities": [
+        Triggered("play_self", [O.Do(banish_all, label="banish all units from your trash")],
+                  label="Cursed Sarcophagus: banish all units from your trash", source_text=defn.text),
+        Activated({"energy": 0, "exhaust": True}, [O.Choose(units, out="t", label="play a unit banished with this"),
+                                                    O.PlayCard(Ref("t"))],
+                  label="Cursed Sarcophagus: [T]: play a unit banished with this", source_text=defn.text)],
+        "replace": True}
