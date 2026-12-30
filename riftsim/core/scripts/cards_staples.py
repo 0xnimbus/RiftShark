@@ -2422,3 +2422,44 @@ def unlicensed_armory(defn):
     return [Activated({"energy": 0, "power": [], "exhaust": True, "discard": 1},
                       [O.Choose(Sel("unit", side="friendly"), out="t", label="choose a friendly unit"), O.Do(grant)],
                       label="Unlicensed Armory: Discard 1, [T]: choose a friendly unit", source_text=defn.text)]
+
+
+@script("Kato the Arm")
+def kato_the_arm(defn):
+    # Errata: "[Deflect] When I move to a battlefield, give another friendly unit my keywords and +[M] equal to my Might
+    # this turn."
+    # The other friendly unit is a target chosen as the trigger goes on the chain (CR 355.10). Kato's keywords and Might
+    # are read as it resolves (with their values: [Assault 2], [Shield] stack, CR 801.3.a.1); if Kato has left the board
+    # by then, the last known ones (kept as the trigger is finalized) are used. Keyword abilities with their own text
+    # (Deathknell, Legion, Level ...) give the keyword, not that text; statuses (Mighty) are not keywords (CR 709).
+    from .auto_grammar import KEYWORD_NAMES
+    kws_ok = KEYWORD_NAMES - {"mighty"}
+
+    def snap(g, s):
+        ch = g.chars(s)
+        kws = {k: v for k, v in ch.keywords.items() if k in kws_ok and v not in (None, False, 0)}
+        return kws, max(0, ch.might or 0)
+
+    def remember(g, c):
+        o = g.objects.get(c.source)
+        if o is not None and o.zone == "board":
+            c.vars["__kato"] = (o.entered_stamp, snap(g, c.source))
+
+    def give(g, c):
+        t = c.vars.get("t")
+        if t not in g.objects or g.objects[t].zone != "board":
+            return
+        stamp, info = c.vars.get("__kato", (None, ({}, 0)))
+        o = g.objects.get(c.source)
+        if o is not None and o.zone == "board" and o.entered_stamp == stamp:
+            info = snap(g, c.source)
+        kws, might = info
+        for k, v in kws.items():
+            g.add_mod(t, "keyword", (k, v), duration="turn", source=c.source)
+        if might:
+            g.add_mod(t, "might", might, duration="turn", source=c.source)
+
+    return [Triggered("move_self_to_bf", [O.Do(give)],
+                      targets=[O.Choose(Sel("unit", side="friendly", other=True), out="t",
+                                        label="another friendly unit"), O.Do(remember)],
+                      label="Kato the Arm: give another friendly unit my keywords and Might", source_text=defn.text)]

@@ -5907,3 +5907,40 @@ def test_unlicensed_armory_lets_the_chosen_unit_be_recalled_once_for_fury(db):
         g.dirty, g.pending = True, None
         _drive(g, pick)
         assert asked == [0] and g.objects[u].zone == "trash"
+
+
+def test_kato_the_arm_gives_another_friendly_unit_his_keywords_and_might(db):
+    """Kato the Arm (errata): "[Deflect] When I move to a battlefield, give another friendly unit my keywords and +[M]
+    equal to my Might this turn." Kato, given [Assault 2] and +1 [M] this turn, moves to a battlefield: the other
+    friendly unit is a target (Kato can't be picked) and gets [Deflect], [Assault 2] and +Kato's Might until the end of
+    the turn."""
+    g = _fresh(db, "kennen_tempest")
+    _clear_own_board(g, 0)
+    _clear_own_board(g, 1)
+    kato = put(g, db, 0, "Kato the Arm", ("base", 0))
+    ally = put(g, db, 0, "Forecaster", ("base", 0))
+    other = put(g, db, 0, "Forecaster", ("base", 0))
+    g.restruct()
+    g.add_mod(kato, "keyword", ("assault", 2), duration="turn")
+    g.add_mod(kato, "might", 1, duration="turn")
+    km = g.chars(kato).might
+    am = g.chars(ally).might
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "move" and o[1] == (kato,) and o[2] == ("bf", 0)))
+    seen = []
+
+    def pick(d):
+        if d.kind == "choose" and ally in d.options:
+            seen.append(list(d.options))
+            return ally
+        return None
+    _drive(g, pick)
+    assert seen and sorted(seen[0]) == sorted([ally, other])
+    assert g.chars(other).might == am and g.chars(other).kw("assault") == 0
+    ch = g.chars(ally)
+    assert ch.might == am + km
+    assert ch.kw("deflect") == 1 and ch.kw("assault") == 2
+    _drive(g, lambda d: ("end_turn",) if ("end_turn",) in d.options and not g.chain else None,
+           stop=lambda d: g.turn_player == 1)
+    ch = g.chars(ally)
+    assert ch.might == am and ch.kw("deflect") == 0 and ch.kw("assault") == 0
