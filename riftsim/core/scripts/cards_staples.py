@@ -2326,3 +2326,51 @@ def cursed_sarcophagus(defn):
                                                     O.PlayCard(Ref("t"))],
                   label="Cursed Sarcophagus: [T]: play a unit banished with this", source_text=defn.text)],
         "replace": True}
+
+
+@script("Dockside Lock-Up")
+def dockside_lock_up(defn):
+    # [Deploy]  (the keyword adds "play only to a battlefield" and "When an opponent holds here, kill this")
+    # When you play this, banish a unit here.
+    # When you hold here, kill this to play the banished card, ignoring its cost. (Tokens aren't cards.)
+    # The unit here is a target (CR 355.10), chosen as the play trigger goes on the chain. "The banished card" is the one
+    # this object banished, still the same object in the banishment (CR 124); a token banished stops existing, so there is
+    # nothing to play. "Kill this to ..." is the hold trigger's base cost, paid as it is finalized (CR 383.3.b): with
+    # nothing to play it is still paid (the effect then does nothing). The Lock-Up's controller plays the card, wherever
+    # a unit of theirs may be played (CR 355.2), so an opponent's unit comes back under their control.
+    from ..targeting import TriggerBaseCost
+
+    def banish_it(g, c):
+        u = c.vars.get("t")
+        src = g.objects.get(c.source)
+        o = g.objects.get(u)
+        if o is None or o.zone != "board":
+            return
+        g.do_banish([u], c)
+        o = g.objects.get(u)
+        if src is not None and src.zone == "board" and o is not None and o.zone == "banish":
+            src.temp["locked"] = (u, o.entered_stamp)
+
+    def locked(g, c):
+        src = g.objects.get(c.source)
+        rec = (src.temp.get("locked") if src is not None else None) or c.vars.get("__locked")
+        if not rec:
+            return None
+        u, st = rec
+        o = g.objects.get(u)
+        return u if o is not None and o.zone == "banish" and o.entered_stamp == st else None
+
+    def remember(g, c):
+        src = g.objects.get(c.source)
+        c.vars["__locked"] = src.temp.get("locked") if src is not None else None
+
+    units_here = Sel("unit", where="here")
+    return {"abilities": [
+        Triggered("play_self", [O.Choose(units_here, out="t", label="banish a unit here"), O.Do(banish_it, label="banish it")],
+                  label="Dockside Lock-Up: banish a unit here", source_text=defn.text),
+        Triggered("you_hold_here", [O.PlayCard(lambda g, c: locked(g, c), ignore="all")], targets=[
+            TriggerBaseCost(lambda g, c: g.objects[c.source].zone == "board"),
+            O.Do(remember),
+            O.Kill(Ref("self")),
+        ], label="Dockside Lock-Up: kill this to play the banished card", source_text=defn.text),
+    ], "replace": True}

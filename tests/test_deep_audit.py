@@ -5816,3 +5816,49 @@ def test_cursed_sarcophagus_banishes_trash_units_and_plays_them_paying_costs(db)
     g.objects[sar].exhausted = False
     g.bump()
     assert not [o for o in g.run().options if o[0] == "activate" and o[1] == sar]
+
+
+def test_dockside_lock_up_banishes_a_unit_here_and_plays_it_when_you_hold(db):
+    """Dockside Lock-Up: "[Deploy] When you play this, banish a unit here. When you hold here, kill this to play the
+    banished card, ignoring its cost. (Tokens aren't cards.)" Deployed to P0's battlefield, it banishes a chosen unit
+    there; at P0's next hold it dies and P0 plays that card for free. A banished token leaves nothing to play, but the
+    Lock-Up is still killed as the cost."""
+    for token in (False, True):
+        g = _fresh(db, "kennen_tempest")
+        _clear_own_board(g, 0)
+        bf = g.battlefields[0]
+        bf.controller = 0
+        keep = put(g, db, 0, "Forecaster", ("bf", 0))
+        if token:
+            g.play_token(0, "Recruit", ("bf", 0)) if hasattr(g, "play_token") else None
+            victim = next(u for u, o in g.objects.items() if o.zone == "board" and o.defn.is_token
+                          and o.location == ("bf", 0))
+        else:
+            victim = put(g, db, 0, "Momentary Companion", ("bf", 0))
+        lock = give(g, 0, "Dockside Lock-Up", db)
+        _set_runes(g, db, 0, [("order", False)] * 8)
+        g.restruct()
+        d = g.run()
+        assert ("play", lock, ("bf", 0)) in d.options
+        g.choose(("play", lock, ("bf", 0)))
+        picks = []
+
+        def pick(d):
+            if d.kind == "choose" and d.player == 0 and victim in d.options:
+                picks.append(set(d.options))
+                return victim
+            if d.kind == "choose_location" and d.player == 0:
+                return ("base", 0)
+            return None
+        _drive(g, pick, stop=lambda d: d.player == 0 and d.kind == "action" and not g.chain and g.combat is None
+               and g.showdown is None)
+        assert picks and {keep, victim} <= picks[0]
+        assert g.objects[lock].zone == "board" and g.objects[keep].zone == "board"
+        assert g.objects[victim].zone == ("gone" if token else "banish") or (token and g.objects[victim].zone is None)
+        g.choose(("end_turn",))
+        _drive(g, lambda d: pick(d) or (("end_turn",) if ("end_turn",) in d.options and not g.chain else None),
+               stop=lambda d: g.turn_player == 0 and g.phase == "main" and d.kind == "action" and not g.chain)
+        assert g.objects[lock].zone == "trash"
+        if not token:
+            o = g.objects[victim]
+            assert (o.zone, o.controller, o.location) == ("board", 0, ("base", 0))
