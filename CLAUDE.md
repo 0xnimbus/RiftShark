@@ -868,6 +868,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   each card's entry stamp (CR 124); the unit is a target (CR 355.10.a) chosen as the ability goes on the chain, only
   playable units are picks. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40
   random + 2x20 greedy) clean.
+  10:20: Dockside Lock-Up had only [Deploy] and its first line (partial): "When you hold here, kill this to play the
+  banished card, ignoring its cost" now works (cards_staples.py). The unit here is a target chosen as the play trigger
+  goes on the chain; "the banished card" is the one this object banished, same object (CR 124; a banished token is gone,
+  so nothing is played); "kill this" is the hold trigger's base cost (CR 383.3.b, `TriggerBaseCost`); the Lock-Up's
+  controller plays the card. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40
+  random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
