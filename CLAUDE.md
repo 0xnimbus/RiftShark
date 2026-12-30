@@ -879,6 +879,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   replacement for the turn (a granted `Replacement` mod, used up when applied); the unit's controller decides and pays
   the Fury Power as it dies. Not in any active list; three smoke games change (random decks with it), fingerprint 6/6
   identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  20:20: Kato the Arm was unscripted (errata: "When I move to a battlefield, give another friendly unit my keywords and +[M]
+  equal to my Might this turn"): the other friendly unit is a target chosen as the trigger goes on the chain; Kato's
+  keywords (with values) and Might are read as it resolves, or the last known ones if he left the board. Not in any
+  active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
