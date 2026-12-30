@@ -2374,3 +2374,51 @@ def dockside_lock_up(defn):
             O.Kill(Ref("self")),
         ], label="Dockside Lock-Up: kill this to play the banished card", source_text=defn.text),
     ], "replace": True}
+
+
+@script("Unlicensed Armory")
+def unlicensed_armory(defn):
+    # Errata: "Discard 1, [E]: Choose a friendly unit. The next time it would die this turn, you may pay [C] to heal it,
+    # exhaust it, and recall it instead." ([C] is the card's domain, Fury.)
+    # The unit is a target (CR 355.10), chosen as the ability is activated. The effect is an optional die replacement
+    # (CR 369-372) given to that unit for the turn; its controller decides and pays one Fury power as it applies, and
+    # applying it uses it up (a declined one goes with the dying unit). A recall replacing a death heals it.
+    from .. import payment
+
+    def purpose(g, s):
+        return {"kind": "ability", "types": {"gear"}, "uid": s}
+
+    def make():
+        def applies(g, s, ev):
+            return ev.get("uid") == s and not ev.get("replaced_with")
+
+        def options(g, s, ev):
+            seen, out = set(), []
+            for pl in g.payment_plans(g.objects[s].controller, 0, ["fury"], purpose=purpose(g, s)):
+                if pl not in seen:
+                    seen.add(pl)
+                    out.append(pl)
+            return out
+
+        def option_label(g, s, plan):
+            return "pay [Fury] to recall it exhausted (" + payment.plan_label(g, plan) + ")"
+
+        def replace(g, s, ev, plan):
+            g.apply_payment(g.objects[s].controller, plan, None, purpose=purpose(g, s))
+            o = g.objects[s]
+            o.mods = [m for m in o.mods if m.value is not ab]
+            g.restruct()
+            return dict(ev, replaced_with="recall", exhaust=True)
+
+        ab = Replacement("die", applies, replace, optional=True, options=options, option_label=option_label,
+                         label="Unlicensed Armory: pay [Fury] to recall it exhausted instead", source_text=defn.text)
+        return ab
+
+    def grant(g, c):
+        u = c.vars.get("t")
+        if u in g.objects and g.objects[u].zone == "board":
+            g.add_mod(u, "ability", make(), duration="turn", source=c.source)
+
+    return [Activated({"energy": 0, "power": [], "exhaust": True, "discard": 1},
+                      [O.Choose(Sel("unit", side="friendly"), out="t", label="choose a friendly unit"), O.Do(grant)],
+                      label="Unlicensed Armory: Discard 1, [T]: choose a friendly unit", source_text=defn.text)]

@@ -5862,3 +5862,48 @@ def test_dockside_lock_up_banishes_a_unit_here_and_plays_it_when_you_hold(db):
         if not token:
             o = g.objects[victim]
             assert (o.zone, o.controller, o.location) == ("board", 0, ("base", 0))
+
+
+def test_unlicensed_armory_lets_the_chosen_unit_be_recalled_once_for_fury(db):
+    """Unlicensed Armory: "Discard 1, [T]: Choose a friendly unit. The next time it dies this turn, you may pay [Fury] to
+    recall it exhausted instead." The chosen Forecaster at a battlefield is killed: its controller pays one Fury (recycling its
+    rune) and it is recalled exhausted and healed; killed again the same turn it dies (the effect was used up). Without Fury to
+    pay, nothing is offered."""
+    for fury in (True, False):
+        g = _fresh(db, "kennen_tempest")
+        _clear_own_board(g, 0)
+        arm = put(g, db, 0, "Unlicensed Armory", ("base", 0))
+        u = put(g, db, 0, "Forecaster", ("bf", 0))
+        give(g, 0, "Conscription", db)
+        _set_runes(g, db, 0, [("fury" if fury else "calm", False)])
+        g.restruct()
+        hand = len(g.players[0].hand)
+        d = g.run()
+        act = [o for o in d.options if o[0] == "activate" and o[1] == arm]
+        assert act
+        g.choose(act[0])
+        _drive(g, lambda d: u if d.kind == "choose" and u in d.options else
+               (d.options[0] if d.kind == "choose" and d.player == 0 else None))
+        assert len(g.players[0].hand) == hand - 1 and g.objects[arm].exhausted
+        g.objects[u].damage = 9
+        g.dirty, g.pending = True, None
+        asked = []
+
+        def pick(d):
+            if d.kind == "optional_replacement":
+                asked.append(d.player)
+                return d.options[1]
+            return None
+        _drive(g, pick)
+        o = g.objects[u]
+        if not fury:
+            assert not asked and o.zone == "trash"
+            continue
+        assert asked == [0]
+        assert (o.zone, o.location, o.exhausted, o.damage) == ("board", ("base", 0), True, 0)
+        assert not g.players[0].runes                      # the Fury rune was recycled for its Power
+        _set_runes(g, db, 0, [("fury", False)])
+        g.objects[u].damage = 9
+        g.dirty, g.pending = True, None
+        _drive(g, pick)
+        assert asked == [0] and g.objects[u].zone == "trash"
