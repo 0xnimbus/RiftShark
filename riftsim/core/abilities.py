@@ -399,12 +399,14 @@ class Replacement(Ability):
     `replace(g, src, ev, choice)` returns the new event. `game.do_kill` keeps the unit on the board and pushes a
     decision frame (game._OptionalReplacementStep); declining lets the death go on through the other replacements.
     `single_use=True`: the replacement can be applied to one event only (Zhonya's Hourglass kills itself). When it
-    could replace more than one simultaneous death, its controller picks which (CR 373, game._ReplacementOrderStep)."""
+    could replace more than one simultaneous death, its controller picks which (CR 373, game._ReplacementOrderStep).
+    `decider`: callable(g, src, ev) -> player who decides an optional one, when the text names someone other than the
+    source's controller (Altar of Blood: "its controller may pay ..."); `options` then lists that player's choices."""
     kind = "replacement"
-    __slots__ = ("event", "applies", "replace", "once_per_turn", "optional", "options", "option_label", "single_use")
+    __slots__ = ("event", "applies", "replace", "once_per_turn", "optional", "options", "option_label", "single_use", "decider")
 
     def __init__(self, event, applies, replace, once_per_turn=False, zone="board", cond=None, label="", source_text="", optional=False,
-                 options=None, option_label=None, single_use=False):
+                 options=None, option_label=None, single_use=False, decider=None):
         super().__init__(label, zone, cond, source_text)
         if optional and (event != "die" or options is None):
             raise NotImplementedError("optional replacement effects are only supported for 'die' events with options: " + label)
@@ -412,6 +414,7 @@ class Replacement(Ability):
         self.options = options
         self.option_label = option_label    # callable(g, src, choice) -> str, for the decision's option labels
         self.single_use = single_use
+        self.decider = decider
 
 
 class PlayPermission(Ability):
