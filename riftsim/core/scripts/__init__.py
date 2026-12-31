@@ -144,7 +144,13 @@ def weaponmaster_ability():
     sel = Sel("gear", side="friendly", tags=["Equipment"])
     may = O.May([], label="attach an Equipment you control to me", out="__may")
     return Triggered("play_self", [O.If(lambda g, c: c.vars.get("t") is not None,
-                                        [O.PayEquip(Ref("t"), out="__eq"), O.If(Ref("__eq"), [O.Attach(Ref("t"), Ref("self"))])])],
+                                        [O.PayEquip(Ref("t"), out="__eq"), O.If(Ref("__eq"), [
+                                            O.If(lambda g, c: (c.vars.get("__eqx") or {}).get("sacrifice") is not None, [
+                                                O.Choose(Sel("unit", side="friendly"), out="__eqsac", targeted=False),
+                                                O.Do(lambda g, c: g.do_kill([c.vars["__eqsac"]], c, by="cost"))]),
+                                            O.If(lambda g, c: (c.vars.get("__eqx") or {}).get("recycle"), [
+                                                O.Recycle(n=lambda g, c: c.vars["__eqx"]["recycle"])]),
+                                            O.Attach(Ref("t"), Ref("self"))])])],
                      targets=[_TriggerMay(may, pre=[lambda g, c: bool(sel.candidates(g, c))]), O.Choose(sel, targeted=False)],
                      label="Weaponmaster", keyword="weaponmaster")
 
