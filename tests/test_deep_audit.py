@@ -5972,3 +5972,35 @@ def test_daisy_costs_less_per_tribe_tag_and_stuns_when_attacking_with_all_four(d
         g.choose(next(o for o in d.options if o[0] == "move" and o[1] == (daisy,) and o[2] == ("bf", 0)))
         _drive(g, lambda d: foe if d.kind == "choose" and foe in d.options else None)
         assert g.objects[foe].stunned == four
+
+
+def test_maduli_moves_only_to_an_occupied_enemy_battlefield_she_outmights(db):
+    """Maduli the Gatekeeper: "[Chaos]: Move me to an occupied enemy battlefield if my Might is greater than the total
+    Might of enemy units there." With a small enemy unit at one enemy battlefield and a big one at the other, only the
+    first is offered and she moves there."""
+    g = _fresh(db, "kennen_tempest")
+    _clear_own_board(g, 0)
+    _clear_own_board(g, 1)
+    mad = put(g, db, 0, "Maduli the Gatekeeper", ("base", 0))
+    small = put(g, db, 1, "Pouty Poro", ("bf", 0))
+    big = put(g, db, 1, "Pouty Poro", ("bf", 1))
+    for bf in g.battlefields:
+        bf.controller = 1
+    _set_runes(g, db, 0, [("chaos", False)])
+    g.restruct()
+    g.add_mod(big, "might", 20, duration="turn")
+    assert g.chars(mad).might > g.chars(small).might
+    d = g.run()
+    act = [o for o in d.options if o[0] == "activate" and o[1] == mad]
+    assert act
+    g.choose(act[0])
+    offered = []
+
+    def pick(d):
+        if d.kind == "choose_location" or (d.kind == "choose" and ("bf", 0) in d.options):
+            offered.append(list(d.options))
+            return ("bf", 0)
+        return None
+    _drive(g, pick, stop=lambda d: d.kind == "action" and not g.chain and g.combat is None and g.showdown is None)
+    assert all(o == [("bf", 0)] for o in offered)
+    assert g.objects[mad].location == ("bf", 0)
