@@ -6063,3 +6063,30 @@ def test_glowstone_hands_itself_over_and_burns_its_controllers_units(db):
     _drive(g, pick=lambda d: ("end_turn",) if d.kind == "action" and d.player == 1 and ("end_turn",) in d.options else None,
            stop=lambda d: g.turn_player == 0)
     assert g.objects[gs].zone == "trash" and g.objects[theirs].zone == "trash" and g.objects[mine].zone == "board"
+
+
+def test_stealthy_pursuer_may_follow_a_friendly_unit_that_moves_from_its_location(db):
+    """Stealthy Pursuer: "When a friendly unit moves from my location, I may be moved with it." It was unscripted. With yes
+    it goes to the unit's destination, with no it stays."""
+    for answer in (True, False):
+        g = _fresh(db, "kennen_tempest")
+        _clear_own_board(g, 0)
+        _clear_own_board(g, 1)
+        sp = put(g, db, 0, "Stealthy Pursuer", ("base", 0))
+        ally = put(g, db, 0, "Pouty Poro", ("base", 0))
+        g.objects[sp].exhausted = True          # so the only standard move is the ally's
+        g.restruct()
+        d = g.run()
+        mv = next(o for o in d.options if o[0] == "move" and o[1] == (ally,) and o[2] == ("bf", 0))
+        g.choose(mv)
+        asked = []
+
+        def pick(d):
+            if d.kind == "yesno" and any("Pursuer" in str(x) for x in (d.labels or ())):
+                asked.append(1)
+                return answer
+            return None
+        _drive(g, pick=pick)
+        assert asked == [1]
+        assert g.objects[ally].location == ("bf", 0)
+        assert g.objects[sp].location == (("bf", 0) if answer else ("base", 0))
