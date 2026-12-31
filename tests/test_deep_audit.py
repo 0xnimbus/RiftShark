@@ -6004,3 +6004,33 @@ def test_maduli_moves_only_to_an_occupied_enemy_battlefield_she_outmights(db):
     _drive(g, pick, stop=lambda d: d.kind == "action" and not g.chain and g.combat is None and g.showdown is None)
     assert all(o == [("bf", 0)] for o in offered)
     assert g.objects[mad].location == ("bf", 0)
+
+
+def test_weaponmaster_pays_the_whole_equip_cost_not_just_its_power(db):
+    """[Weaponmaster] (CR 821.1.c): "Pay the cost of its Equip ability, reduced by [A], to attach it." Only one Power is
+    waived; the rest of the Equip cost is still paid. Blade of the Ruined King ("[Equip] — [Order], Kill a friendly
+    unit") was attached without killing anything, and Shepherd's Heirloom ("[Equip] — Spend 1 XP") with no XP spent."""
+    for gear, ready in (("Blade of the Ruined King", True), ("Shepherd's Heirloom", False), ("Shepherd's Heirloom", True)):
+        g, u = _spell_setup(db, "sett_the_boss", "Lucian, Merciless")
+        eq = put(g, db, 0, gear, ("base", 0))
+        ally = put(g, db, 0, "Pouty Poro", ("base", 0))
+        g.players[0].xp = 1 if ready else 0
+        g.restruct()
+        d = g.run()
+        g.choose(next(o for o in d.options if o[0] == "play" and o[1] == u and ("base", 0) in o))
+        picked = []
+
+        def pick(d):
+            if d.kind == "yesno" and any("Equipment" in str(x) for x in (d.labels or ())):
+                return True
+            if d.kind == "choose" and ally in d.options:
+                picked.append(sorted(o for o in d.options if isinstance(o, int)))
+                return ally
+            return None
+        _drive(g, pick=pick)
+        if gear == "Blade of the Ruined King":
+            assert picked and g.objects[ally].zone == "trash" and g.objects[eq].attached_to == u
+        elif ready:
+            assert g.players[0].xp == 0 and g.objects[eq].attached_to == u
+        else:
+            assert g.objects[eq].attached_to is None and g.objects[ally].zone == "board"

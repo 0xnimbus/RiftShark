@@ -1274,12 +1274,34 @@ class PayEquip(Instr):
                 f = ab.cost.get("energy_reduction_by_unit")     # Hextech Gauntlets: the unit it attaches to
                 if f is not None and ctx.source in game.objects:
                     e = max(0, e - f(game, ctx.source))
+                # the rest of the Equip cost is paid too ("[Order], Kill a friendly unit", "Spend 1 XP",
+                # "[Chaos], Recycle 2 cards from your trash"): only Power is reduced (CR 821.1.c)
+                ctx.vars["__eqx"] = {k: ab.cost[k] for k in ("sacrifice", "xp", "recycle") if ab.cost.get(k)}
                 return e, pw
+        return None
+
+    def _extras_payable(self, game, ctx):
+        x = ctx.vars.get("__eqx") or {}
+        p = ctx.controller
+        if x.get("xp", 0) > game.players[p].xp:
+            return False
+        if x.get("recycle", 0) > len([u for u, o in game.objects.items() if o.zone == "trash" and o.owner == p
+                                      and not o.defn.is_token]):
+            return False
+        if x.get("sacrifice") is not None and not x["sacrifice"].candidates(game, ctx):
+            return False
+        return True
+
+    def _paid(self, game, ctx):
+        x = ctx.vars.get("__eqx") or {}
+        if x.get("xp"):
+            game.players[ctx.controller].xp -= x["xp"]
+        ctx.vars[self.out] = True
         return None
 
     def run(self, game, ctx):
         c = self._cost(game, ctx)
-        if c is None:
+        if c is None or not self._extras_payable(game, ctx):
             ctx.vars[self.out] = False
             return None
         purpose = {"kind": "ability", "types": {"gear"}, "uid": val(game, ctx, self.gear)}
@@ -1288,15 +1310,13 @@ class PayEquip(Instr):
             ctx.vars[self.out] = False
             return None
         if r is None:
-            ctx.vars[self.out] = True
-            return None
+            return self._paid(game, ctx)
         return r
 
     def resume(self, game, ctx, choice):
         purpose = {"kind": "ability", "types": {"gear"}, "uid": val(game, ctx, self.gear)}
         game.apply_payment(ctx.controller, choice, ctx, purpose)
-        ctx.vars[self.out] = True
-        return None
+        return self._paid(game, ctx)
 
 
 class SpendXP(Instr):
