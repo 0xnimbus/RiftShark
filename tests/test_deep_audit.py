@@ -5944,3 +5944,31 @@ def test_kato_the_arm_gives_another_friendly_unit_his_keywords_and_might(db):
            stop=lambda d: g.turn_player == 1)
     ch = g.chars(ally)
     assert ch.might == am and ch.kw("deflect") == 0 and ch.kw("assault") == 0
+
+
+def test_daisy_costs_less_per_tribe_tag_and_stuns_when_attacking_with_all_four(db):
+    """Daisy!: "Reduce my cost by [1] for each of the following tags among your units — Bird, Cat, Dog, and Poro. When I
+    attack while your units have all 4 tags, [Stun] an enemy unit here." Each tag counts once (two Birds are one tag);
+    with all four Daisy costs [4] less, and attacking stuns an enemy unit there. With three tags she doesn't."""
+    for four in (True, False):
+        g = _fresh(db, "kennen_tempest")
+        _clear_own_board(g, 0)
+        _clear_own_board(g, 1)
+        d_hand = give(g, 0, "Daisy!", db)
+        put(g, db, 0, "Soaring Scout", ("base", 0))
+        put(g, db, 0, "Soaring Scout", ("base", 0))
+        put(g, db, 0, "Pakaa Cub", ("base", 0))
+        put(g, db, 0, "Cemetery Attendant", ("base", 0))
+        if four:
+            put(g, db, 0, "Pouty Poro", ("base", 0))
+        g.restruct()
+        energy = g.card_cost(0, d_hand, "hand")[0]
+        assert energy == _card(db, "Daisy!").energy - (4 if four else 3)
+        daisy = put(g, db, 0, "Daisy!", ("base", 0))
+        foe = put(g, db, 1, "Pouty Poro", ("bf", 0))
+        g.restruct()
+        g.add_mod(foe, "might", 20, duration="turn")            # survives the combat
+        d = g.run()
+        g.choose(next(o for o in d.options if o[0] == "move" and o[1] == (daisy,) and o[2] == ("bf", 0)))
+        _drive(g, lambda d: foe if d.kind == "choose" and foe in d.options else None)
+        assert g.objects[foe].stunned == four
