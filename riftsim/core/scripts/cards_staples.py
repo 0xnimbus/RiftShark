@@ -2548,3 +2548,24 @@ def glowstone(defn):
     burn = Triggered("end_turn", [O.Kill(Ref("self")), O.Deal(5, Sel("unit", side="friendly"))],
                      label="kill this and deal 5 to all units you control", source_text=defn.text)
     return {"abilities": [hand_off, burn], "replace": False}
+
+
+@script("Stealthy Pursuer")
+def stealthy_pursuer(defn):
+    # "When a friendly unit moves from my location, I may be moved with it." A triggered ability (CR 382): the unit's
+    # move must start where Pursuer is (if Pursuer moved in the same move it is no longer there, so nothing triggers);
+    # the may is decided as the trigger is finalized (CR 383.3.a), and Pursuer moves to that unit's destination if it
+    # still can (a destination is not a target, CR 355.4; it must be valid for Pursuer, 355.4.a).
+    def from_here(g, s, ev):
+        loc = g.objects[s].location
+        return loc is not None and ev.get("from") == loc
+
+    def can(g, c):
+        to = c.event.get("to")
+        o = g.objects.get(c.source)
+        return (to is not None and o is not None and o.zone == "board" and o.location != to
+                and g.valid_destination(c.source, to, mover=c.controller))
+    body = [O.If(can, [O.May([O.If(can, [O.Move(Ref("self"), lambda g, c: c.event.get("to"))])],
+                             label="move Stealthy Pursuer with it")])]
+    return [Triggered("friendly_unit_moves", body, filt=from_here, label="I may be moved with it",
+                      source_text=defn.text)]
