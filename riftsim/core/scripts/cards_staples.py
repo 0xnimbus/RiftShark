@@ -2527,3 +2527,24 @@ def maduli_the_gatekeeper(defn):
                          label="Maduli: [Chaos]: move me to an occupied enemy battlefield", source_text=defn.text))
     return abl
 
+
+
+@script("Glowstone")
+def glowstone(defn):
+    # [Empower] [A][A] (keyword). "Disempower this, [T]: Choose a player. They gain control of this and recall it."
+    # The player is a target (CR 355.7), chosen as the ability is activated; it may be you (then it is only recalled).
+    # "At the end of your turn, kill this and deal 5 to all units you control": "you" is its controller then.
+    def give(g, c):
+        s, p = c.source, c.vars.get("pl")
+        o = g.objects.get(s)
+        if p is None or o is None or o.zone != "board":
+            return
+        g.take_control(s, p, c)
+        g.do_recall(s, c)
+    hand_off = Activated({"energy": 0, "power": [], "exhaust": True, "disempower_self": True,
+                          "custom": [O.Disempower(Ref("self"))]},
+                         [O.ChoosePlayer(out="pl", opponent=False), O.Do(give)], timing="main",
+                         label="choose a player: they gain control of this and recall it", source_text=defn.text)
+    burn = Triggered("end_turn", [O.Kill(Ref("self")), O.Deal(5, Sel("unit", side="friendly"))],
+                     label="kill this and deal 5 to all units you control", source_text=defn.text)
+    return {"abilities": [hand_off, burn], "replace": False}

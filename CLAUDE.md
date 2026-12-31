@@ -900,6 +900,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   needs the rest payable and pays it (XP; the weaponmaster body kills a picked friendly unit / recycles, untargeted
   costs). No active list plays these three gear. Smoke unchanged,
   fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  15:20: Glowstone had only [Empower] (keywords): "Disempower this, [T]: Choose a player. They gain control of this and recall
+  it" (the player is a target chosen as it is activated, CR 355.7; it may be you, then it is only recalled) and "At the
+  end of your turn, kill this and deal 5 to all units you control" (its controller at that Ending Phase) are in
+  cards_staples.py. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20
+  greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

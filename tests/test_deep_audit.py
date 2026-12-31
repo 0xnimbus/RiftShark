@@ -6034,3 +6034,32 @@ def test_weaponmaster_pays_the_whole_equip_cost_not_just_its_power(db):
             assert g.players[0].xp == 0 and g.objects[eq].attached_to == u
         else:
             assert g.objects[eq].attached_to is None and g.objects[ally].zone == "board"
+
+
+def test_glowstone_hands_itself_over_and_burns_its_controllers_units(db):
+    """Glowstone: "Disempower this, [T]: Choose a player. They gain control of this and recall it." and "At the end of
+    your turn, kill this and deal 5 to all units you control." Only the Empower keyword was scripted. Handed to the
+    opponent, it goes to their base; at the end of its controller's turn it dies and deals 5 to their units only."""
+    g = _fresh(db, "kennen_tempest")
+    _clear_own_board(g, 0)
+    _clear_own_board(g, 1)
+    gs = put(g, db, 0, "Glowstone", ("base", 0))
+    mine = put(g, db, 0, "Pouty Poro", ("base", 0))
+    theirs = put(g, db, 1, "Pouty Poro", ("base", 1))
+    g.objects[gs].empowered = 1          # Empower can't be used now ("Use only if not Empowered"): one ability left
+    g.restruct()
+    d = g.run()
+    act = [o for o in d.options if o[0] == "activate" and o[1] == gs]
+    assert len(act) == 1, act
+    g.choose(act[0])
+    _drive(g, pick=lambda d: 1 if d.kind == "choose_player" else None)
+    o = g.objects[gs]
+    assert o.controller == 1 and o.location == ("base", 1) and o.empowered == 0 and o.exhausted
+    # end of P0's turn: Glowstone is P1's, nothing happens to anyone
+    g.choose(("end_turn",))
+    _drive(g, stop=lambda d: g.turn_player == 1)
+    assert g.objects[gs].zone == "board" and g.objects[mine].zone == "board"
+    # end of P1's turn: it dies and deals 5 to P1's units
+    _drive(g, pick=lambda d: ("end_turn",) if d.kind == "action" and d.player == 1 and ("end_turn",) in d.options else None,
+           stop=lambda d: g.turn_player == 0)
+    assert g.objects[gs].zone == "trash" and g.objects[theirs].zone == "trash" and g.objects[mine].zone == "board"
