@@ -883,6 +883,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   equal to my Might this turn"): the other friendly unit is a target chosen as the trigger goes on the chain; Kato's
   keywords (with values) and Might are read as it resolves, or the last known ones if he left the board. Not in any
   active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  2026-12-31 00:20: Daisy! had only "I enter ready" (partial): "Reduce my cost by [1] for each of the following tags among
+  your units — Bird, Cat, Dog, and Poro" (each tag once, among units you control) and "When I attack while your units have
+  all 4 tags, [Stun] an enemy unit here" (the "while" is part of the trigger condition, CR 383.2.a; the enemy unit is a
+  target) are in cards_staples.py. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40
+  random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

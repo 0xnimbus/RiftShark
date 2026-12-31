@@ -2463,3 +2463,32 @@ def kato_the_arm(defn):
                       targets=[O.Choose(Sel("unit", side="friendly", other=True), out="t",
                                         label="another friendly unit"), O.Do(remember)],
                       label="Kato the Arm: give another friendly unit my keywords and Might", source_text=defn.text)]
+
+
+@script("Daisy!")
+def daisy(defn):
+    # "I enter ready. Reduce my cost by [1] for each of the following tags among your units — Bird, Cat, Dog, and Poro.
+    # When I attack while your units have all 4 tags, [Stun] an enemy unit here."
+    # The tags are counted among the units you control on the board (each tag once, however many units have it); the
+    # attack trigger's "while" is part of its trigger condition (CR 383.2.a), checked as Daisy attacks, and the enemy
+    # unit here is a target chosen as the trigger goes on the chain (CR 355.10).
+    from .auto_grammar import script_line
+    tribe = ("Bird", "Cat", "Dog", "Poro")
+
+    def tags_among(g, p):
+        have = set()
+        for x, o in g.board_items():
+            if o.controller == p and g.is_unit(x):
+                have.update(t for t in g.chars(x).tags if t in tribe)
+        return len(have)
+
+    def cost_mod(g, u, e, p):
+        o = g.objects[u]
+        return max(0, e - tags_among(g, o.owner if o.controller is None else o.controller)), p
+
+    abl = list(script_line(defn, "I enter ready."))
+    abl.append(PlayPermission("cost", cost_mod=cost_mod, label="Daisy!: [1] less per Bird, Cat, Dog and Poro tag"))
+    abl.append(Triggered("attack_self", [O.Choose(Sel("unit", side="enemy", where="here"), out="t"), O.Stun(Ref("t"))],
+                         intervening=lambda g, c: tags_among(g, g.objects[c.source].controller) == 4,
+                         label="Daisy!: when I attack with all 4 tags, stun an enemy unit here", source_text=defn.text))
+    return abl
