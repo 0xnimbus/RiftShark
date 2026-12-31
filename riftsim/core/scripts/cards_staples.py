@@ -2492,3 +2492,38 @@ def daisy(defn):
                          intervening=lambda g, c: tags_among(g, g.objects[c.source].controller) == 4,
                          label="Daisy!: when I attack with all 4 tags, stun an enemy unit here", source_text=defn.text))
     return abl
+
+
+@script("Maduli the Gatekeeper")
+def maduli_the_gatekeeper(defn):
+    # "I can't be readied. [Chaos]: Move me to an occupied enemy battlefield if my Might is greater than the total Might of
+    # enemy units there."
+    # The destination is chosen as the ability is activated (CR 355.4): an enemy-controlled battlefield with a unit there
+    # (CR 170.11.a) whose enemy units' total Might is less than Maduli's. Both are checked again as it resolves; if the
+    # battlefield no longer qualifies, Maduli doesn't move. Only legal destinations count (Vilemaw's Lair and the like).
+    from .auto_grammar import script_line
+
+    def ok(g, c, loc):
+        s = c.source
+        o = g.objects.get(s)
+        if o is None or o.zone != "board" or loc is None or loc[0] != "bf" or o.location == loc:
+            return False
+        p = o.controller
+        bf = g.battlefields[loc[1]]
+        if bf.controller is None or g.is_friendly(bf.controller, p):
+            return False
+        units = g.units_at(loc)
+        if not units:
+            return False
+        enemy = sum(max(0, g.chars(u).might or 0) for u in units if not g.is_friendly(g.objects[u].controller, p))
+        if not (max(0, g.chars(s).might or 0) > enemy):
+            return False
+        return g.valid_destination(s, loc, mover=p)
+
+    abl = [a for a in script_line(defn, "I can't be readied.")]
+    abl.append(Activated({"energy": 0, "power": ["chaos"]},
+                         [O.ChooseLocation(out="dest", pred=ok, label="Move Maduli to which battlefield?"),
+                          O.If(lambda g, c: ok(g, c, c.vars.get("dest")), [O.Move(Ref("self"), Ref("dest"))])],
+                         label="Maduli: [Chaos]: move me to an occupied enemy battlefield", source_text=defn.text))
+    return abl
+

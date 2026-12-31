@@ -888,6 +888,12 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   all 4 tags, [Stun] an enemy unit here" (the "while" is part of the trigger condition, CR 383.2.a; the enemy unit is a
   target) are in cards_staples.py. Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40
   random + 2x20 greedy) clean.
+  05:20: Maduli the Gatekeeper had only "I can't be readied" (partial): "[Chaos]: Move me to an occupied enemy battlefield
+  if my Might is greater than the total Might of enemy units there" is in cards_staples.py. The destination is chosen as
+  the ability is activated (CR 355.4: an enemy-controlled battlefield with a unit there, CR 170.11.a, that she outmights)
+  and checked again as it resolves. Open: activated move abilities are offered even with no valid destination (a move
+  destination is not a target, CR 355.8; the rules don't say whether one must exist). Not in any active list; smoke
+  unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
