@@ -2298,6 +2298,15 @@ class FlowMixin:
                         and not self.is_friendly(bf.controller, p) and bool(units))
                 if ok and loc not in locs:
                     locs.append(loc)
+        if "unit" in d.types:
+            for ab in self._abilities_of(uid, o):
+                if isinstance(ab, PlayPermission) and ab.perm == "cost_unit_bf":
+                    # Stalking Wolf: "You may play me to its battlefield" (the battlefield of the unit killed as its cost)
+                    for u2 in self.board_uids():
+                        loc = self.objects[u2].location
+                        if loc is not None and loc[0] == "bf" and loc not in locs and loc not in blocked \
+                                and ab.value(self, p, u2):
+                            locs.append(loc)
         if self.rules("play_open_bf", player=p) and "unit" in d.types:
             for bf in self.battlefields:          # "Friendly units may be played to open battlefields"
                 loc = ("bf", bf.idx)
