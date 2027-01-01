@@ -914,6 +914,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   hide an additional card here" is rule `extra_hide_here_controller`, read by `Game.can_hide_at` only for the gear's
   controller at its battlefield (Bandle Tree's `extra_hide_here` is for any player). Not in any active list; smoke
   unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  05:20: The Ball was keywords-only ([Deploy], [Ganking]): "When you play or move this, choose one — Draw 1. Deal 2 to enemy
+  units here" is in cards_staples.py (mode picked as the trigger goes on the chain, CR 355.3; the move trigger only
+  matters while it is a unit, and needs its controller's move). Not in any active list; smoke unchanged, fingerprint 6/6
+  identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
