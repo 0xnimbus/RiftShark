@@ -924,6 +924,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   mandatory additional cost (untargeted, CR 355.10.c; no such unit, no play) and "play me to its battlefield" is
   PlayPermission `cost_unit_bf` (read by `flow._play_locations`). Not in any active list; one smoke game changes,
   fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  15:20: Gravity Field's "Opponents must pay [1][A] to move one or more units to this battlefield" was missing (partial): rule
+  `opponents_pay_to_move_here`; `flow.move_tax` adds it to an opponent's Standard Move there (once per move, each gear
+  its own), the move isn't offered when it can't be paid (rules_audit too), and `_do_standard_move` asks `pay` first.
+  Open: moves made by spells/abilities pay nothing (read as the player's move action only). Not in any active list;
+  smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

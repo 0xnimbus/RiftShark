@@ -6177,3 +6177,33 @@ def test_stalking_wolf_kills_a_bird_cat_dog_or_poro_and_may_go_to_its_battlefiel
         _drive(g, pick=pick)
         assert asked == [1] and g.objects[wolf].location == ("base", 0)
         assert g.objects[poros[keep]].zone == "board" and g.objects[poros[1 - keep]].zone == "trash"
+
+
+def test_gravity_field_taxes_opponents_moves_to_its_battlefield(db):
+    """Gravity Field: "[Deploy] Opponents must pay [1][A] to move one or more units to this battlefield." The line was
+    missing (partial), so moves there were free. An opponent's Standard Move there now also costs [1][A] (once per move,
+    however many units), isn't offered without it, and its controller's own moves are free."""
+    def setup(field_owner, runes):
+        g = _fresh(db, "kennen_tempest")
+        _clear_own_board(g, 0)
+        _clear_own_board(g, 1)
+        put(g, db, field_owner, "Gravity Field", ("bf", 0))
+        units = [put(g, db, 0, "Legion Rearguard", ("base", 0)) for _ in range(2)]
+        _set_runes(g, db, 0, [("order", False)] * runes)
+        g.restruct()
+        return g, units
+
+    def moves(g, dest):
+        return [o for o in g.run().options if o[0] == "move" and o[2] == dest]
+
+    g, units = setup(1, 0)
+    assert not moves(g, ("bf", 0)) and moves(g, ("bf", 1))
+    g, units = setup(1, 3)
+    mv = moves(g, ("bf", 0))
+    assert len(mv) == 3
+    g.choose(next(o for o in mv if len(o[1]) == 2))
+    _drive(g, pick=lambda d: d.options[0] if d.kind == "pay" else None, stop=lambda d: d.kind == "action")
+    assert all(g.objects[u].location == ("bf", 0) for u in units)
+    assert len(g.players[0].runes) == 2            # the [A] recycled a rune
+    g, units = setup(0, 0)
+    assert len(moves(g, ("bf", 0))) == 3
