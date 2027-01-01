@@ -2624,3 +2624,12 @@ def stalking_wolf(defn):
     cost = [O.Choose(Sel("unit", side="friendly", pred=pick_ok), out="__wolf", targeted=False), O.Kill(Ref("__wolf"))]
     return {"abilities": [PlayPermission("additional_cost", value=(req, cost, True), label=defn.name),
                           PlayPermission("cost_unit_bf", value=tagged, label=defn.name)], "replace": False}
+
+
+@script("Gravity Field")
+def gravity_field(defn):
+    # [Deploy] (keyword). "Opponents must pay [1][A] to move one or more units to this battlefield." An additional cost
+    # of their Standard Move there (`flow.move_tax`); "[Deathknell] Draw 1." stays with the auto script. Moves made by
+    # spells and abilities are not this player's move action and pay nothing.
+    return {"abilities": [Static("self", "rule", ("opponents_pay_to_move_here", (1, ["any"])), label=defn.name,
+                                 source_text=defn.text)], "replace": False}

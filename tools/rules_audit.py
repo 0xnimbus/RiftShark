@@ -65,6 +65,9 @@ def expected_moves(g, p):
     dests = [("bf", b.idx) for b in g.battlefields] + [("base", p)]
     for dest in dests:
         ok = []
+        tax = g.move_tax(p, dest)
+        if tax is not None and not g.can_pay(p, tax[0], tax[1], purpose={"kind": "move"}):
+            continue              # Gravity Field: "Opponents must pay [1][A] to move ... to this battlefield"
         for u in ready:
             o = g.objects[u]
             if o.location == dest or g.cant_move(u) or p in (g.keyword_value(u, "cant_move_by") or ()):

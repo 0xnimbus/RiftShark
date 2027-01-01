@@ -2637,6 +2637,9 @@ class FlowMixin:
                  and o.location is not None and self.is_unit(u)]
         dests = [("bf", b.idx) for b in self.battlefields] + [("base", p)]
         for dest in dests:
+            tax = self.move_tax(p, dest)
+            if tax is not None and not self.can_pay(p, tax[0], tax[1], purpose={"kind": "move"}):
+                continue                     # Gravity Field: the move can't be paid for
             movable = [u for u in ready if self.valid_destination(u, dest, standard=True)]
             if not movable:
                 continue
@@ -2667,7 +2670,42 @@ class FlowMixin:
         chosen.append(choice)
         self._move_select_step(p, dest, chosen)
 
+    def move_tax(self, p, dest):
+        """Gravity Field: "Opponents must pay [1][A] to move one or more units to this battlefield." An additional cost
+        of p's Standard Move to that battlefield (one payment per move, whatever the number of units; each such gear
+        adds its own). -> (energy, power) or None."""
+        if dest is None or dest[0] != "bf":
+            return None
+        e, pw = 0, []
+        for src, v in self.rules("opponents_pay_to_move_here"):
+            so = self.objects[src]
+            if so.place == dest and not self.is_friendly(so.controller, p):
+                e += v[0]
+                pw += list(v[1])
+        return (e, pw) if (e or pw) else None
+
     def _do_standard_move(self, p, units, dest):
+        tax = self.move_tax(p, dest)
+        if tax is not None:
+            plans = []
+            for pl in self.payment_plans(p, tax[0], tax[1], {"kind": "move"}):
+                if pl not in plans:
+                    plans.append(pl)
+            if not plans:
+                return
+            if len(plans) > 1:
+                self.ask(p, "pay", plans, [plan_label(self, pl) for pl in plans], "_move_paid", units=tuple(units),
+                         dest=dest, mover=p, **{"for": "move to " + self.loc_name(dest)})
+                return
+            self.apply_payment(p, plans[0], Context(p), {"kind": "move"})
+        self._standard_move_paid(p, units, dest)
+
+    def _move_paid(self, plan, d):
+        p = d.info["mover"]
+        self.apply_payment(p, plan, Context(p), {"kind": "move"})
+        self._standard_move_paid(p, d.info["units"], d.info["dest"])
+
+    def _standard_move_paid(self, p, units, dest):
         b = self.tick()
         for u in units:
             self.do_exhaust(u, batch=b)
