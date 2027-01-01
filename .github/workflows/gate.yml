@@ -26,6 +26,9 @@ on:
       game_limit:
         description: "Seconds per game before it is dropped as a timeout"
         default: "6000"
+      procs:
+        description: "Processes per game for the deep search (RIFTSHARK_SEARCH_PROCS; same moves, faster games). Runs nproc/procs games at once"
+        default: "1"
 permissions:
   contents: write
 jobs:
@@ -53,10 +56,11 @@ jobs:
       - name: Gate
         env:
           RIFTSHARK_GAME_LIMIT: ${{ inputs.game_limit }}
+          RIFTSHARK_SEARCH_PROCS: ${{ inputs.procs }}
         run: |
           mkdir -p out
           python tools/train_loop.py gate "${{ inputs.cand }}" "${{ inputs.best }}" --games ${{ inputs.games_per_shard }} \
-            --workers $(nproc) --seed $(( ${{ inputs.seed }} + ${{ matrix.shard }} * 1000 )) \
+            --workers $(( $(nproc) / ${{ inputs.procs }} > 0 ? $(nproc) / ${{ inputs.procs }} : 1 )) --seed $(( ${{ inputs.seed }} + ${{ matrix.shard }} * 1000 )) \
             ${{ inputs.mirror == 'true' && '--mirror' || '' }} --log out/gate_${{ matrix.shard }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()

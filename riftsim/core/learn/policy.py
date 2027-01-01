@@ -18,6 +18,7 @@ runes still exhausted) and learned never to attack.
 from __future__ import annotations
 
 import os
+import pickle
 import random
 
 from ..policies import GreedyPolicy, MCTSPolicy, ai_options, determinize, mulligan_choice
@@ -136,6 +137,99 @@ def _reseed(pols, x):
         if isinstance(sub, list):
             stack.extend(sub)
 
+
+
+def _par_procs():
+    try:
+        return int(os.environ.get("RIFTSHARK_SEARCH_PROCS", "0") or 0)
+    except ValueError:
+        return 0
+
+
+def _par_deep(pol, game, d, opts, cand, mine, me, them, seeds, rec):
+    """RIFTSHARK_SEARCH_PROCS=N (N >= 2): run the deep samples of the candidates in N forked processes. Only with
+    crn, where every (candidate, sample) pair is re-seeded from its own seed and so gives the same value wherever it
+    runs: the search makes move-for-move the same choices, only the wall time per decision drops. Returns the new
+    vals for the candidates, or None to run them in this process."""
+    n = _par_procs()
+    if n < 2 or not pol.crn or rec is not None or not hasattr(os, "fork"):
+        return None
+    tasks = [(i, j) for i in cand for j in range(pol.deep_samples)]
+    if len(tasks) < 2:
+        return None
+
+    def run(i, j):
+        g = determinize(game, d.player, random.Random(seeds[j]))
+        _reseed((me, them, pol.helper), seeds[j])
+        if g.pending is not None and opts[i] in g.pending.options:
+            g.choose(opts[i])
+        if mine:
+            to_turn_end(g, d.player, pol.helper, opp=them)
+        if not g.over:
+            opponent_turn(g, d.player, them, respond=me)
+        if pol.horizon:
+            pol._extra_rounds(g, d.player, me, them)
+        return pol._judge(g, d.player)
+
+    # The serial loop leaves the helper policies' random state as the last sample left it, and later decisions read
+    # it (every sample re-seeds it first); so this process runs its share ending with the last (candidate, sample),
+    # after the children are forked.
+    n = min(n, len(tasks))
+    size = len(tasks) // n
+    mine_part = tasks[len(tasks) - size:]
+    rest = tasks[:len(tasks) - size]
+    chunks = [c for c in (rest[k::n - 1] for k in range(n - 1)) if c]
+    kids = []
+    for chunk in chunks:
+        r, w = os.pipe()
+        pid = os.fork()
+        if pid == 0:  # child: never returns into the caller's code, whatever happens
+            code = 1
+            try:
+                os.close(r)
+                import signal
+                signal.signal(signal.SIGALRM, signal.SIG_DFL)
+                try:
+                    data, code = pickle.dumps([(i, j, run(i, j)) for i, j in chunk]), 0
+                except BaseException as e:  # report, the parent re-raises
+                    data = pickle.dumps(repr(e))
+                with os.fdopen(w, "wb") as f:
+                    f.write(data)
+            finally:
+                os._exit(code)
+        os.close(w)
+        kids.append((pid, r))
+    try:
+        got, err = {t: run(*t) for t in mine_part}, None
+    except BaseException:  # e.g. the game's time limit: stop the children too
+        for pid, r in kids:
+            try:
+                os.kill(pid, 9)
+                os.waitpid(pid, 0)
+                os.close(r)
+            except OSError:
+                pass
+        raise
+    for pid, r in kids:
+        with os.fdopen(r, "rb") as f:
+            data = f.read()
+        _, status = os.waitpid(pid, 0)
+        res = pickle.loads(data) if data else "no result"
+        if status != 0 or isinstance(res, str):
+            err = err or res
+            continue
+        for i, j, v in res:
+            got[(i, j)] = v
+    if err is not None:
+        raise RuntimeError(f"parallel deep search failed: {err}")
+    out = {}
+    for i in cand:
+        v = 0.0
+        for j in range(pol.deep_samples):  # same summation order as the serial loop
+            v += got[(i, j)]
+        dv = 1000.0 * (v / pol.deep_samples - 0.5)
+        out[i] = 1e6 + dv if pol.blend is None else pol._vals_tmp[i] + pol.blend * (dv - pol._vals_tmp[i])
+    return out
 
 class LearnedGreedy(GreedyPolicy):
     """deep=True ('learned-deep'): when the two best options of an action decision are within `margin` win
@@ -272,7 +366,12 @@ class LearnedGreedy(GreedyPolicy):
                     seeds = self.infer.pick_seeds(game, d.player, self.rng, self.deep_samples, determinize)
                 else:
                     seeds = [self.rng.random() for _ in range(self.deep_samples)]
+                self._vals_tmp = vals
+                par = _par_deep(self, game, d, opts, cand, mine, me, them, seeds, rec)
                 for i in cand:
+                    if par is not None:
+                        vals[i] = par[i]
+                        continue
                     v = 0.0
                     for j in range(self.deep_samples):
                         if self.crn:
