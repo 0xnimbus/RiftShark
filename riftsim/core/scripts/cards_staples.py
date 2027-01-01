@@ -2633,3 +2633,13 @@ def gravity_field(defn):
     # spells and abilities are not this player's move action and pay nothing.
     return {"abilities": [Static("self", "rule", ("opponents_pay_to_move_here", (1, ["any"])), label=defn.name,
                                  source_text=defn.text)], "replace": False}
+
+
+@script("Skyfall of Areion")
+def skyfall_of_areion(defn):
+    # [Equip] [1][Fury] (keyword).   effect: "My hold effects are also conquer effects, and vice versa." The equipped
+    # unit's hold triggers also trigger on conquers and its conquer triggers on holds (CR 383.4.c-d), read by
+    # `Game._swap_hold_conquer`.
+    return {"abilities": [], "effect_abilities": [Static("attached", "keyword", ("hold_conquer_swap", True),
+                                                         label="hold effects are also conquer effects, and vice versa")],
+            "replace": False}

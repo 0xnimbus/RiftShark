@@ -6207,3 +6207,30 @@ def test_gravity_field_taxes_opponents_moves_to_its_battlefield(db):
     assert len(g.players[0].runes) == 2            # the [A] recycled a rune
     g, units = setup(0, 0)
     assert len(moves(g, ("bf", 0))) == 3
+
+
+def test_skyfall_of_areion_makes_hold_effects_conquer_effects_and_vice_versa(db):
+    """Skyfall of Areion (keywords only): "My hold effects are also conquer effects, and vice versa" (CR 383.4.c-d).
+    Kai'Sa, Survivor ("When I conquer, draw 1") equipped with it draws when her controller holds there too, a conquer
+    still draws once, and a [Hunt] unit's "When I conquer or hold" still triggers once per event."""
+    def run(equip, how, name="Kai'Sa, Survivor"):
+        g = _fresh(db)
+        u = put(g, db, 0, name, ("bf", 0))
+        g.objects[u].defn = _card(db, name)
+        if equip:
+            gear = put(g, db, 0, "Skyfall of Areion", ("bf", 0))
+            g.do_attach(gear, u)
+        g.restruct()
+        g.pending = None
+        h, xp = len(g.players[0].hand), g.players[0].xp
+        g._score(0, 0, how)
+        g.dirty = True
+        _drive(g, pick=lambda d: False if d.kind == "yesno" else None,      # not the legend's "exhaust me to draw 1"
+               stop=lambda d: d.kind == "action" and not g.chain)
+        return len(g.players[0].hand) - h, g.players[0].xp - xp
+
+    assert run(False, "hold")[0] == 0
+    assert run(True, "hold")[0] == 1
+    assert run(False, "conquer")[0] == 1 and run(True, "conquer")[0] == 1
+    hunt = run(False, "hold", "Wuju Apprentice")[1]
+    assert hunt > 0 and run(True, "hold", "Wuju Apprentice")[1] == hunt
