@@ -508,11 +508,13 @@ def _gate_game(args):
     return {"specs": specs, "winner": g.winner, "decks": [os.path.basename(p) for p in paths]}
 
 
-def gate(cand, best, games, workers, seed, mirror=False, log=None):
+def gate(cand, best, games, workers, seed, mirror=False, log=None, half=None):
     """mirror=True: both AIs play the same deck (each pair of games swaps seats on the same shuffle), so the
     matchup between two different decks adds no noise and a smaller skill edge shows up in fewer games.
     log: a jsonl file that gets one line per finished game; a rerun with the same arguments resumes from it
-    (container restarts kill long search gates)."""
+    (container restarts kill long search gates).
+    half=0|1: play only the games with the candidate in that seat (a sharded gate gives each seat of a pair its own
+    runner, so one game fills a runner's cores with RIFTSHARK_SEARCH_PROCS)."""
     rng = random.Random(seed)
     jobs = []
     for i in range(games // 2):
@@ -520,6 +522,8 @@ def gate(cand, best, games, workers, seed, mirror=False, log=None):
         s = seed + i
         jobs.append((pair, s, [cand, best]))
         jobs.append((pair, s, [best, cand]))     # same decks and shuffle, the two AIs swap seats
+    if half is not None:
+        jobs = jobs[half::2]
     wins = draws = 0
     per_deck = {}
     timeouts = []
@@ -702,6 +706,7 @@ def main():
     q.add_argument("--games", type=int, default=200)
     q.add_argument("--mirror", action="store_true", help="both AIs play the same deck (less matchup noise)")
     q.add_argument("--log", help="jsonl of finished games; rerun the same command to resume after a restart")
+    q.add_argument("--half", type=int, choices=(0, 1), help="only the games with the candidate in seat 0 or 1")
     q.add_argument("--record", metavar="NOTE", help="append the result to models/baselines.json (control matches)")
     for p in (g, s, q):
         p.add_argument("--workers", type=int, default=os.cpu_count() or 2)
@@ -725,7 +730,7 @@ def main():
                         mask=[i for r in (a.mask or "").split(",") if r
                               for i in range(int(r.split("-")[0]), int(r.split("-")[-1]) + 1)]))
     elif a.cmd == "gate":
-        res = gate(a.candidate, a.best, a.games, a.workers, a.seed, mirror=a.mirror, log=a.log)
+        res = gate(a.candidate, a.best, a.games, a.workers, a.seed, mirror=a.mirror, log=a.log, half=a.half)
         print(json.dumps(res, indent=1))
         if a.record is not None:
             record_baseline(res, a.record)

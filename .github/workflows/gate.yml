@@ -15,7 +15,7 @@ on:
         description: "Number of parallel runners"
         default: "20"
       games_per_shard:
-        description: "Games per runner (even, so each shuffle is played from both seats)"
+        description: "Games per runner (even, so each shuffle is played from both seats; 1 = shards 2k and 2k+1 split pair k)"
         default: "10"
       seed:
         description: "Base seed"
@@ -59,8 +59,14 @@ jobs:
           RIFTSHARK_SEARCH_PROCS: ${{ inputs.procs }}
         run: |
           mkdir -p out
-          python tools/train_loop.py gate "${{ inputs.cand }}" "${{ inputs.best }}" --games ${{ inputs.games_per_shard }} \
-            --workers $(( $(nproc) / ${{ inputs.procs }} > 0 ? $(nproc) / ${{ inputs.procs }} : 1 )) --seed $(( ${{ inputs.seed }} + ${{ matrix.shard }} * 1000 )) \
+          if [ "${{ inputs.games_per_shard }}" = "1" ]; then
+            # one game per runner: shards 2k and 2k+1 play the two seats of pair k
+            extra="--games 2 --half $(( ${{ matrix.shard }} % 2 ))"; sd=$(( ${{ inputs.seed }} + ${{ matrix.shard }} / 2 * 1000 ))
+          else
+            extra="--games ${{ inputs.games_per_shard }}"; sd=$(( ${{ inputs.seed }} + ${{ matrix.shard }} * 1000 ))
+          fi
+          python tools/train_loop.py gate "${{ inputs.cand }}" "${{ inputs.best }}" $extra \
+            --workers $(( $(nproc) / ${{ inputs.procs }} > 0 ? $(nproc) / ${{ inputs.procs }} : 1 )) --seed $sd \
             ${{ inputs.mirror == 'true' && '--mirror' || '' }} --log out/gate_${{ matrix.shard }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
