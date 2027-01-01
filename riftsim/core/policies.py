@@ -422,6 +422,13 @@ def make_policy(spec, seed=0):
         pol = GreedyPolicy(seed, **cfg) if kind == "greedy" else MCTSPolicy(seed=seed, **cfg)
         pol.name = spec
         return pol
+    if spec == "search-v5":
+        # 2027-01-01: search-v4 plus one extra full round before judging (h1, ~2x its compute); beat search-v4
+        # 244-197 (55.3% of decided mirror games, seeds 1380000-1400000). Gates need game_limit 20000 and 2 games
+        # per shard (some shards still hit Actions' 6 h job limit).
+        pol = make_policy("learned:gen_014:p=policy_g14:ps3:crn:b=0.3:d40:k8:h1", seed)
+        pol.name = "search-v5"
+        return pol
     if spec == "search-v4":
         # 2026-12-27: search-v3 with 40 shared samples and 8 deep candidates (~2.7x its compute); beat search-v3
         # 423-344 (55.1% of decided mirror games over five seeds, 1230000-1290000). Gates need game_limit 20000.

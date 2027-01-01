@@ -976,6 +976,8 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   2026-12-27: `search-v4` (= `...:d40:k8`, ~2.7x search-v3's compute) beat search-v3 423-344 (55.1%, 767 mirror games,
   5 seeds, gate.yml game_limit 20000); now the strongest AI. Policy nets on 1-3x search-v3 data, 2x candidates (k12) and
   adaptive samples all tied search-v3: only compute has paid. Bigger steps don't fit Actions' 6 h jobs.
+  2027-01-01: `search-v5` (= `...:d40:k8:h1`: spec field hN adds N full rounds before judging, ~2x search-v4's
+  compute) beat search-v4 244-197 (55.3%, 3 seeds); now the strongest AI. At equal compute h1 beat search-v3 176-142.
   Engine speed PRs #159-#161: gen-14 games 2x, search games 1.2x, move-for-move identical (`tools/engine_fingerprint.py`
   --out/--check). Derrick stopped the native-port idea (more search buys little per unit of compute).
 - Engine speed (2026-11-16, Derrick picked the refactor): caches that only depend on zones, printed abilities, mods and
