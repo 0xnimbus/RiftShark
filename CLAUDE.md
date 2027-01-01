@@ -910,6 +910,10 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   decided as it is finalized (CR 383.3.a) and Pursuer moves to that unit's destination if it is still valid for it (not
   a target, CR 355.4). Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random +
   2x20 greedy) clean.
+  2027-01-01 00:20: Bushwhack Trap was keywords-only ([Deploy]): "While you or an ally control this battlefield, that player may
+  hide an additional card here" is rule `extra_hide_here_controller`, read by `Game.can_hide_at` only for the gear's
+  controller at its battlefield (Bandle Tree's `extra_hide_here` is for any player). Not in any active list; smoke
+  unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
