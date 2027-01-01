@@ -6090,3 +6090,23 @@ def test_stealthy_pursuer_may_follow_a_friendly_unit_that_moves_from_its_locatio
         assert asked == [1]
         assert g.objects[ally].location == ("bf", 0)
         assert g.objects[sp].location == (("bf", 0) if answer else ("base", 0))
+
+
+def test_bushwhack_trap_lets_its_controller_hide_an_additional_card_at_its_battlefield(db):
+    """Bushwhack Trap: "[Deploy] While you or an ally control this battlefield, that player may hide an additional card
+    here." It was keywords-only, so only one card could be hidden there. Its controller may now hide two there; an
+    opponent's Trap gives nothing, and it does nothing at another battlefield."""
+    hidden = [c.name for c in db if not c.is_token and c.keywords.get("hidden")][:3]
+    for trap_owner, trap_bf, allowed in ((0, 0, 2), (1, 0, 1), (0, 1, 1), (None, 0, 1)):
+        g = _fresh(db, "kennen_tempest")
+        _clear_own_board(g, 0)
+        _clear_own_board(g, 1)
+        g.set_bf_controller(0, 0)
+        if trap_owner is not None:
+            put(g, db, trap_owner, "Bushwhack Trap", ("bf", trap_bf))
+        g.restruct()
+        done = 0
+        for name in hidden:
+            if g.do_hide(0, give(g, 0, name, db), ("bf", 0)):
+                done += 1
+        assert done == allowed, (trap_owner, trap_bf, done)

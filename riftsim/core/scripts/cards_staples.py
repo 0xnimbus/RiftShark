@@ -2569,3 +2569,12 @@ def stealthy_pursuer(defn):
                              label="move Stealthy Pursuer with it")])]
     return [Triggered("friendly_unit_moves", body, filt=from_here, label="I may be moved with it",
                       source_text=defn.text)]
+
+
+@script("Bushwhack Trap")
+def bushwhack_trap(defn):
+    # [Deploy] (keyword). "While you or an ally control this battlefield, that player may hide an additional card here."
+    # "This battlefield" is the one the gear is at; with two players "you or an ally" is its controller, who can only
+    # hide here while controlling the battlefield anyway (CR 811.1.c).
+    return {"abilities": [Static("self", "rule", ("extra_hide_here_controller",), label=defn.name,
+                                 source_text=defn.text)], "replace": False}

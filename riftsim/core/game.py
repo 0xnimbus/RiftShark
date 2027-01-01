@@ -2615,6 +2615,10 @@ class Game(flow.FlowMixin):
         bf = self.battlefields[bf_idx]
         here = ("bf", bf_idx)
         extra = sum(1 for src, _ in self.rules("extra_hide_here") if self.objects[src].place == here)
+        # Bushwhack Trap: "While you or an ally control this battlefield, that player may hide an additional card
+        # here." (do_hide already needs p to control the battlefield)
+        extra += sum(1 for src, _ in self.rules("extra_hide_here_controller")
+                     if self.objects[src].place == here and self.objects[src].controller == p)
         return len(self.facedown_cards(bf_idx, p)) < 1 + extra
 
     def do_hide(self, p, uid, loc, ctx=None):
