@@ -2595,3 +2595,32 @@ def the_ball(defn):
     return {"abilities": [Triggered("play_self", [O.ChooseMode(modes)], label=defn.name, source_text=defn.text),
                           Triggered("move_self", [O.ChooseMode(modes)], filt=you_moved, label=defn.name,
                                     source_text=defn.text)], "replace": False}
+
+
+_WOLF_TAGS = {"Bird", "Cat", "Dog", "Poro"}
+
+
+@script("Stalking Wolf")
+def stalking_wolf(defn):
+    # [Ambush] (keyword). "As an additional cost to play me, kill a Bird, Cat, Dog, or Poro you control. You may play me
+    # to its battlefield (even if you don't have other units there)."
+    # The kill is a mandatory cost (not a target, CR 355.10.c). The location is chosen before costs are paid (CR 355.2,
+    # 357), so the permission offers each battlefield holding such a unit; played there only through it (a battlefield
+    # you don't control and no other unit of yours there), the unit killed must be the one at that battlefield.
+    def tagged(g, p, u):
+        o = g.objects[u]
+        return o.zone == "board" and o.controller == p and "unit" in g.chars(u).types \
+            and bool(_WOLF_TAGS & set(g.chars(u).tags))
+
+    def pick_ok(g, c, u):
+        if not tagged(g, c.controller, u):
+            return False
+        loc = c.vars.get("__loc")
+        if loc is None or loc[0] != "bf" or g.battlefields[loc[1]].controller == c.controller:
+            return True
+        return g.objects[u].location == loc or any(x != u for x in g.units_at(loc, c.controller))
+
+    req = Sel("unit", side="friendly", pred=lambda g, c, u: tagged(g, c.controller, u))
+    cost = [O.Choose(Sel("unit", side="friendly", pred=pick_ok), out="__wolf", targeted=False), O.Kill(Ref("__wolf"))]
+    return {"abilities": [PlayPermission("additional_cost", value=(req, cost, True), label=defn.name),
+                          PlayPermission("cost_unit_bf", value=tagged, label=defn.name)], "replace": False}

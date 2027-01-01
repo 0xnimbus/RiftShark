@@ -167,6 +167,8 @@ def parse_sel(phrase, allow_self=True):
             kind = "card"
             i += 1
             break
+        elif tags and w in ("you", "an", "here", "at", "in", "with", "without", "from", "that", "other", "there"):
+            break                # "a cat you control": the tag is the noun, the rest is a trailing qualifier
         elif re.match(r"^[a-z'\-]+$", w) and w[0].isalpha() and w not in ("the",):
             tags.append(w)       # tribe tag such as "yordle", "noxian"
         else:

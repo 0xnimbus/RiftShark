@@ -6137,3 +6137,43 @@ def test_the_ball_draws_or_deals_2_to_enemy_units_here_when_played(db):
         assert len(g.players[0].hand) == hand - 1 + (1 if mode == 0 else 0)
         assert g.objects[foe].damage == (2 if mode == 1 else 0) or g.objects[foe].zone == "trash"
         assert g.objects[other].damage == 0
+
+
+def test_stalking_wolf_kills_a_bird_cat_dog_or_poro_and_may_go_to_its_battlefield(db):
+    """Stalking Wolf: "[Ambush] As an additional cost to play me, kill a Bird, Cat, Dog, or Poro you control. You may
+    play me to its battlefield (even if you don't have other units there)." It was keywords-only (the parser read "poro
+    you control" as tags), so it cost nothing extra. The kill is a mandatory cost (any such unit of yours); with none it
+    can't be played; the battlefield of such a unit is a legal location and the Wolf stays there after the kill."""
+    def setup(poros):
+        g, wolf = _spell_setup(db, "kennen_tempest", "Stalking Wolf")
+        _set_runes(g, db, 0, [("order", False)] * 4 + [("chaos", False)] * 4)
+        _clear_own_board(g, 0)
+        g.set_bf_controller(0, 0)
+        g.set_bf_controller(1, None)
+        return g, wolf, [put(g, db, 0, "Pouty Poro", loc) for loc in poros]
+
+    g, wolf, _ = setup([])
+    assert not any(o[0] == "play" and o[1] == wolf for o in g.run().options)
+
+    g, wolf, (poro,) = setup([("bf", 1)])
+    d = g.run()
+    assert {o[2] for o in d.options if o[0] == "play" and o[1] == wolf} >= {("base", 0), ("bf", 0), ("bf", 1)}
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == wolf and o[2] == ("bf", 1)))
+    _drive(g)
+    assert g.objects[poro].zone == "trash"
+    assert g.objects[wolf].zone == "board" and g.objects[wolf].location == ("bf", 1)
+
+    for keep in (0, 1):
+        g, wolf, poros = setup([("bf", 1), ("base", 0)])
+        d = g.run()
+        g.choose(next(o for o in d.options if o[0] == "play" and o[1] == wolf and o[2] == ("base", 0)))
+        asked = []
+
+        def pick(d):
+            if d.kind == "choose" and d.player == 0 and sorted(d.options) == sorted(poros):
+                asked.append(1)
+                return poros[1 - keep]
+            return None
+        _drive(g, pick=pick)
+        assert asked == [1] and g.objects[wolf].location == ("base", 0)
+        assert g.objects[poros[keep]].zone == "board" and g.objects[poros[1 - keep]].zone == "trash"
