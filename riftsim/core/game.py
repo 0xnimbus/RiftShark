@@ -1110,6 +1110,35 @@ class Game(flow.FlowMixin):
                 by_kind.setdefault(kind, []).append(k)
         return (entries, by_kind), layered
 
+    def _swap_hold_conquer(self, ev, pend, entries, by_kind, leaving):
+        """Skyfall of Areion: "My hold effects are also conquer effects, and vice versa." The equipped unit's triggered
+        abilities (its own and its Equipment's effects) whose condition is a hold also trigger on a conquer and the
+        other way round (CR 383.4.c-d). One event triggers an ability once, so those that already matched are skipped."""
+        units = {u for u in self.board_uids() if self.objects[u].zone == "board"
+                 and self.has_keyword(u, "hold_conquer_swap")}
+        if not units:
+            return
+        other = "conquer" if ev["kind"] == "hold" else "hold"
+        ev2 = dict(ev, kind=other)
+        have = {(u, id(ab), me) for u, ab, me in pend}
+        for k in by_kind.get(other, []):
+            uid, o, ab, _, equip = entries[k]
+            me = o.attached_to if equip else uid
+            if me not in units or (uid, id(ab), me if equip else None) in have:
+                continue
+            if leaving and (uid in leaving or me in leaving):
+                continue
+            if not equip and (not ab.active(self, uid)
+                              or (ab.once_per_turn and o.temp.get(("opt", id(ab))) == self.turn)):
+                continue
+            try:
+                ok = ab.matches(self, me, ev2)
+            except (KeyError, AttributeError, TypeError):
+                ok = False
+            if ok:
+                pend.append((uid, ab, me if equip else None))
+                have.add((uid, id(ab), me if equip else None))
+
     def _collect_triggers(self, ev):
         pend = []
         entries, by_kind = self._trigger_index()
@@ -1154,6 +1183,8 @@ class Game(flow.FlowMixin):
                     for src, _v in self.rules("deathknell_twice_here", player=who):   # Detonation Amplifier
                         if o.location is not None and self.objects[src].location == o.location:
                             pend.append((uid, ab, None))
+        if kind in ("hold", "conquer"):
+            self._swap_hold_conquer(ev, pend, entries, by_kind, leaving)
         how = kind if kind in ("hold", "conquer") else (ev.get("how") if kind == "score" else None)
         if pend and how in ("hold", "conquer") and ev.get("loc") is not None:
             # Blue Sentinel: "Your hold effects for holding here trigger an additional time." (CR 383.4.d); Red

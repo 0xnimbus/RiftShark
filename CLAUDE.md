@@ -929,6 +929,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   its own), the move isn't offered when it can't be paid (rules_audit too), and `_do_standard_move` asks `pay` first.
   Open: moves made by spells/abilities pay nothing (read as the player's move action only). Not in any active list;
   smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  20:20: Skyfall of Areion was keywords-only: "My hold effects are also conquer effects, and vice versa" (CR 383.4.c-d) is a
+  granted keyword `hold_conquer_swap`; `Game._swap_hold_conquer` lets the equipped unit's triggers (its own and its
+  Equipment's effects) whose condition is the other of hold/conquer trigger too, once per event (a [Hunt] "conquer or
+  hold" still triggers once). Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40
+  random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
