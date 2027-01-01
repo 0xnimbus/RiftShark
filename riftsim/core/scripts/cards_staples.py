@@ -2578,3 +2578,20 @@ def bushwhack_trap(defn):
     # hide here while controlling the battlefield anyway (CR 811.1.c).
     return {"abilities": [Static("self", "rule", ("extra_hide_here_controller",), label=defn.name,
                                  source_text=defn.text)], "replace": False}
+
+
+@script("The Ball")
+def the_ball(defn):
+    # [Deploy] [Ganking] (keywords). "When you play or move this, choose one — Draw 1. / Deal 2 to enemy units here."
+    # The mode is picked as the trigger goes on the chain (CR 355.3). "Move this" only happens while it is a unit
+    # (gear can't move); "you move" = a standard move, or a spell/ability of its controller.
+    modes = [("Draw 1", [O.Draw(1)]),
+             ("Deal 2 to enemy units here", [O.Deal(2, Sel("unit", side="enemy", where="here"))])]
+
+    def you_moved(g, s, ev):
+        c = ev.get("ctx")
+        return ev.get("standard") or c is None or c.controller is None or c.controller == g.objects[s].controller
+
+    return {"abilities": [Triggered("play_self", [O.ChooseMode(modes)], label=defn.name, source_text=defn.text),
+                          Triggered("move_self", [O.ChooseMode(modes)], filt=you_moved, label=defn.name,
+                                    source_text=defn.text)], "replace": False}

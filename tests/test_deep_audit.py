@@ -6110,3 +6110,30 @@ def test_bushwhack_trap_lets_its_controller_hide_an_additional_card_at_its_battl
             if g.do_hide(0, give(g, 0, name, db), ("bf", 0)):
                 done += 1
         assert done == allowed, (trap_owner, trap_bf, done)
+
+
+def test_the_ball_draws_or_deals_2_to_enemy_units_here_when_played(db):
+    """The Ball: "[Deploy] [Ganking] When you play or move this, choose one — Draw 1. Deal 2 to enemy units here." It
+    was keywords-only, so playing it did nothing. Its controller now picks a mode as the trigger goes on the chain."""
+    for mode in (0, 1):
+        g, ball = _spell_setup(db, "kennen_tempest", "The Ball")
+        _set_runes(g, db, 0, [("calm", False)] * 8)
+        g.set_bf_controller(0, 0)
+        foe = put(g, db, 1, "Legion Rearguard", ("bf", 0))
+        other = put(g, db, 1, "Legion Rearguard", ("bf", 1))
+        hand = len(g.players[0].hand)
+        d = g.run()
+        g.choose(next(o for o in d.options if o[0] == "play" and o[1] == ball and (len(o) < 3 or o[2] == ("bf", 0))))
+        seen = []
+
+        def pick(d):
+            if d.kind == "mode":
+                seen.append(list(d.labels))
+                return d.options[mode]
+            return None
+        _drive(g, pick=pick)
+        assert seen == [["Draw 1", "Deal 2 to enemy units here"]]
+        assert g.objects[ball].zone == "board" and g.objects[ball].location == ("bf", 0)
+        assert len(g.players[0].hand) == hand - 1 + (1 if mode == 0 else 0)
+        assert g.objects[foe].damage == (2 if mode == 1 else 0) or g.objects[foe].zone == "trash"
+        assert g.objects[other].damage == 0
