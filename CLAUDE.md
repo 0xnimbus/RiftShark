@@ -934,6 +934,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   Equipment's effects) whose condition is the other of hold/conquer trigger too, once per event (a [Hunt] "conquer or
   hold" still triggers once). Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40
   random + 2x20 greedy) clean.
+  2027-01-02 00:20: The Zero Drive had only its effect's Deathknell (partial): "[3][Mind], Banish this: Play all units banished
+  with this, ignoring their costs. (Use only if unattached.)" now works (cards_staples.py). The equipped unit's "[Deathknell]
+  — Banish me" is the gear's effect, so the unit it banishes from the trash is recorded as banished with this (entry stamp,
+  CR 124; the record survives the gear being banished as the cost); the ability is offered only while unattached. Not in
+  any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs

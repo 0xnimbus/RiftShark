@@ -6234,3 +6234,36 @@ def test_skyfall_of_areion_makes_hold_effects_conquer_effects_and_vice_versa(db)
     assert run(False, "conquer")[0] == 1 and run(True, "conquer")[0] == 1
     hunt = run(False, "hold", "Wuju Apprentice")[1]
     assert hunt > 0 and run(True, "hold", "Wuju Apprentice")[1] == hunt
+
+
+def test_the_zero_drive_banishes_its_unit_and_plays_it_back_for_free(db):
+    """The Zero Drive (partial): "[Deathknell] — Banish me" (effect) and "[3][Mind], Banish this: Play all units banished
+    with this, ignoring their costs. (Use only if unattached.)" The ability was missing. It isn't offered while attached;
+    once the equipped unit dies and is banished (the gear is recalled, unattached), paying banishes the gear and plays
+    that unit for free; a unit banished another way is not played."""
+    from riftsim.core.vm import Context
+    g = _fresh(db, "kennen_tempest")
+    _clear_own_board(g, 0)
+    u = put(g, db, 0, "Forecaster", ("bf", 0))
+    gear = put(g, db, 0, "The Zero Drive", ("bf", 0))
+    g.do_attach(gear, u)
+    other = give(g, 0, "Forecaster", db)
+    g._to_zone(g.objects[other], "banish")
+    _set_runes(g, db, 0, [("mind", False)] * 4)
+    g.restruct()
+    g.pending = None
+    assert not any(o[0] == "activate" and o[1] == gear for o in g.run().options)
+    g.pending = None
+    g.do_kill([u], Context(1, None))
+    g.dirty = True
+    _drive(g, stop=lambda d: d.player == 0 and d.kind == "action" and not g.chain)
+    assert g.objects[u].zone == "banish" and g.objects[gear].attached_to is None
+    act = [o for o in g.run().options if o[0] == "activate" and o[1] == gear]
+    assert act
+    g.choose(act[0])
+    _drive(g, pick=lambda d: ("base", 0) if d.kind == "choose_location" and ("base", 0) in d.options else None,
+           stop=lambda d: d.player == 0 and d.kind == "action" and not g.chain)
+    assert g.objects[gear].zone == "banish"
+    assert g.objects[u].zone == "board" and g.objects[other].zone == "banish"
+    # [3][Mind] paid (3 runes exhausted, one of them recycled for the Mind), the unit free
+    assert len(g.players[0].runes) == 3 and sum(1 for r in g.players[0].runes if not g.objects[r].exhausted) == 1
