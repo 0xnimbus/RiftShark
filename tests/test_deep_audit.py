@@ -6267,3 +6267,30 @@ def test_the_zero_drive_banishes_its_unit_and_plays_it_back_for_free(db):
     assert g.objects[u].zone == "board" and g.objects[other].zone == "banish"
     # [3][Mind] paid (3 runes exhausted, one of them recycled for the Mind), the unit free
     assert len(g.players[0].runes) == 3 and sum(1 for r in g.players[0].runes if not g.objects[r].exhausted) == 1
+
+
+def test_keeper_of_masks_plays_two_reflections_that_become_copies_of_it(db):
+    """Keeper of Masks (keywords only; errata: "When you play me, play two Reflection unit tokens here. Then do this: They
+    become copies of me."): the two Reflections come where Keeper was played, and a separate reflexive item (players get
+    priority before it, CR 388) makes them copies of Keeper ([Temporary] included); the copies don't trigger again."""
+    g = _fresh(db, "kennen_tempest")
+    _clear_own_board(g, 0)
+    k = give(g, 0, "Keeper of Masks", db)
+    _set_runes(g, db, 0, [("mind", False)] * 3)
+    g.restruct()
+    g.pending = None
+    assert ("play", k, ("base", 0)) in g.run().options
+    g.choose(("play", k, ("base", 0)))
+    labels = []
+
+    def pick(d):
+        if g.chain:
+            labels.append(g.chain[-1].label)
+        return None
+    _drive(g, pick=pick, stop=lambda d: d.player == 0 and d.kind == "action" and not g.chain)
+    refl = [u for u, o in g.objects.items() if o.zone == "board" and o.defn.name == "Reflection"]
+    assert len(refl) == 2 and all(g.objects[u].location == ("base", 0) for u in refl)
+    assert all(g.objects[u].base_defn().name == "Keeper of Masks" for u in refl)
+    assert all(g.has_keyword(u, "temporary") for u in refl)
+    assert any("become copies" in (l or "") for l in labels)
+    assert sum(1 for o in g.objects.values() if o.zone == "board" and o.defn.name == "Reflection") == 2

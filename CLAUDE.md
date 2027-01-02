@@ -939,6 +939,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   — Banish me" is the gear's effect, so the unit it banishes from the trash is recorded as banished with this (entry stamp,
   CR 124; the record survives the gear being banished as the cost); the ability is offered only while unattached. Not in
   any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
+  05:20: Keeper of Masks was keywords-only (errata: "When you play me, play two Reflection unit tokens here. Then do this: They
+  become copies of me."): the Reflections come where Keeper was played and a reflexive item (CR 388-389) makes each one
+  still on the board a copy of Keeper's copiable values, read as the trigger resolves ("me" is not a target, so last known
+  values if Keeper has left). Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random
+  + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
