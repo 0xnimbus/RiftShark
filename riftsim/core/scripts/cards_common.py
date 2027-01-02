@@ -3202,3 +3202,42 @@ def spirit_of_the_forge(defn):
             Triggered("play_self", [O.Ready(me), O.GiveMight(me, lambda g, c: c.paid.get("forge_energy", 0))],
                       filt=lambda g, s, ev: bool((ev.get("paid") or {}).get("add")), label=defn.name,
                       source_text=defn.text)]
+
+
+@script("Relentless Pursuit")
+def relentless_pursuit(defn):
+    # Errata (Unleashed): "[Action] Move a friendly unit. You may attach up to one Equipment with the same controller to
+    # it. This turn, that unit has "When I conquer, you may move me to my base.""
+    # The unit and the Equipment are targets chosen as the spell is played (CR 355.10, "up to one": none is fine,
+    # 355.13), and so is the destination (CR 355.4). The granted ability lasts the turn; its "you may" is decided as
+    # that trigger is finalized (CR 383.3.a).
+    def same_ctrl(g, c, x):
+        t = c.vars.get("t")
+        return "Equipment" in g.chars(x).tags and t in g.objects and g.objects[x].controller == g.objects[t].controller
+    dests = lambda g, c, l: l != g.objects[c.vars["t"]].location and g.valid_destination(c.vars["t"], l, mover=c.controller)
+    eq = O.Choose(Sel("gear", pred=same_ctrl), out="__rpe", n=1, up_to=True)
+    eq.depends = True
+
+    def unit_ok(g, c):
+        t = c.vars.get("t")
+        return t in g.objects and g.objects[t].zone == "board"
+
+    def eq_pick(g, c):
+        v = c.vars.get("__rpe")
+        return v[0] if isinstance(v, (tuple, list)) and v else (v if isinstance(v, int) else None)
+
+    def attach(g, c):
+        e, t = eq_pick(g, c), c.vars.get("t")
+        if e in g.objects and unit_ok(g, c) and g.objects[e].zone == "board" \
+                and g.objects[e].controller == g.objects[t].controller:
+            g.do_attach(e, t, c)
+
+    home = Triggered("conquer_self", [O.May([O.Move(Ref("self"), "base")], label="move me to my base")],
+                     label="When I conquer, you may move me to my base.",
+                     source_text="When I conquer, you may move me to my base.")
+    return [SpellEffect([O.Choose(Sel("unit", side="friendly"), out="t"),
+                         O.ChooseLocation(out="loc", pred=dests, include_bases=True, label="move it where?"),
+                         eq,
+                         O.Move(Ref("t"), Ref("loc")),
+                         O.Do(attach, label="attach the Equipment"),
+                         O.If(unit_ok, [O.GiveAbility(Ref("t"), home)])], label=defn.name, source_text=defn.text)]
