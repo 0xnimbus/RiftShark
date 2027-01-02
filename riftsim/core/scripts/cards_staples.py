@@ -2643,3 +2643,36 @@ def skyfall_of_areion(defn):
     return {"abilities": [], "effect_abilities": [Static("attached", "keyword", ("hold_conquer_swap", True),
                                                          label="hold effects are also conquer effects, and vice versa")],
             "replace": False}
+
+
+@script("The Zero Drive")
+def the_zero_drive(defn):
+    # [Equip] [1][Mind] (keyword)   effect: [Deathknell] — Banish me.
+    # [3][Mind], Banish this: Play all units banished with this, ignoring their costs. (Use only if unattached.)
+    # The equipped unit's Deathknell is this gear's effect, so the unit it banishes from the trash is "banished with
+    # this" (kept with its entry stamp, CR 124: a card that left the banishment and came back is a new object). The gear
+    # keeps that record while it is banished as the cost (its memory is only reset when it enters the board again).
+    def banish_me(g, c):
+        u = c.vars.get("self")
+        o = g.objects.get(u)
+        if o is None or o.zone != "trash":
+            return
+        g.do_banish([u], c)
+        src = g.objects.get(c.source)
+        if src is not None and o.zone == "banish":
+            src.temp.setdefault("banished_with", {})[u] = o.entered_stamp
+
+    def mine(g, c):
+        src = g.objects.get(c.source)
+        rec = src.temp.get("banished_with", {}) if src is not None else {}
+        return [u for u, st in rec.items() if u in g.objects and g.objects[u].zone == "banish"
+                and g.objects[u].entered_stamp == st]
+
+    return {"abilities": [
+        Activated({"energy": 3, "power": ["mind"], "banish_self": True},
+                  [O.ForEach("__zd", mine, [O.PlayCard(Ref("__zd"), ignore="all")])],
+                  restriction=lambda g, s: g.objects[s].attached_to is None,
+                  label="The Zero Drive: play all units banished with this", source_text=defn.text)],
+        "effect_abilities": [Triggered("die_self", [O.Do(banish_me, label="banish me")], label="Deathknell",
+                                       source_text=defn.effect_text, keyword="deathknell")],
+        "replace": True}
