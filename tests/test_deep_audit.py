@@ -6339,3 +6339,45 @@ def test_ava_achiever_pays_mind_to_play_a_hidden_card_from_hand_at_her_battlefie
         else:
             assert not asked and not offered
             assert g.objects[cub].zone == "hand"
+
+
+def test_relentless_pursuit_moves_attaches_and_lets_the_unit_go_home_after_conquering(db):
+    """Relentless Pursuit (errata): "Move a friendly unit. You may attach up to one Equipment with the same controller to
+    it. This turn, that unit has "When I conquer, you may move me to my base."" The unit, the destination and up to one
+    Equipment of its controller (not the opponent's) are chosen as it is played; the unit moves, the Long Sword is
+    attached, it conquers the empty battlefield and the granted trigger moves it back to base."""
+    g, sp = _spell_setup(db, "kaisa_void", "Relentless Pursuit")
+    _clear_own_board(g, 0)
+    _clear_own_board(g, 1)
+    me = put(g, db, 0, "Legion Rearguard", ("base", 0))
+    sword = put(g, db, 0, "Long Sword", ("base", 0))
+    theirs = put(g, db, 1, "Long Sword", ("base", 1))
+    for x in (sword, theirs):
+        g.objects[x].defn = _card(db, "Long Sword")
+    g.restruct()
+    seen, asked = {}, []
+
+    def pick(d):
+        if d.kind == "choose" and me in d.options:
+            return me
+        if d.kind in ("choose_location", "choose") and ("bf", 0) in d.options:
+            return ("bf", 0)
+        if d.kind == "choose_many" and (sword,) in d.options:
+            seen["eq"] = {x for o in d.options for x in o}
+            return (sword,)
+        if d.kind == "yesno" and g.chain and g.chain[-1].uid == me:
+            asked.append(True)
+            return True
+        if d.kind == "yesno":
+            return False
+        return None
+    pts = g.players[0].points
+    d = g.run()
+    g.choose(next(o for o in d.options if o[0] == "play" and o[1] == sp))
+    _drive(g, pick, stop=lambda d: d.kind == "action" and not g.chain and g.combat is None and g.showdown is None
+           and g.objects[sp].zone != "chain")
+    assert theirs not in seen["eq"]
+    assert g.objects[sword].attached_to == me
+    assert g.players[0].points == pts + 1               # it conquered
+    assert asked and g.objects[me].location == ("base", 0)
+    assert g.objects[sword].location == ("base", 0)       # the Equipment moved with it (CR 719.3.a)
