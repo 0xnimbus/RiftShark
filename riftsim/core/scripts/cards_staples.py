@@ -2676,3 +2676,34 @@ def the_zero_drive(defn):
         "effect_abilities": [Triggered("die_self", [O.Do(banish_me, label="banish me")], label="Deathknell",
                                        source_text=defn.effect_text, keyword="deathknell")],
         "replace": True}
+
+
+@script("Keeper of Masks")
+def keeper_of_masks(defn):
+    # [Hidden] [Temporary] (keywords)
+    # errata (Unleashed): "When you play me, play two Reflection unit tokens here. Then do this: They become copies of
+    # me." "Then do this" is a reflexive trigger (CR 388-389): players get priority before the Reflections become
+    # copies. "Me" is not a target: Keeper's copiable values are read as the first part resolves (its last known
+    # values if it has left the board), and each Reflection still on the board becomes a copy (CR 479). Copies made
+    # after they were played don't get Keeper's own "When you play me" trigger.
+    def remember(g, c):
+        c.vars["__km_model"] = g.objects[c.source].base_defn()
+
+    def become(g, c):
+        model = c.vars.get("__km_model")
+        changed = False
+        for t in c.vars.get("__kms") or ():
+            o = g.objects.get(t)
+            if model is not None and o is not None and o.zone == "board":
+                o.copy_of = model
+                o.chars_cache = None
+                changed = True
+        if changed:
+            g.restruct()
+
+    return {"abilities": [Triggered("play_self", [
+        O.Do(remember),
+        O.PlayToken("Reflection", loc=lambda g, c: c.here, count=2, out="__km"),
+        O.If(lambda g, c: bool(c.vars.get("__kms")),
+             [O.Reflexive([O.Do(become, label="they become copies of me")], label="they become copies of Keeper of Masks")])],
+        label=defn.name, source_text=defn.text)], "replace": False}
