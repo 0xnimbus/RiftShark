@@ -6294,3 +6294,48 @@ def test_keeper_of_masks_plays_two_reflections_that_become_copies_of_it(db):
     assert all(g.has_keyword(u, "temporary") for u in refl)
     assert any("become copies" in (l or "") for l in labels)
     assert sum(1 for o in g.objects.values() if o.zone == "board" and o.defn.name == "Reflection") == 2
+
+
+def test_ava_achiever_pays_mind_to_play_a_hidden_card_from_hand_at_her_battlefield(db):
+    """Ava Achiever (errata): "When I attack, you may pay [C] to play a card with [Hidden] from your hand, ignoring its
+    cost. If it's a unit, play it here." With one Mind rune she pays it as the trigger is finalized; only the cards with
+    [Hidden] (Pakaa Cub, Zhonya's Hourglass, not Pouty Poro) are offered, and the Cub comes to her battlefield for free.
+    Without Mind Power the "you may" isn't offered and the Cub stays in hand."""
+    for mind in (True, False):
+        g = _fresh(db, "kennen_tempest")
+        _clear_own_board(g, 0)
+        _clear_own_board(g, 1)
+        ps = g.players[0]
+        for h in list(ps.hand):
+            g._to_zone(g.objects[h], "trash")
+        cub = give(g, 0, "Pakaa Cub", db)
+        zh = give(g, 0, "Zhonya's Hourglass", db)
+        poro = give(g, 0, "Pouty Poro", db)
+        ava = put(g, db, 0, "Ava Achiever", ("base", 0))
+        foe = put(g, db, 1, "Pouty Poro", ("bf", 0))
+        _set_runes(g, db, 0, [("mind" if mind else "fury", False)])
+        g.restruct()
+        g.add_mod(ava, "might", 20, duration="turn")
+        d = g.run()
+        g.choose(next(o for o in d.options if o[0] == "move" and o[1] == (ava,) and o[2] == ("bf", 0)))
+        asked, offered = [], []
+
+        def pick(d):
+            if d.kind == "yesno" and g.chain and g.chain[-1].uid == ava:
+                asked.append(True)
+                return True
+            if d.kind in ("choose", "pick") and cub in d.options:
+                offered.append(set(d.options))
+                return cub
+            if d.kind == "yesno":
+                return False
+            return None
+        _drive(g, pick, stop=lambda d: d.kind == "action" and not g.chain and g.combat is None and g.showdown is None)
+        if mind:
+            assert asked and offered == [{cub, zh}]
+            assert g.objects[cub].zone == "board" and g.objects[cub].location == ("bf", 0)
+            assert g.objects[zh].zone == "hand" and g.objects[poro].zone == "hand"
+            assert not ps.runes                 # the Mind rune was recycled for the [C]
+        else:
+            assert not asked and not offered
+            assert g.objects[cub].zone == "hand"

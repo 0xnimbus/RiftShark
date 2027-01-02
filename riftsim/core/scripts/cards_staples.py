@@ -2707,3 +2707,45 @@ def keeper_of_masks(defn):
         O.If(lambda g, c: bool(c.vars.get("__kms")),
              [O.Reflexive([O.Do(become, label="they become copies of me")], label="they become copies of Keeper of Masks")])],
         label=defn.name, source_text=defn.text)], "replace": False}
+
+
+@script("Ava Achiever")
+def ava_achiever(defn):
+    # Errata (Origins): "When I attack, you may pay [C] to play a card with [Hidden] from your hand, ignoring its cost.
+    # If it's a unit, play it here."
+    # "pay [C] to" is the trigger's base cost, decided and paid as it is finalized (CR 383.3.b); [C] is her own domain
+    # Power. A card in hand isn't a target (CR 355.10), so it is picked as the trigger resolves, among the cards with
+    # [Hidden] that can be played that way (units to her battlefield, gear to base, spells with their targets; CR 420).
+    def here(g, c):
+        o = g.objects.get(c.source)
+        if o is not None and o.zone == "board" and o.location is not None:
+            return o.location
+        return c.here
+
+    def picks(g, c):
+        p, out = c.controller, []
+        for u in list(g.players[p].hand):
+            o = g.objects.get(u)
+            if o is None or not o.base_defn().keywords.get("hidden"):
+                continue
+            d = o.base_defn()
+            loc = here(g, c) if d.is_unit else None
+            if d.is_unit and (loc is None or loc[0] != "bf"):
+                continue
+            if g.can_limited_play(p, u, c, ignore="all", loc=loc):
+                out.append(u)
+        return out
+
+    def pick(g, c):
+        v = c.vars.get("__ava")
+        return v[0] if isinstance(v, (tuple, list)) and v else (v if isinstance(v, int) else None)
+
+    def loc(g, c):
+        u = pick(g, c)
+        return here(g, c) if u is not None and g.objects[u].base_defn().is_unit else None
+
+    return {"abilities": [Triggered("attack_self", [O.May([
+        O.PayResources(0, [defn.domains[0] if defn.domains else "any"], out="__ava_paid", optional=False),
+        O.ChooseFromList(picks, out="__ava", n=1, label="play a card with [Hidden] from your hand"),
+        O.If(lambda g, c: pick(g, c) is not None, [O.PlayCard(pick, ignore="all", loc=loc)])],
+        label="pay [C] to play a [Hidden] card")], label=defn.name, source_text=defn.text)], "replace": True}

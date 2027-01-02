@@ -944,6 +944,11 @@ replays, batch runner, web frontend. Owner: Derrick (GitHub `0xnimbus`).
   still on the board a copy of Keeper's copiable values, read as the trigger resolves ("me" is not a target, so last known
   values if Keeper has left). Not in any active list; smoke unchanged, fingerprint 6/6 identical; rules_audit (2x40 random
   + 2x20 greedy) clean.
+  10:20: Ava Achiever was unscripted (errata: "When I attack, you may pay [C] to play a card with [Hidden] from your hand,
+  ignoring its cost. If it's a unit, play it here"): the [C] (Mind) is the trigger's base cost, decided and paid as it is
+  finalized (CR 383.3.b); the hand card is not a target (CR 355.10), picked as it resolves among cards with [Hidden] that
+  can be played that way (units to her battlefield, gear to base, spells with targets). Not in any active list; smoke
+  unchanged, fingerprint 6/6 identical; rules_audit (2x40 random + 2x20 greedy) clean.
 - Testing speed (2026-11-06): `tools/audit_games.py --adaptive 40` stops each matchup once its 95% Wilson interval is
   clear (min 6, even game counts) and prints a matchup table; `--shard I/N` + `--merge` split a round-robin; the
   `Round-robin (sharded)` GitHub Actions workflow (manual, repo is private so it uses Derrick's Actions minutes) runs
